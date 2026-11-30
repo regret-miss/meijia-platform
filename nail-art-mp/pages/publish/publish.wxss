@@ -1,0 +1,279 @@
+.page-publish {
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
+  padding-bottom: calc(220rpx + env(safe-area-inset-bottom));
+}
+
+.px-28 {
+  padding-left: 28rpx;
+  padding-right: 28rpx;
+}
+
+.mt-20 { margin-top: 20rpx; }
+
+/* 1. 顶部淡绿氛围背景图导航栏 */
+.pub-header {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--surface-card);
+  padding: 0 28rpx 90rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.02);
+}
+
+.header-bg-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.header-bg-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 220rpx;
+  z-index: 1;
+  background: linear-gradient(180deg,
+    rgba(247, 246, 242, 0) 0%,
+    rgba(247, 246, 242, 0.08) 40%,
+    rgba(247, 246, 242, 0.3) 65%,
+    rgba(247, 246, 242, 0.62) 82%,
+    rgba(247, 246, 242, 0.85) 92%,
+    #F7F6F2 100%);
+}
+
+.header-content {
+  position: relative;
+  z-index: 2;
+}
+
+.header-top-spacer {
+  height: 176rpx;
+}
+
+.nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.back-btn {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 999rpx;
+  background-color: rgba(255, 255, 255, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.back-ico {
+  width: 34rpx;
+  height: 34rpx;
+}
+
+.nav-title {
+  font-size: 34rpx;
+  font-weight: 900;
+  color: var(--ink-on-dark);
+}
+
+.nav-placeholder {
+  width: 64rpx;
+}
+
+/* 2. 表单卡片 */
+.pub-body {
+  margin-top: 24rpx;
+}
+
+.pub-card {
+  background-color: var(--surface-card);
+  border-radius: 28rpx;
+  padding: 28rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.02);
+}
+
+.title-input {
+  font-size: 32rpx;
+  font-weight: 800;
+  color: var(--ink-strong);
+  height: 60rpx;
+}
+
+.divider {
+  height: 2rpx;
+  background-color: #F0F2F0;
+  margin: 18rpx 0;
+}
+
+.content-input {
+  width: 100%;
+  min-height: 160rpx;
+  font-size: 26rpx;
+  color: #3A423C;
+  line-height: 1.6;
+}
+
+.count-txt {
+  display: block;
+  text-align: right;
+  font-size: 22rpx;
+  color: var(--ink-muted);
+  margin-top: 8rpx;
+}
+
+.card-label {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 800;
+  color: var(--ink-strong);
+  margin-bottom: 20rpx;
+}
+
+/* 3. 图片九宫格 */
+.img-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18rpx;
+}
+
+.img-cell {
+  position: relative;
+  width: 150rpx;
+  height: 150rpx;
+}
+
+.img-thumb {
+  width: 150rpx;
+  height: 150rpx;
+  border-radius: 20rpx;
+}
+
+.img-del {
+  position: absolute;
+  top: -10rpx;
+  right: -10rpx;
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 999rpx;
+  background-color: rgba(0, 0, 0, 0.55);
+  color: var(--ink-on-dark);
+  font-size: 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.img-add {
+  width: 150rpx;
+  height: 150rpx;
+  border-radius: 20rpx;
+  background-color: var(--surface-subtle);
+  border: 2rpx dashed #C5CDD3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6rpx;
+}
+
+.add-plus {
+  font-size: 44rpx;
+  color: var(--ink-strong);
+  line-height: 1;
+}
+
+.add-txt {
+  font-size: 22rpx;
+  color: var(--ink-muted);
+}
+
+/* 4. 话题胶囊 */
+.topic-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.topic-pill {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #5C6B62;
+  background-color: var(--surface-subtle);
+  padding: 12rpx 26rpx;
+  border-radius: 999rpx;
+}
+
+.topic-active {
+  color: var(--ink-on-dark);
+  background-color: var(--ink-strong);
+  font-weight: 700;
+}
+
+/* 5. 关联商品横滑 */
+.prod-scroll {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.prod-row {
+  display: inline-flex;
+  gap: 16rpx;
+}
+
+.prod-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10rpx;
+  background-color: var(--surface-subtle);
+  border: 2rpx solid transparent;
+  border-radius: 999rpx;
+  padding: 8rpx 20rpx 8rpx 8rpx;
+}
+
+.prod-chip-active {
+  border-color: var(--ink-strong);
+  background-color: #F4FBF0;
+}
+
+.chip-thumb {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 999rpx;
+}
+
+.chip-name {
+  font-size: 22rpx;
+  color: #3A423C;
+  font-weight: 600;
+}
+
+/* 6. 底部固定发布按钮 */
+.pub-bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  background-color: var(--surface-card);
+  padding: 18rpx 28rpx calc(22rpx + env(safe-area-inset-bottom));
+  box-shadow: 0 -6rpx 24rpx rgba(0, 0, 0, 0.04);
+}
+
+.pub-submit-btn {
+  width: 100%;
+  height: 92rpx;
+  border-radius: 999rpx;
+  background-color: var(--ink-strong);
+  color: var(--ink-on-dark);
+  font-size: 30rpx;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 22rpx rgba(30, 35, 40, 0.28);
+}

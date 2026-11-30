@@ -1,0 +1,230 @@
+<view class="page-report">
+  <!-- 顶部氛围浅蓝淡紫渐变背景 -->
+  <view class="report-bg-glow"></view>
+
+  <view class="report-inner">
+    <view class="header-top-spacer" style="height: {{headerTopPx}}px;"></view>
+
+    <!-- 1. 顶部操作栏：< 返回 | 右侧 (i) 说明 + 分享 -->
+    <view class="report-topbar">
+      <view class="tb-back" hover-class="pressable-hover" aria-role="button" aria-label="返回上一页" bindtap="goBack">
+        <image class="tb-back-ico" src="{{svg.chevronLeftBlack}}" mode="aspectFit" />
+      </view>
+      <view class="tb-right-acts">
+        <view class="tb-act-btn" hover-class="pressable-hover" aria-role="button" aria-label="美甲报告说明" bindtap="showReportInfo">
+          <image class="tb-act-ico" src="{{infoIcon}}" mode="aspectFit" />
+        </view>
+        <view class="tb-act-btn" hover-class="pressable-hover" aria-role="button" aria-label="分享美甲报告" bindtap="shareReport">
+          <image class="tb-act-ico" src="{{shareIcon}}" mode="aspectFit" />
+        </view>
+      </view>
+    </view>
+
+    <!-- 1.5 好友分享快照横幅（当通过真实分享卡片进入时展示） -->
+    <view wx:if="{{isSharedView}}" class="shared-banner">
+      <view class="sb-left">
+        <text class="sb-title">正在查看 {{sharedByName}} 的美甲报告</text>
+        <text class="sb-sub">已有 {{sharedViewCount}} 位好友浏览过这份报告</text>
+      </view>
+      <view class="sb-btn" bindtap="viewMyOwnReport">看我的报告</view>
+    </view>
+
+    <!-- 2. 粗体标题：Nail Report / 美甲报告 11/27 + 右侧 按日/月/周查看 › -->
+    <view class="report-hero-head">
+      <text class="hero-en-title">Nail Report</text>
+      <view class="hero-cn-row">
+        <text class="hero-cn-title">美甲报告 {{todayMD}}</text>
+        <view class="period-switch-btn" bindtap="cyclePeriod">
+          <text>{{periodLabel}} ›</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 3. 用户档案条：头像 + 昵称/#甲型 | 右侧 连续探索 / 美甲记忆 -->
+    <view class="report-user-bar">
+      <view class="ru-left">
+        <image class="ru-avatar" src="{{userProfile.avatar}}" mode="aspectFill" />
+        <view class="ru-texts">
+          <text class="ru-name">{{userProfile.nickname}}</text>
+          <text class="ru-tag">#{{userProfile.preferredShape || '杏仁甲'}}</text>
+        </view>
+      </view>
+
+      <view class="ru-stats">
+        <view class="ru-stat-col">
+          <view class="ru-val-row">
+            <text class="ru-num">{{streakDays}}</text>
+            <text class="ru-unit">天</text>
+          </view>
+          <text class="ru-label">连续探索</text>
+        </view>
+        <view class="ru-divider"></view>
+        <view class="ru-stat-col">
+          <view class="ru-val-row">
+            <text class="ru-num">{{memoryDays}}</text>
+            <text class="ru-unit">天</text>
+          </view>
+          <text class="ru-label">美甲记忆</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 4. 第一排双卡：美学心情 + 美学审美龄（严格同高对齐基线） -->
+    <view class="bento-row-2">
+      <view class="bento-card bento-short" data-url="/pages/ai-works/ai-works" bindtap="goNavPage">
+        <view class="bc-head-row">
+          <text class="bc-label">美学心情</text>
+        </view>
+        <view class="bc-val-line">
+          <text class="bc-big-num">{{moodPercent}}%</text>
+          <text class="bc-mood-word">{{moodDesc}}</text>
+        </view>
+      </view>
+
+      <view class="bento-card bento-short" data-url="/pages/user-edit/user-edit" bindtap="goNavPage">
+        <view class="bc-head-row">
+          <text class="bc-label">美学审美龄</text>
+          <text class="bc-delta-mint">{{ageDelta}} ↗</text>
+        </view>
+        <view class="bc-val-line">
+          <text class="bc-big-num">{{aestheticAge}}</text>
+          <text class="bc-unit">岁</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 5. 第二排高双卡：探索款式曲线卡 + 风格多样性圆滑 SVG 双圆环卡（顶底双基线齐平） -->
+    <view class="bento-row-2 mt-20">
+      <view class="bento-card bento-tall" data-url="/pages/try-history/try-history" bindtap="goNavPage">
+        <view>
+          <view class="bc-head-row">
+            <text class="bc-label">{{exploreCardTitle}}</text>
+            <text class="bc-delta-sky">{{exploreDelta}}款 ↗</text>
+          </view>
+          <view class="bc-val-line">
+            <text class="bc-big-num">{{exploreCount}}</text>
+            <text class="bc-unit">款</text>
+            <text class="bc-big-num ml-10">{{aiCount}}</text>
+            <text class="bc-unit">图</text>
+          </view>
+        </view>
+
+        <view class="mini-chart-box">
+          <image class="mini-chart-svg" src="{{miniTrendSvg}}" mode="widthFix" />
+          <view class="mini-ticks-row">
+            <text wx:for="{{dateTicks}}" wx:key="*this" class="mini-tick">{{item}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="bento-card bento-tall" data-url="/pages/products/products" bindtap="goNavPage">
+        <view>
+          <view class="bc-head-row">
+            <text class="bc-label">风格多样性</text>
+          </view>
+          <view class="bc-val-line">
+            <text class="bc-big-num">{{diversityScore}}</text>
+            <text class="bc-unit">分</text>
+          </view>
+        </view>
+
+        <view class="dual-rings-row">
+          <view class="ring-col">
+            <view class="ring-svg-box">
+              <image class="ring-svg-img" src="{{favRingSvg}}" mode="aspectFit" />
+              <text class="ring-val">{{favCount}}</text>
+            </view>
+            <text class="ring-sub">红心收藏</text>
+          </view>
+          <view class="ring-col">
+            <view class="ring-svg-box">
+              <image class="ring-svg-img" src="{{styleRingSvg}}" mode="aspectFit" />
+              <text class="ring-val">{{styleTypeCount}}</text>
+            </view>
+            <text class="ring-sub">探索色系</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 6. 底部美学时刻大卡（右侧三层错落美甲相片堆叠卡） -->
+    <view class="moment-card mt-20" hover-class="moment-card-hover" hover-stay-time="90" bindtap="openMomentProduct">
+      <view class="moment-left">
+        <text class="moment-eyebrow">{{momentEyebrow}}</text>
+        <text class="moment-headline">{{momentHeadline}}</text>
+        <text class="moment-sub-line">{{momentTitle}}</text>
+        <text class="moment-desc">{{momentDesc}}</text>
+        <text class="moment-date">{{momentDate}}</text>
+      </view>
+
+      <view class="moment-right-art">
+        <view class="moment-stack-card moment-stack-back-2">
+          <image class="moment-stack-img" src="{{momentStackBack2}}" mode="aspectFill" lazy-load="true" />
+        </view>
+        <view class="moment-stack-card moment-stack-back-1">
+          <image class="moment-stack-img" src="{{momentStackBack1}}" mode="aspectFill" lazy-load="true" />
+        </view>
+        <view class="moment-stack-card moment-stack-front">
+          <image class="moment-stack-img" src="{{momentCover}}" mode="aspectFill" lazy-load="true" />
+        </view>
+      </view>
+    </view>
+
+    <!-- 7. 底部行动提示条 + 查看全部时刻（填充视口留白，节奏完整） -->
+    <view class="report-tip-card mt-20" data-url="/pages/ai/ai" bindtap="goNavPage">
+      <view class="rt-left">
+        <text class="rt-title">继续点亮你的指尖美学档案</text>
+        <text class="rt-sub">前往 AI 灵感工坊生成 2K 专属穿戴甲，丰富风格多样性</text>
+      </view>
+      <view class="rt-pill">去生图 ›</view>
+    </view>
+
+    <view class="report-footer-link" bindtap="goAllMoments">
+      <text>查看全部时刻 ›</text>
+    </view>
+  </view>
+
+  <!-- 隐藏高清 2D Canvas（实时绘制可分享/可保存的美甲报告海报） -->
+  <canvas type="2d" id="reportPosterCanvas" class="hidden-poster-canvas" />
+
+  <!-- 真实多通道分享面板（微信原生转发 + 海报菜单 + 保存相册 + 复制摘要） -->
+  <view wx:if="{{showShareSheet}}" class="share-sheet-mask" bindtap="closeShareSheet">
+    <view class="share-sheet-panel" catchtap="noop">
+      <view class="ss-head">
+        <text class="ss-title">分享我的美甲报告</text>
+        <text class="ss-close" bindtap="closeShareSheet">✕</text>
+      </view>
+
+      <view class="ss-preview-box">
+        <image wx:if="{{posterPath}}" class="ss-poster-img" src="{{posterPath}}" mode="aspectFit" />
+        <view wx:else class="ss-poster-loading">
+          <text class="ss-loading-txt">{{posterLoading ? '正在绘制专属 2K 报告海报...' : '海报已就绪'}}</text>
+        </view>
+      </view>
+
+      <view class="ss-actions-grid">
+        <button class="ss-act-btn" open-type="share">
+          <view class="ss-act-circle ss-c-wx">微</view>
+          <text class="ss-act-label">发给好友</text>
+        </button>
+
+        <view class="ss-act-btn" bindtap="openWeChatShareImageMenu">
+          <view class="ss-act-circle ss-c-poster">图</view>
+          <text class="ss-act-label">分享海报</text>
+        </view>
+
+        <view class="ss-act-btn" bindtap="savePosterToAlbum">
+          <view class="ss-act-circle ss-c-save">存</view>
+          <text class="ss-act-label">保存相册</text>
+        </view>
+
+        <view class="ss-act-btn" bindtap="copyReportText">
+          <view class="ss-act-circle ss-c-copy">文</view>
+          <text class="ss-act-label">复制文案</text>
+        </view>
+      </view>
+
+      <text class="ss-foot-note">好友点击分享卡片即可免登查看你当前的美甲报告快照</text>
+    </view>
+  </view>
+</view>

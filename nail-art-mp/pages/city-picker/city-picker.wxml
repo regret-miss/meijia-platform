@@ -1,0 +1,170 @@
+<view class="page-city">
+  <!-- 柔和香槟与玫瑰弥散光晕，衬托高奢毛玻璃通透质感 -->
+  <view class="city-ambient-a"></view>
+  <view class="city-ambient-b"></view>
+
+  <!-- 1. 吸顶半透明磨砂头（对齐胶囊返回 + 高奢玻璃搜索栏） -->
+  <view class="city-glass-header">
+    <view
+      class="city-nav-row"
+      style="padding-top: {{navPaddingTop}}px; height: {{navBarHeight}}px;"
+    >
+      <view class="city-back-btn" bindtap="goBack" aria-label="返回">
+        <image class="city-back-ico" src="{{icons.back}}" mode="aspectFit" />
+      </view>
+      <text class="city-nav-title">选择城市</text>
+      <view class="city-nav-spacer"></view>
+    </view>
+
+    <view class="city-search-row">
+      <view class="city-search-glass">
+        <image class="city-search-ico" src="{{icons.search}}" mode="aspectFit" />
+        <input
+          class="city-search-input"
+          value="{{keyword}}"
+          placeholder="搜索城市或省份，如 长沙、湖南"
+          placeholder-class="city-placeholder"
+          confirm-type="search"
+          bindinput="onKeywordInput"
+        />
+        <view wx:if="{{keyword}}" class="city-clear-btn" catchtap="clearKeyword">
+          <image class="city-clear-ico" src="{{icons.close}}" mode="aspectFit" />
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 2. 搜索过滤结果态 -->
+  <scroll-view wx:if="{{keyword}}" class="city-scroll" scroll-y="true">
+    <view class="city-content-pad">
+      <view wx:if="{{filteredCities.length > 0}}" class="glass-card city-list-card">
+        <view
+          wx:for="{{filteredCities}}"
+          wx:key="city"
+          class="city-list-row"
+          data-city="{{item.city}}"
+          bindtap="pickCity"
+        >
+          <view class="city-row-main">
+            <text class="city-row-name {{currentCity === item.city ? 'city-row-active' : ''}}">{{item.city}}</text>
+            <text class="city-row-prov">{{item.province}}</text>
+          </view>
+          <text wx:if="{{currentCity === item.city}}" class="city-current-mark">当前</text>
+        </view>
+      </view>
+
+      <view wx:else class="glass-card city-empty-card">
+        <text class="city-empty-title">未找到 “{{keyword}}” 相关城市</text>
+        <text class="city-empty-desc">试试输入地级市或省份简称，如「长沙」「上海」「湖南」</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 3. 默认高奢城市浏览态（当前定位卡 + 最近访问 + 热门城市 + A-Z 索引） -->
+  <scroll-view
+    wx:else
+    class="city-scroll"
+    scroll-y="true"
+    scroll-into-view="{{scrollTarget}}"
+    scroll-with-animation="true"
+  >
+    <view class="city-content-pad">
+      <!-- 3.1 当前定位高奢毛玻璃卡 -->
+      <view class="glass-card gps-hero-card">
+        <view class="gps-hero-left" bindtap="useCurrentCity">
+          <view class="gps-badge-ring">
+            <image class="gps-pin-ico" src="{{icons.pin}}" mode="aspectFit" />
+          </view>
+          <view class="gps-info-col">
+            <view class="gps-city-line">
+              <text class="gps-city-name">{{currentCity || '尚未定位'}}</text>
+              <text wx:if="{{currentProvince}}" class="gps-prov-pill">{{currentProvince}}</text>
+            </view>
+            <text class="gps-status-txt">{{gpsStatusText}}</text>
+          </view>
+        </view>
+
+        <view class="gps-relocate-btn {{locating ? 'gps-relocate-busy' : ''}}" catchtap="relocateNow">
+          <image class="gps-locate-ico" src="{{icons.locate}}" mode="aspectFit" />
+          <text class="gps-relocate-txt">{{locating ? '定位中' : '重新定位'}}</text>
+        </view>
+      </view>
+
+      <!-- 3.2 最近访问 -->
+      <view wx:if="{{recentCities.length > 0}}" class="city-sec">
+        <text class="city-sec-title">最近访问</text>
+        <view class="city-grid-3">
+          <view
+            wx:for="{{recentCities}}"
+            wx:key="*this"
+            class="city-tile {{currentCity === item ? 'city-tile-active' : ''}}"
+            data-city="{{item}}"
+            bindtap="pickCity"
+          >
+            <view wx:if="{{currentCity === item}}" class="tile-active-dot"></view>
+            <text class="city-tile-txt">{{item}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 3.3 热门城市 -->
+      <view class="city-sec">
+        <text class="city-sec-title">热门城市</text>
+        <view class="city-grid-3">
+          <view
+            wx:for="{{hotCities}}"
+            wx:key="*this"
+            class="city-tile {{currentCity === item ? 'city-tile-active' : ''}}"
+            data-city="{{item}}"
+            bindtap="pickCity"
+          >
+            <view wx:if="{{currentCity === item}}" class="tile-active-dot"></view>
+            <text class="city-tile-txt">{{item}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 3.4 全国城市 A-Z 字母索引 -->
+      <view class="city-sec">
+        <text class="city-sec-title">全部城市</text>
+        <view
+          wx:for="{{groupedCities}}"
+          wx:key="letter"
+          id="sec-{{item.letter}}"
+          class="alpha-group"
+        >
+          <text class="alpha-header">{{item.letter}}</text>
+          <view class="glass-card city-list-card">
+            <view
+              wx:for="{{item.cities}}"
+              wx:for-item="c"
+              wx:key="city"
+              class="city-list-row"
+              data-city="{{c.city}}"
+              bindtap="pickCity"
+            >
+              <view class="city-row-main">
+                <text class="city-row-name {{currentCity === c.city ? 'city-row-active' : ''}}">{{c.city}}</text>
+                <text class="city-row-prov">{{c.province}}</text>
+              </view>
+              <text wx:if="{{currentCity === c.city}}" class="city-current-mark">当前</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 右侧悬浮磨砂字母索引栏 -->
+  <view wx:if="{{!keyword && letters.length > 0}}" class="alpha-rail">
+    <view
+      wx:for="{{letters}}"
+      wx:key="*this"
+      class="alpha-rail-item {{activeLetter === item ? 'alpha-rail-active' : ''}}"
+      data-letter="{{item}}"
+      bindtap="jumpToLetter"
+    >
+      <text>{{item}}</text>
+    </view>
+  </view>
+</view>

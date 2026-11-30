@@ -1,0 +1,881 @@
+.page-search {
+  position: relative;
+  min-height: 100vh;
+  background-color: #F7F6F3;
+  padding-bottom: 64rpx;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+/* 极克制的香槟/玫瑰漫反射背景光晕，让上方磨砂玻璃容器呈现高奢通透层次 */
+.search-ambient-a {
+  position: fixed;
+  top: -120rpx;
+  right: -80rpx;
+  width: 520rpx;
+  height: 520rpx;
+  border-radius: 999rpx;
+  background: radial-gradient(circle, rgba(242, 218, 198, 0.52) 0%, rgba(242, 218, 198, 0) 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.search-ambient-b {
+  position: fixed;
+  top: 180rpx;
+  left: -140rpx;
+  width: 480rpx;
+  height: 480rpx;
+  border-radius: 999rpx;
+  background: radial-gradient(circle, rgba(245, 214, 222, 0.42) 0%, rgba(245, 214, 222, 0) 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 1. 高奢半透明磨砂吸顶头 */
+.search-glass-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background-color: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border-bottom: 1rpx solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 8rpx 28rpx rgba(24, 22, 18, 0.035);
+}
+
+.search-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 16rpx;
+  padding-right: 16rpx;
+  padding-bottom: 10rpx;
+  box-sizing: content-box;
+}
+
+.search-back-btn {
+  width: 68rpx;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999rpx;
+}
+
+.search-back-btn:active {
+  background-color: rgba(24, 24, 24, 0.06);
+}
+
+.search-back-ico {
+  width: 38rpx;
+  height: 38rpx;
+  display: block;
+}
+
+.search-nav-title {
+  font-size: 31rpx;
+  font-weight: 600;
+  color: var(--ink-primary);
+  letter-spacing: 0.8rpx;
+}
+
+.search-nav-spacer {
+  width: 68rpx;
+}
+
+/* 通栏玻璃搜索栏（不受系统胶囊挤压） */
+.search-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 6rpx 24rpx 18rpx;
+}
+
+.search-input-glass {
+  flex: 1;
+  height: 76rpx;
+  border-radius: 999rpx;
+  padding: 0 18rpx 0 26rpx;
+  background-color: rgba(255, 255, 255, 0.80);
+  border: 1rpx solid rgba(24, 24, 24, 0.08);
+  box-shadow: 0 6rpx 20rpx rgba(24, 22, 18, 0.04), inset 0 1rpx 0 rgba(255, 255, 255, 0.95);
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  box-sizing: border-box;
+}
+
+.search-input-focused {
+  background-color: rgba(255, 255, 255, 0.94);
+  border-color: rgba(24, 24, 24, 0.22);
+}
+
+.search-bar-ico {
+  width: 32rpx;
+  height: 32rpx;
+  flex-shrink: 0;
+  display: block;
+}
+
+.search-input {
+  flex: 1;
+  height: 72rpx;
+  font-size: 27rpx;
+  color: var(--ink-primary);
+}
+
+.search-placeholder {
+  color: var(--ink-muted);
+  font-size: 26rpx;
+}
+
+.search-clear-btn {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 999rpx;
+  background-color: rgba(24, 24, 24, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.search-clear-ico {
+  width: 22rpx;
+  height: 22rpx;
+  display: block;
+}
+
+.search-submit-btn {
+  height: 76rpx;
+  padding: 0 30rpx;
+  border-radius: 999rpx;
+  background-color: var(--ink-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 8rpx 20rpx rgba(24, 24, 24, 0.14);
+}
+
+.search-submit-btn:active {
+  opacity: 0.86;
+  transform: scale(0.97);
+}
+
+.search-submit-txt {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--ink-on-dark);
+  letter-spacing: 0.6rpx;
+}
+
+/* 结果页筛选排序条 */
+.result-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6rpx 26rpx 16rpx;
+}
+
+.result-sort-group {
+  display: flex;
+  align-items: center;
+  gap: 32rpx;
+}
+
+.result-sort-item {
+  font-size: 26rpx;
+  color: #7D7B76;
+  font-weight: 400;
+}
+
+.result-sort-active {
+  color: var(--ink-primary);
+  font-weight: 700;
+}
+
+.result-chip-toggle {
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  color: #6E6C67;
+  background-color: rgba(24, 24, 24, 0.05);
+}
+
+.result-chip-toggle-active {
+  background-color: rgba(255, 36, 66, 0.10);
+  color: var(--accent-crimson);
+  font-weight: 600;
+}
+
+.result-count-txt {
+  font-size: 22rpx;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 通用高奢玻璃卡片 */
+.glass-card {
+  background-color: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1rpx solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 12rpx 34rpx rgba(24, 22, 18, 0.045);
+  border-radius: 26rpx;
+}
+
+/* 2. 实时自动匹配联想区 */
+.suggest-panel {
+  position: relative;
+  z-index: 2;
+  padding: 18rpx 22rpx 0;
+}
+
+.suggest-glass-list {
+  overflow: hidden;
+  padding: 8rpx 0;
+}
+
+.suggest-direct-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 22rpx 26rpx;
+  border-bottom: 1rpx solid rgba(24, 24, 24, 0.05);
+}
+
+.suggest-direct-txt {
+  flex: 1;
+  font-size: 27rpx;
+  font-weight: 600;
+  color: var(--accent-crimson);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.suggest-enter-hint {
+  font-size: 22rpx;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+.suggest-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 22rpx 20rpx 22rpx 26rpx;
+  border-bottom: 1rpx solid rgba(24, 24, 24, 0.04);
+}
+
+.suggest-row:last-child {
+  border-bottom: none;
+}
+
+.suggest-row:active {
+  background-color: rgba(24, 24, 24, 0.03);
+}
+
+.suggest-lead-ico {
+  width: 30rpx;
+  height: 30rpx;
+  flex-shrink: 0;
+  display: block;
+}
+
+.suggest-text-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2rpx;
+}
+
+.suggest-seg {
+  font-size: 27rpx;
+  color: #2B2A28;
+  line-height: 1.35;
+}
+
+.suggest-seg-hit {
+  color: var(--accent-crimson);
+  font-weight: 700;
+}
+
+.suggest-kind-tag {
+  margin-left: 10rpx;
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
+  background-color: rgba(24, 24, 24, 0.05);
+  font-size: 22rpx;
+  color: #84827D;
+}
+
+.suggest-fill-btn {
+  width: 56rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.suggest-fill-ico {
+  width: 28rpx;
+  height: 28rpx;
+  opacity: 0.55;
+  display: block;
+}
+
+.suggest-empty-tip {
+  padding: 28rpx 26rpx;
+  font-size: 24rpx;
+  color: #8C8A85;
+  text-align: center;
+}
+
+/* 3. 探索态主体 */
+.discover-body {
+  position: relative;
+  z-index: 2;
+  padding: 24rpx 24rpx 0;
+  display: flex;
+  flex-direction: column;
+  gap: 32rpx;
+}
+
+.glass-section {
+  display: flex;
+  flex-direction: column;
+  gap: 18rpx;
+}
+
+.sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4rpx;
+}
+
+.sec-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: var(--ink-primary);
+  letter-spacing: 0.4rpx;
+}
+
+.sec-actions {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.sec-icon-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  padding: 6rpx 10rpx;
+}
+
+.sec-action-txt {
+  font-size: 23rpx;
+  color: #7A7873;
+}
+
+.sec-icon-action {
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999rpx;
+}
+
+.sec-mini-ico {
+  width: 30rpx;
+  height: 30rpx;
+  display: block;
+}
+
+.sec-action-link {
+  font-size: 23rpx;
+  font-weight: 500;
+  padding: 6rpx 8rpx;
+}
+
+.sec-action-link.danger { color: var(--accent-crimson); }
+.sec-action-link.done { color: var(--ink-primary); font-weight: 600; }
+
+/* 搜索历史玻璃胶囊 */
+.history-chips-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+}
+
+.history-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10rpx;
+  max-width: 320rpx;
+  padding: 12rpx 24rpx;
+  border-radius: 999rpx;
+  background-color: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1rpx solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 4rpx 14rpx rgba(24, 22, 18, 0.035);
+}
+
+.history-chip:active {
+  background-color: rgba(255, 255, 255, 0.95);
+}
+
+.history-chip-editing {
+  padding-right: 16rpx;
+}
+
+.history-chip-txt {
+  font-size: 24rpx;
+  color: #2E2D2A;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.history-del-x {
+  width: 30rpx;
+  height: 30rpx;
+  border-radius: 999rpx;
+  background-color: rgba(24, 24, 24, 0.08);
+  color: var(--ink-secondary);
+  font-size: 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.history-expand-chip {
+  background-color: rgba(24, 24, 24, 0.05);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* 猜你想搜双列 */
+.guess-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20rpx 28rpx;
+  padding: 4rpx 4rpx 0;
+}
+
+.guess-item {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  min-width: 0;
+}
+
+.guess-txt {
+  font-size: 27rpx;
+  color: #242320;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.guess-tag {
+  flex-shrink: 0;
+  padding: 2rpx 8rpx;
+  border-radius: 6rpx;
+  font-size: 22rpx;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.tag-hot { background-color: rgba(255, 36, 66, 0.12); color: var(--accent-crimson); }
+.tag-new { background-color: rgba(46, 111, 64, 0.12); color: #2E6F40; }
+.tag-pick { background-color: rgba(182, 134, 62, 0.14); color: #9C6E28; }
+
+.guess-hidden-tip {
+  padding: 20rpx 0;
+  text-align: center;
+  font-size: 23rpx;
+  color: var(--ink-muted);
+}
+
+/* 美甲热搜榜高奢毛玻璃卡 */
+.hot-board-card {
+  padding: 26rpx 26rpx 14rpx;
+}
+
+.hot-board-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14rpx;
+}
+
+.hot-board-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12rpx;
+}
+
+.hot-crown-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #FF2442, #E69A64);
+  align-self: center;
+}
+
+.hot-board-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--ink-primary);
+  letter-spacing: 0.6rpx;
+}
+
+.hot-board-sub {
+  font-size: 22rpx;
+  color: #8E8B85;
+}
+
+.hot-board-live {
+  padding: 4rpx 12rpx;
+  border-radius: 999rpx;
+  background-color: rgba(255, 36, 66, 0.10);
+  color: var(--accent-crimson);
+  font-size: 22rpx;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+}
+
+.hot-rank-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.hot-rank-row {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  padding: 20rpx 4rpx;
+  border-bottom: 1rpx solid rgba(24, 24, 24, 0.045);
+}
+
+.hot-rank-row:last-child {
+  border-bottom: none;
+}
+
+.hot-rank-num {
+  width: 34rpx;
+  text-align: center;
+  font-size: 28rpx;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.rank-1 { color: var(--accent-crimson); }
+.rank-2 { color: #E27A3F; }
+.rank-3 { color: #C59347; }
+.rank-other { color: #A6A39D; font-weight: 600; font-size: 25rpx; }
+
+.hot-rank-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.hot-rank-txt {
+  font-size: 27rpx;
+  color: #1F1E1C;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hot-rank-badge {
+  flex-shrink: 0;
+  padding: 2rpx 8rpx;
+  border-radius: 6rpx;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.badge-boom { background-color: var(--accent-crimson); color: var(--ink-on-dark); }
+.badge-hot { background-color: rgba(226, 122, 63, 0.14); color: #D4652A; }
+.badge-new { background-color: rgba(46, 111, 64, 0.12); color: #2E6F40; }
+
+.hot-rank-heat {
+  font-size: 22rpx;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+/* 4. 搜索结果双列小红书瀑布流 */
+.results-body {
+  position: relative;
+  z-index: 2;
+}
+
+.xhs-masonry {
+  padding: 12rpx 12rpx 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12rpx;
+  align-items: start;
+}
+
+.xhs-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+  min-width: 0;
+}
+
+.xhs-card {
+  background-color: rgba(255, 255, 255, 0.94);
+  border-radius: 16rpx;
+  overflow: hidden;
+  border: 1rpx solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 6rpx 20rpx rgba(24, 22, 18, 0.042), 0 1rpx 3rpx rgba(24, 22, 18, 0.025);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease;
+}
+
+.xhs-card-enter {
+  animation: xhsCardRise 0.34s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@keyframes xhsCardRise {
+  0% {
+    opacity: 0;
+    transform: translateY(12rpx) scale(0.988);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.xhs-card-hover {
+  transform: scale(0.982);
+  box-shadow: 0 3rpx 10rpx rgba(24, 22, 18, 0.05);
+}
+
+.xhs-card-hover .xhs-cover-img {
+  transform: scale(1.028);
+}
+
+.xhs-cover-wrap {
+  position: relative;
+  width: 100%;
+  background-color: #EFEDE8;
+  overflow: hidden;
+  border-bottom: 1rpx solid rgba(24, 22, 18, 0.035);
+}
+
+.aspect-tall { height: 472rpx; }
+.aspect-medium { height: 416rpx; }
+.aspect-square { height: 356rpx; }
+.aspect-tall-sm { height: 444rpx; }
+
+.xhs-cover-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.xhs-multi-dot {
+  position: absolute;
+  top: 14rpx;
+  right: 14rpx;
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 999rpx;
+  background-color: rgba(0, 0, 0, 0.36);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.xhs-multi-ico {
+  width: 22rpx;
+  height: 22rpx;
+  display: block;
+}
+
+.xhs-card-body {
+  padding: 16rpx 16rpx 18rpx;
+}
+
+.xhs-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 27rpx;
+  font-weight: 500;
+  color: #1F1F1F;
+  line-height: 1.42;
+  word-break: break-all;
+}
+
+.title-hit {
+  color: var(--accent-crimson);
+  font-weight: 700;
+}
+
+.xhs-footer {
+  margin-top: 14rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.xhs-author {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  min-width: 0;
+  flex: 1;
+}
+
+.xhs-av {
+  width: 32rpx;
+  height: 32rpx;
+  border-radius: 999rpx;
+  flex-shrink: 0;
+  background-color: #F0F0F0;
+}
+
+.xhs-uname {
+  font-size: 22rpx;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.xhs-like-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  padding: 6rpx 2rpx 6rpx 10rpx;
+  flex-shrink: 0;
+}
+
+.xhs-heart-wrap {
+  position: relative;
+  width: 28rpx;
+  height: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.xhs-heart-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 28rpx;
+  height: 28rpx;
+  border-radius: 999rpx;
+  border: 2rpx solid rgba(255, 36, 66, 0.55);
+  box-sizing: border-box;
+  pointer-events: none;
+  animation: xhsHeartRing 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes xhsHeartRing {
+  0% { opacity: 0.65; transform: scale(0.72); }
+  100% { opacity: 0; transform: scale(1.85); }
+}
+
+.xhs-heart-ico {
+  width: 28rpx;
+  height: 28rpx;
+  display: block;
+}
+
+.xhs-heart-pop {
+  animation: xhsHeartPop 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes xhsHeartPop {
+  0% { transform: scale(0.86); }
+  45% { transform: scale(1.26); }
+  75% { transform: scale(0.95); }
+  100% { transform: scale(1); }
+}
+
+.xhs-like-num {
+  font-size: 22rpx;
+  color: var(--ink-secondary);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.xhs-like-num-active {
+  color: var(--accent-crimson);
+  font-weight: 600;
+}
+
+.search-footer-tip {
+  padding: 36rpx 24rpx 16rpx;
+  text-align: center;
+  font-size: 22rpx;
+  color: var(--ink-muted);
+}
+
+/* 空结果态 */
+.empty-result-wrap {
+  padding: 40rpx 24rpx;
+}
+
+.empty-result-card {
+  padding: 56rpx 32rpx;
+  text-align: center;
+}
+
+.empty-res-title {
+  display: block;
+  font-size: 29rpx;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.empty-res-desc {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 23rpx;
+  color: #8C8A85;
+}
+
+.empty-suggest-chips {
+  margin-top: 28rpx;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14rpx;
+}
+
+/* 骨架屏 */
+.sk-media { width: 100%; background-color: #EAE8E3; }
+.sk-lines { padding: 18rpx 16rpx; }
+.sk-l { height: 22rpx; border-radius: 6rpx; background-color: #EFECE6; }
+.w-80 { width: 80%; }
+.w-70 { width: 70%; }

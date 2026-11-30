@@ -1,0 +1,118 @@
+<view class="tabbar-fixed {{hidden ? 'tabbar-hidden' : ''}}">
+  <view class="tabbar-pill">
+    <!-- GPU 连续滑动柔光托底 + 香槟金指示条（5 等分 20% 轨道，选中中间 AI 灵珠时优雅隐去） -->
+    <view class="tab-glide-layer {{activeIdx === 2 ? 'is-center' : ''}}">
+      <view class="tab-glide-slot" style="transform: translate3d({{activeIdx * 100}}%, 0, 0);">
+        <view class="tab-glide-aura"></view>
+        <view class="tab-glide-bar"></view>
+      </view>
+    </view>
+
+    <!-- 1. 首页 -->
+    <view
+      class="tab-item {{current === 'home' ? 'tab-item-active' : ''}}"
+      hover-class="tab-press"
+      hover-stay-time="70"
+      aria-role="button"
+      aria-label="首页"
+      data-key="home"
+      data-url="/pages/index/index"
+      bindtap="goTab"
+    >
+      <view class="tab-icon-slot">
+        <image class="tab-svg-icon ico-off" src="{{icons.home.off}}" mode="aspectFit" />
+        <image class="tab-svg-icon ico-on" src="{{icons.home.on}}" mode="aspectFit" />
+      </view>
+      <text class="tab-text {{current === 'home' ? 'text-active' : ''}}">首页</text>
+    </view>
+
+    <!-- 2. 商城 -->
+    <view
+      class="tab-item {{current === 'products' ? 'tab-item-active' : ''}}"
+      hover-class="tab-press"
+      hover-stay-time="70"
+      aria-role="button"
+      aria-label="高定商品商城"
+      data-key="products"
+      data-url="/pages/products/products"
+      bindtap="goTab"
+    >
+      <view class="tab-icon-slot">
+        <image class="tab-svg-icon ico-off" src="{{icons.products.off}}" mode="aspectFit" />
+        <image class="tab-svg-icon ico-on" src="{{icons.products.on}}" mode="aspectFit" />
+      </view>
+      <text class="tab-text {{current === 'products' ? 'text-active' : ''}}">商城</text>
+    </view>
+
+    <!-- 3. 中央镶嵌式小露米 AI 定制灵珠 -->
+    <view
+      class="tab-center {{current === 'ai' ? 'tab-center-active' : ''}}"
+      hover-class="tab-press"
+      hover-stay-time="70"
+      aria-role="button"
+      aria-label="AI 定制生图"
+      data-key="ai"
+      data-url="/pages/ai/ai"
+      bindtap="goTab"
+    >
+      <view class="orb-stage {{orbHidden ? 'orb-stage-still' : 'orb-stage-alive'}} {{current === 'ai' ? 'orb-stage-active' : ''}} {{orbTapped ? 'orb-stage-tapped' : ''}}">
+        <!-- 呼吸微扩香槟金外环光晕 -->
+        <view class="orb-pulse-ring"></view>
+        <!-- 右上角星芒微闪点 -->
+        <view class="orb-spark"></view>
+        <!-- 暖瓷流金托环 -->
+        <view class="orb-cradle {{current === 'ai' ? 'orb-cradle-active' : ''}} {{orbLanded ? 'orb-cradle-landed' : ''}}">
+          <view class="orb-bezel-spin"></view>
+          <view class="orb-bezel-mask"></view>
+          <view class="center-green-orb {{current === 'ai' ? 'orb-active' : ''}} {{orbHidden ? 'orb-dock-hidden' : ''}}">
+            <view class="orb-aurora-glow"></view>
+            <view class="orb-sheen"></view>
+            <view class="orb-dome-gloss"></view>
+            <view class="orb-rim-arc"></view>
+            <view class="orb-eyes-track">
+              <view class="orb-eye orb-eye-l"></view>
+              <view class="orb-eye orb-eye-r"></view>
+            </view>
+          </view>
+        </view>
+      </view>
+      <text class="tab-center-label {{current === 'ai' ? 'text-active' : ''}}">AI定制</text>
+    </view>
+
+    <!-- 4. 美甲墙 -->
+    <view
+      class="tab-item {{current === 'forum' ? 'tab-item-active' : ''}}"
+      hover-class="tab-press"
+      hover-stay-time="70"
+      aria-role="button"
+      aria-label="美甲墙社区"
+      data-key="forum"
+      data-url="/pages/forum/forum"
+      bindtap="goTab"
+    >
+      <view class="tab-icon-slot">
+        <image class="tab-svg-icon ico-off" src="{{icons.forum.off}}" mode="aspectFit" />
+        <image class="tab-svg-icon ico-on" src="{{icons.forum.on}}" mode="aspectFit" />
+      </view>
+      <text class="tab-text {{current === 'forum' ? 'text-active' : ''}}">美甲墙</text>
+    </view>
+
+    <!-- 5. 我的 -->
+    <view
+      class="tab-item {{current === 'profile' ? 'tab-item-active' : ''}}"
+      hover-class="tab-press"
+      hover-stay-time="70"
+      aria-role="button"
+      aria-label="我的美甲档案"
+      data-key="profile"
+      data-url="/pages/profile/profile"
+      bindtap="goTab"
+    >
+      <view class="tab-icon-slot">
+        <image class="tab-svg-icon ico-off" src="{{icons.profile.off}}" mode="aspectFit" />
+        <image class="tab-svg-icon ico-on" src="{{icons.profile.on}}" mode="aspectFit" />
+      </view>
+      <text class="tab-text {{current === 'profile' ? 'text-active' : ''}}">我的</text>
+    </view>
+  </view>
+</view>

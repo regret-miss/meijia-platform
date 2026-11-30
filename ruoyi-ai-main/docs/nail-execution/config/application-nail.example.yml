@@ -1,0 +1,136 @@
+# Merge the required values into the active RuoYi profile. Never commit real credentials.
+nail:
+  booking:
+    default-refill-cycle-days: 21
+  touch:
+    enabled: true
+    mock-enabled: true
+    dispatch-interval: 10s
+    dispatch-batch-size: 200
+    max-attempts: 3
+    sending-timeout: 5m
+  creation:
+    enabled: false
+    provider: ${NAIL_CREATION_PROVIDER:mock}
+    model: ${NAIL_CREATION_MODEL:mock-nail-v1}
+    worker-concurrency-per-tenant: 2
+    queue-max-per-tenant: 10
+    task-timeout: 5m
+    retry-max: 1
+    recovery-interval: 1m
+    prompt-template-version: nail-designer-v3
+    mock-mode: SUCCESS
+    model-providers:
+      volcengine:
+        api-key: ${VOLC_ARK_API_KEY:}
+        base-url: ${VOLC_ARK_BASE_URL:https://ark.cn-beijing.volces.com/api/v3}
+        model: ${VOLC_ARK_MODEL:doubao-seedream-5-5-261028}
+        pro-model: ${VOLC_ARK_PRO_MODEL:doubao-seedream-5-0-pro-260628}
+        edit-model: ${VOLC_ARK_EDIT_MODEL:doubao-seedream-5-5-261028}
+        layer-model: ${VOLC_ARK_LAYER_MODEL:doubao-seedream-5-5-261028}
+        request-timeout: ${VOLC_ARK_REQUEST_TIMEOUT:5m}
+  ai:
+    tenant-monthly-token-budget: 0
+    tenant-concurrency: 2
+    agent-timeout: 60s
+    tool-timeout: 10s
+    max-tool-steps: 15
+  reception:
+    enabled: true
+    # 企微（微信客服）路由：绑定在 nail.reception.wecom-routes（不要用 nail.channel.wecom，该前缀不存在）
+    wecom-enabled: ${NAIL_WECOM_ENABLED:false}
+    wecom-routes:
+      shop-main:
+        tenant-id: tenant-a
+        corp-id: ${NAIL_WECOM_CORP_ID:}
+        token: ${NAIL_WECOM_TOKEN:}
+        encoding-aes-key: ${NAIL_WECOM_AES_KEY:}
+        kf-secret: ${NAIL_WECOM_KF_SECRET:}
+        open-kf-id: ${NAIL_WECOM_OPEN_KF_ID:}
+    mock-enabled: true
+    recovery-interval: 15s
+    index-recovery-interval: 1m
+    recovery-batch-size: 200
+    max-attempts: 3
+    processing-timeout: 5m
+    model-timeout: 20s
+    worker-threads: 4
+    queue-capacity: 500
+    rag-top-k: 5
+    rag-min-score: 0.65
+    store-address: ${NAIL_STORE_ADDRESS:}
+    business-hours: ${NAIL_BUSINESS_HOURS:}
+    model-name: ${NAIL_RECEPTION_MODEL:}
+    embedding-model: ${NAIL_EMBEDDING_MODEL:}
+    redis:
+      enabled: false
+      url: ${NAIL_RAG_REDIS_URL:redis://localhost:6379}
+      index-name: nail_kb_idx
+      prefix: "nail:embedding:"
+      dimension: 1024
+    mock-routes:
+      local-demo:
+        tenant-id: ${NAIL_MOCK_TENANT_ID:}
+        signature: ${NAIL_MOCK_SIGNATURE:}
+        send-failure: false
+        send-delay-ms: 0
+  dashboard:
+    zone-id: Asia/Shanghai
+    max-range-days: 90
+  notification:
+    channels:
+      sms:
+        enabled: ${NAIL_NOTIFY_SMS_ENABLED:false}
+        config-id: ${NAIL_NOTIFY_SMS_CONFIG_ID:}
+        template-id: ${NAIL_NOTIFY_SMS_TEMPLATE_ID:}
+        content-field: content
+      wechat-subscribe:
+        enabled: ${NAIL_NOTIFY_SUBSCRIBE_ENABLED:false}
+        template-id: ${NAIL_NOTIFY_SUBSCRIBE_TEMPLATE_ID:}
+        page: pages/order/index/index
+        miniprogram-state: formal
+        order-field: character_string1
+        status-field: thing2
+  payment:
+    # 新支付单使用的渠道：MOCK（默认，开发）或 WECHAT（需先配置 wechat.routes 凭据）
+    active-provider: ${NAIL_PAYMENT_ACTIVE_PROVIDER:MOCK}
+    # 本地联调开关：消费者可在 H5 触发一次 MOCK 成功回调；生产必须为 false（届时渠道也不是 MOCK）
+    mock-checkout-enabled: ${NAIL_PAYMENT_MOCK_CHECKOUT_ENABLED:false}
+    # 退款恢复调度器：捞取滞留 APPLYING 的退款单，查单优先收敛（崩溃窗口/传输异常自愈）
+    refund-recovery-enabled: ${NAIL_REFUND_RECOVERY_ENABLED:true}
+    refund-recovery-delay: ${NAIL_REFUND_RECOVERY_DELAY:PT60S}
+    refund-recovery-batch-size: ${NAIL_REFUND_RECOVERY_BATCH_SIZE:20}
+    refund-max-attempts: ${NAIL_REFUND_MAX_ATTEMPTS:5}
+    refund-backoff-base-seconds: ${NAIL_REFUND_BACKOFF_BASE_SECONDS:60}
+    wechat:
+      enabled: ${NAIL_PAYMENT_WECHAT_ENABLED:false}
+      routes:
+        main:
+          tenant-id: ${NAIL_PILOT_TENANT_ID:}
+          mch-id: ${NAIL_WECHAT_PAY_MCH_ID:}
+          merchant-serial-no: ${NAIL_WECHAT_PAY_MCH_SERIAL_NO:}
+          # 商户 API 证书私钥全文（PKCS#8 PEM，含 BEGIN/END 行），来自密钥管理而非 Git
+          private-key: ${NAIL_WECHAT_PAY_PRIVATE_KEY:}
+          api-v3-key: ${NAIL_WECHAT_PAY_API_V3_KEY:}
+          app-id: ${NAIL_WECHAT_PAY_APP_ID:}
+          # 回调地址：https://<域名>/nail/payments/wechat/main/notify
+          notify-url: ${NAIL_WECHAT_PAY_NOTIFY_URL:}
+  logistics:
+    callback:
+      enabled: ${NAIL_LOGISTICS_CALLBACK_ENABLED:true}
+      routes:
+        g0-06-placeholder:
+          tenant-id: ${NAIL_PILOT_TENANT_ID:}
+          # 必须与发货登记写入 nail_shipment.carrier_code 的值逐字一致
+          carrier-code: ${NAIL_LOGISTICS_CARRIER_CODE:}
+          secret: ${NAIL_LOGISTICS_CALLBACK_SECRET:}
+          timestamp-tolerance: 10m
+  storage:
+    style-asset-prefix: tenant/{tenantId}/style-assets/
+
+lock4j:
+  acquire-timeout: 3000
+  expire: 30000
+  retry-interval: 100
+  lock-key-prefix: nail
+  primary-executor: com.baomidou.lock.executor.RedissonLockExecutor

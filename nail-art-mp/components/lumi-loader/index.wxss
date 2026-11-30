@@ -1,0 +1,262 @@
+.lumi-loader-root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* stage 变体：AI 2K 精绘高定工作台 */
+.lumi-variant-stage {
+  margin-top: 22rpx;
+  padding: 34rpx 28rpx 30rpx;
+  border-radius: 28rpx;
+  background: linear-gradient(180deg, #FAF8F3 0%, #F2EFE7 100%);
+  border: 1rpx solid rgba(179, 142, 82, 0.22);
+  box-shadow: inset 0 2rpx 10rpx rgba(255, 255, 255, 0.9), 0 10rpx 28rpx rgba(23, 21, 19, 0.05);
+}
+
+/* inline 变体：画廊/列表轻盈加载态 */
+.lumi-variant-inline {
+  padding: 44rpx 24rpx;
+}
+
+/* modal 变体：居中浮层卡片 */
+.lumi-variant-modal {
+  padding: 40rpx 36rpx 34rpx;
+  border-radius: 32rpx;
+  background: rgba(250, 248, 243, 0.96);
+  border: 1rpx solid rgba(23, 21, 19, 0.08);
+  box-shadow: 0 20rpx 56rpx rgba(23, 21, 19, 0.14);
+}
+
+.loader-stage-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.loader-porcelain-disk {
+  position: relative;
+  width: 248rpx;
+  height: 248rpx;
+  border-radius: 999rpx;
+  background: radial-gradient(circle at 38% 30%, #FFFFFF 0%, #F3EFE5 62%, #E8E1D3 100%);
+  box-shadow:
+    inset 0 -10rpx 24rpx rgba(130, 108, 72, 0.10),
+    inset 0 2rpx 6rpx rgba(255, 255, 255, 0.95),
+    0 14rpx 34rpx rgba(23, 21, 19, 0.07);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
+.lumi-variant-inline .loader-porcelain-disk {
+  width: 172rpx;
+  height: 172rpx;
+}
+
+.loader-canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 340rpx;
+  height: 340rpx;
+  display: block;
+}
+
+.lumi-variant-inline .loader-canvas {
+  width: 188rpx;
+  height: 188rpx;
+}
+
+/* 兜底静态呼吸徽章 */
+.loader-fallback-orb {
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #2D2A26 0%, #151311 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  animation: fb-float 2.2s ease-in-out infinite;
+}
+
+.fb-eye {
+  width: 12rpx;
+  height: 24rpx;
+  border-radius: 999rpx;
+  background-color: #F7F3EA;
+}
+
+@keyframes fb-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8rpx); }
+}
+
+.loader-copy {
+  margin-top: 22rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.lumi-variant-inline .loader-copy {
+  margin-top: 16rpx;
+}
+
+.loader-title {
+  font-size: 27rpx;
+  font-weight: 700;
+  color: #171513;
+  letter-spacing: 0.02em;
+}
+
+.loader-sub {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #7A7267;
+  line-height: 1.45;
+}
+
+/* 三阶段进度轨 */
+.loader-stage-track {
+  width: 100%;
+  margin-top: 24rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid rgba(23, 21, 19, 0.06);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stage-rail {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.stage-node {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.stage-dot-shell {
+  width: 24rpx;
+  height: 24rpx;
+  border-radius: 999rpx;
+  background-color: #E7E1D5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease;
+}
+
+.stage-dot-core {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 999rpx;
+  background-color: #B9B0A0;
+}
+
+.stage-now .stage-dot-shell {
+  background-color: rgba(179, 142, 82, 0.24);
+  transform: scale(1.16);
+}
+
+.stage-now .stage-dot-core {
+  background-color: #B38E52;
+  animation: dot-pulse 1.2s ease-in-out infinite;
+}
+
+.stage-done .stage-dot-shell {
+  background-color: #171513;
+}
+
+.stage-done .stage-dot-core {
+  background-color: #F2DEC0;
+}
+
+.stage-node-label {
+  font-size: 21rpx;
+  color: #8C8478;
+  font-weight: 500;
+}
+
+.stage-now .stage-node-label,
+.stage-done .stage-node-label {
+  color: #171513;
+  font-weight: 600;
+}
+
+.stage-elapsed {
+  margin-top: 16rpx;
+  font-size: 21rpx;
+  color: #8F877B;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes dot-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.38); opacity: 0.65; }
+}
+
+/* 等待互动胶囊 */
+.loader-actions {
+  margin-top: 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.loader-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 10rpx 20rpx;
+  border-radius: 999rpx;
+  background-color: #FFFFFF;
+  border: 1rpx solid rgba(23, 21, 19, 0.09);
+  box-shadow: 0 4rpx 12rpx rgba(23, 21, 19, 0.04);
+}
+
+.chip-k {
+  font-size: 20rpx;
+  color: #9A9287;
+}
+
+.chip-v {
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #171513;
+}
+
+.loader-chip-dark {
+  background-color: #171513;
+  border-color: #171513;
+}
+
+.chip-v-dark {
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #F5E6C8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-fallback-orb,
+  .stage-now .stage-dot-core {
+    animation: none !important;
+  }
+}

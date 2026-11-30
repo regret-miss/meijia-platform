@@ -1,0 +1,295 @@
+<view class="page-ai-works">
+  <!-- 1. 顶部暖瓷磨砂画廊导航（严格对齐微信胶囊） -->
+  <view class="atelier-header" style="padding-top: {{navPaddingTop}}px;">
+    <view class="nav-row" style="height: {{navBarHeight}}px;">
+      <view
+        class="nav-back-btn"
+        hover-class="pressable-hover"
+        aria-role="button"
+        aria-label="返回上一页"
+        bindtap="goBack"
+      >
+        <image class="nav-back-ico" src="{{icons.back}}" mode="aspectFit" />
+      </view>
+
+      <view class="nav-center">
+        <text class="nav-title">AI 作品集</text>
+        <text class="nav-sub">{{allWorks.length > 0 ? ('共 ' + allWorks.length + ' 幅专属方案') : 'LUMI ATELIER ARCHIVE'}}</text>
+      </view>
+
+      <view class="nav-spacer"></view>
+    </view>
+
+    <!-- 细线筛选与视图工具条 -->
+    <view class="atelier-toolbar">
+      <view class="filter-tabs">
+        <view
+          class="filter-tab {{activeFilter === 'all' ? 'filter-tab-active' : ''}}"
+          data-key="all"
+          bindtap="onSelectFilter"
+        >
+          <text class="filter-txt">全部</text>
+          <text class="filter-num">{{allWorks.length}}</text>
+        </view>
+        <view
+          class="filter-tab {{activeFilter === 'done' ? 'filter-tab-active' : ''}}"
+          data-key="done"
+          bindtap="onSelectFilter"
+        >
+          <text class="filter-txt">2K成图</text>
+          <text class="filter-num">{{doneCount}}</text>
+        </view>
+        <view
+          wx:if="{{featuredCount > 0}}"
+          class="filter-tab {{activeFilter === 'featured' ? 'filter-tab-active' : ''}}"
+          data-key="featured"
+          bindtap="onSelectFilter"
+        >
+          <text class="filter-txt">精选</text>
+          <text class="filter-num">{{featuredCount}}</text>
+        </view>
+      </view>
+
+      <view class="toolbar-right">
+        <view
+          class="view-toggle-btn"
+          hover-class="pressable-hover"
+          aria-role="button"
+          aria-label="切换画廊视图"
+          bindtap="toggleViewMode"
+        >
+          <image class="view-toggle-ico" src="{{viewMode === 'editorial' ? icons.grid : icons.list}}" mode="aspectFit" />
+        </view>
+
+        <view
+          class="new-ai-pill"
+          hover-class="pressable-hover"
+          aria-role="button"
+          bindtap="goCreateNewAi"
+        >
+          <image class="new-ai-ico" src="{{icons.sparkGold}}" mode="aspectFit" />
+          <text class="new-ai-txt">新建灵感</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 2. 内容区 -->
+  <view class="gallery-body">
+    <!-- 2.1 首屏暖瓷骨架屏 -->
+    <view wx:if="{{loading}}" class="skeleton-stack">
+      <view class="sk-card">
+        <view class="sk-poster"></view>
+        <view class="sk-body">
+          <view class="sk-line w-65"></view>
+          <view class="sk-line w-90"></view>
+          <view class="sk-actions">
+            <view class="sk-pill"></view>
+            <view class="sk-pill"></view>
+            <view class="sk-pill sk-pill-dark"></view>
+          </view>
+        </view>
+      </view>
+      <view class="sk-card">
+        <view class="sk-poster"></view>
+        <view class="sk-body">
+          <view class="sk-line w-55"></view>
+          <view class="sk-line w-85"></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 2.2 加载异常 -->
+    <view wx:elif="{{loadError && allWorks.length === 0}}" class="atelier-state-card">
+      <view class="state-emblem">
+        <image class="state-emblem-ico" src="{{icons.sparkDark}}" mode="aspectFit" />
+      </view>
+      <text class="state-heading">作品集加载受阻</text>
+      <text class="state-copy">{{loadError}}</text>
+      <view class="btn-obsidian" hover-class="pressable-hover" aria-role="button" bindtap="retryWorks">重新加载</view>
+    </view>
+
+    <!-- 2.3 空态 -->
+    <view wx:elif="{{works.length === 0}}" class="atelier-state-card">
+      <view class="state-emblem">
+        <image class="state-emblem-ico" src="{{icons.sparkDark}}" mode="aspectFit" />
+      </view>
+      <text class="state-heading">{{allWorks.length > 0 ? '该分类下暂无作品' : '还没有 AI 定制作品'}}</text>
+      <text class="state-copy">{{allWorks.length > 0 ? '切换回「全部」查看您的全部专属设计方案' : '输入配色、工艺或上传灵感参考图，实时生成 2K 专属高定穿戴甲'}}</text>
+      <view
+        class="btn-obsidian"
+        hover-class="pressable-hover"
+        aria-role="button"
+        bindtap="{{allWorks.length > 0 ? 'onSelectFilter' : 'goCreateNewAi'}}"
+        data-key="all"
+      >
+        <text>{{allWorks.length > 0 ? '查看全部作品' : '开启灵感生图'}}</text>
+      </view>
+    </view>
+
+    <!-- 2.4 双列画廊视图（高效浏览大量作品） -->
+    <view wx:elif="{{viewMode === 'grid'}}" class="masonry-grid">
+      <view wx:for="{{works}}" wx:key="id" class="grid-card">
+        <view class="grid-media-wrap" data-image="{{item.image}}" bindtap="previewWork">
+          <image
+            class="grid-poster {{item.imageLoaded ? 'poster-ready' : ''}}"
+            src="{{item.image}}"
+            mode="aspectFill"
+            lazy-load="true"
+            data-id="{{item.id}}"
+            bindload="onImageLoad"
+            binderror="onImageError"
+          />
+          <view wx:if="{{!item.imageLoaded}}" class="poster-shimmer"></view>
+
+          <view class="media-badge media-badge-{{item.statusType}}">{{item.isFeatured ? '精选' : (item.isDone ? '2K' : '异常')}}</view>
+          <view
+            class="media-del-ico-btn"
+            hover-class="pressable-hover"
+            data-id="{{item.id}}"
+            catchtap="deleteWork"
+          >
+            <image class="media-ico" src="{{icons.trash}}" mode="aspectFit" />
+          </view>
+        </view>
+
+        <view class="grid-info">
+          <text class="grid-title">{{item.title}}</text>
+          <text class="grid-meta">{{item.shapeLabel}} · {{item.createdAt}}</text>
+          <view class="grid-actions">
+            <view
+              class="grid-btn-sub"
+              hover-class="pressable-hover"
+              data-prompt="{{item.prompt}}"
+              data-shape="{{item.shapeLabel}}"
+              data-image="{{item.image}}"
+              bindtap="refineWork"
+            >
+              <text>改款</text>
+            </view>
+            <view
+              wx:if="{{item.isDone}}"
+              class="grid-btn-primary"
+              hover-class="pressable-hover"
+              data-title="{{item.title}}"
+              data-image="{{item.image}}"
+              bindtap="orderCustomWork"
+            >
+              <text>来图定制</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 2.5 精览高定画册视图（默认） -->
+    <view wx:else class="editorial-list">
+      <view wx:for="{{works}}" wx:key="id" class="work-card">
+        <!-- 画作主视觉（大图置顶，让作品本身做主角） -->
+        <view class="wk-media-wrap" data-image="{{item.image}}" bindtap="previewWork">
+          <image
+            class="wk-poster {{item.imageLoaded ? 'poster-ready' : ''}}"
+            src="{{item.image}}"
+            mode="aspectFill"
+            lazy-load="true"
+            data-id="{{item.id}}"
+            bindload="onImageLoad"
+            binderror="onImageError"
+          />
+          <view wx:if="{{!item.imageLoaded}}" class="poster-shimmer"></view>
+
+          <view class="media-top-bar">
+            <view class="media-badge media-badge-{{item.statusType}}">{{item.statusText}}</view>
+            <view
+              class="media-del-ico-btn"
+              hover-class="pressable-hover"
+              aria-role="button"
+              aria-label="移除作品"
+              data-id="{{item.id}}"
+              catchtap="deleteWork"
+            >
+              <image class="media-ico" src="{{icons.trash}}" mode="aspectFit" />
+            </view>
+          </view>
+
+          <view class="media-zoom-pill">
+            <image class="zoom-ico" src="{{icons.zoom}}" mode="aspectFit" />
+            <text class="zoom-txt">查看大图</text>
+          </view>
+        </view>
+
+        <!-- 画作信息与灵感描述 -->
+        <view class="wk-content">
+          <view class="wk-head-row">
+            <text class="wk-title">{{item.title}}</text>
+            <view class="wk-shape-tag">{{item.shapeLabel}}</view>
+          </view>
+
+          <view wx:if="{{item.showPrompt}}" class="wk-prompt-box" data-prompt="{{item.prompt}}" bindtap="copyPrompt">
+            <text class="wk-prompt-txt">{{item.prompt}}</text>
+            <view class="wk-copy-chip">
+              <image class="wk-copy-ico" src="{{icons.copy}}" mode="aspectFit" />
+              <text class="wk-copy-txt">复制</text>
+            </view>
+          </view>
+
+          <view class="wk-meta-row">
+            <text class="wk-meta-txt">生成于 {{item.createdAt}}</text>
+            <text class="wk-meta-dot">·</text>
+            <text class="wk-meta-txt">点击图片可高清预览</text>
+          </view>
+
+          <!-- 独立操作坞（单行不折行，清晰主次层级） -->
+          <view class="wk-action-dock">
+            <view class="wk-secondary-group">
+              <view
+                class="wk-act-btn"
+                hover-class="pressable-hover"
+                data-image="{{item.image}}"
+                bindtap="saveWorkImage"
+              >
+                <image class="wk-act-ico" src="{{icons.download}}" mode="aspectFit" />
+                <text class="wk-act-txt">存相册</text>
+              </view>
+
+              <view
+                class="wk-act-btn"
+                hover-class="pressable-hover"
+                data-title="{{item.title}}"
+                data-prompt="{{item.prompt}}"
+                data-image="{{item.image}}"
+                bindtap="shareWorkToForum"
+              >
+                <image class="wk-act-ico" src="{{icons.share}}" mode="aspectFit" />
+                <text class="wk-act-txt">美甲墙</text>
+              </view>
+
+              <view
+                class="wk-act-btn"
+                hover-class="pressable-hover"
+                data-prompt="{{item.prompt}}"
+                data-shape="{{item.shapeLabel}}"
+                data-image="{{item.image}}"
+                bindtap="refineWork"
+              >
+                <image class="wk-act-ico" src="{{icons.wand}}" mode="aspectFit" />
+                <text class="wk-act-txt">去改款</text>
+              </view>
+            </view>
+
+            <view
+              wx:if="{{item.isDone}}"
+              class="wk-primary-cta"
+              hover-class="pressable-hover"
+              data-title="{{item.title}}"
+              data-image="{{item.image}}"
+              bindtap="orderCustomWork"
+            >
+              <text class="wk-primary-txt">来图定制</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,121 @@
+.lumi-splash-overlay {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9999;
+  overflow: hidden;
+}
+
+.lumi-splash-overlay.is-docking {
+  pointer-events: none;
+}
+
+.lumi-splash-overlay.is-finished {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* 全屏绝对定位 Canvas：不做 transform 且不嵌套 fixed，避免小程序同层渲染收尾抖动 */
+.splash-full-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.splash-skip-btn {
+  position: fixed;
+  right: 34rpx;
+  z-index: 10002;
+  padding: 10rpx 26rpx;
+  border-radius: 999rpx;
+  background-color: rgba(23, 21, 19, 0.05);
+  border: 1rpx solid rgba(23, 21, 19, 0.08);
+  color: #5C554B;
+  font-size: 22rpx;
+  font-weight: 600;
+  transition: opacity 0.14s ease;
+}
+
+.lumi-splash-overlay.is-docking .splash-skip-btn {
+  opacity: 0;
+}
+
+.splash-footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(64rpx + env(safe-area-inset-bottom));
+  z-index: 10002;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22rpx;
+  pointer-events: none;
+  transition: opacity 0.12s ease, transform 0.14s ease;
+}
+
+.lumi-splash-overlay.is-docking .splash-footer {
+  opacity: 0;
+  transform: translateY(10rpx);
+}
+
+.splash-wordmark {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #171513;
+  letter-spacing: 0.28em;
+  text-indent: 0.28em;
+}
+
+.splash-rail {
+  width: 240rpx;
+  height: 4rpx;
+  border-radius: 999rpx;
+  background-color: rgba(23, 21, 19, 0.08);
+  overflow: hidden;
+}
+
+.splash-rail-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 999rpx;
+  background: linear-gradient(90deg, #171513 0%, #B38E52 100%);
+  transform-origin: left center;
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.splash-fallback-wrap {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at 50% 50%, #FDFCF8 0%, #F7F5EE 56%, #ECE6D9 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.splash-fallback-orb {
+  width: 152rpx;
+  height: 152rpx;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #2E2A26 0%, #141210 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22rpx;
+}
+
+.splash-fb-eye {
+  width: 16rpx;
+  height: 32rpx;
+  border-radius: 999rpx;
+  background-color: #F7F3EA;
+}

@@ -1,0 +1,397 @@
+<view class="page-support">
+  <!-- 1. 顶部暖瓷磨砂礼宾导航（严格避让微信右上角胶囊） -->
+  <view class="concierge-header" style="padding-top: {{navPaddingTop}}px;">
+    <view class="nav-row" style="height: {{navBarHeight}}px;">
+      <view
+        class="nav-back-btn"
+        hover-class="pressable-hover"
+        aria-role="button"
+        aria-label="返回上一页"
+        bindtap="goBack"
+      >
+        <image class="nav-back-ico" src="{{icons.back}}" mode="aspectFit" />
+      </view>
+
+      <view class="nav-center">
+        <text class="nav-title">LUMI 私人礼宾</text>
+        <view class="nav-status-row">
+          <view class="status-dot {{isManualHandoff ? 'dot-gold' : 'dot-jade'}}"></view>
+          <text class="nav-status-txt">{{isManualHandoff ? '专属人工顾问接待中' : '24H AI 顾问实时在线'}}</text>
+        </view>
+      </view>
+
+      <view class="nav-spacer"></view>
+    </view>
+
+    <!-- 细线服务状态与快捷通道条 -->
+    <view class="atelier-ribbon">
+      <view class="ribbon-left">
+        <view
+          wx:if="{{isManualHandoff && shortTicketId}}"
+          class="ribbon-ticket"
+          hover-class="pressable-hover"
+          bindtap="copyTicketId"
+        >
+          <view class="ticket-dot"></view>
+          <text class="ticket-txt">工单 #{{shortTicketId}}</text>
+        </view>
+        <text wx:else class="ribbon-eyebrow">ATELIER CONCIERGE</text>
+      </view>
+
+      <view class="ribbon-actions">
+        <view
+          class="ribbon-pill ribbon-pill-subtle"
+          hover-class="pressable-hover"
+          aria-role="button"
+          bindtap="openWechatNativeKf"
+        >
+          <image class="ribbon-ico" src="{{icons.wechat}}" mode="aspectFit" />
+          <text class="ribbon-txt">微信客服</text>
+        </view>
+
+        <view
+          class="ribbon-pill {{isManualHandoff ? 'ribbon-pill-gold' : 'ribbon-pill-obsidian'}}"
+          hover-class="pressable-hover"
+          aria-role="button"
+          bindtap="onToggleHandoff"
+        >
+          <image class="ribbon-ico" src="{{isManualHandoff ? icons.sparkGold : icons.headsetLight}}" mode="aspectFit" />
+          <text class="ribbon-txt">{{switchingHandoff ? '切换中…' : (isManualHandoff ? '恢复 AI' : '转人工')}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 2. 可滚动对话画布 -->
+  <scroll-view
+    class="chat-scroll"
+    scroll-y="true"
+    enhanced="true"
+    show-scrollbar="false"
+    scroll-into-view="{{scrollAnchor}}"
+    scroll-with-animation="true"
+  >
+    <view class="chat-inner">
+      <!-- 2.1 高定黑曜石鎏金品牌礼宾徽章卡 -->
+      <view class="atelier-crest-card">
+        <view class="crest-inner-frame">
+          <view class="crest-head">
+            <view class="crest-emblem-box">
+              <image class="crest-star-ico" src="{{icons.crestStar}}" mode="aspectFit" />
+            </view>
+            <view class="crest-title-col">
+              <text class="crest-en">LUMI ATELIER · PRIVATE CONCIERGE</text>
+              <text class="crest-cn">湖湘非遗高定 · 24H 私人顾问</text>
+            </view>
+          </view>
+
+          <text class="crest-desc">为您提供穿戴甲高定选款、十指手寸尺码指导、手工制作轮次与顺丰物流追踪，以及长沙门店档期预约服务。</text>
+
+          <view class="crest-cap-row">
+            <text class="crest-cap-tag">手工进度追踪</text>
+            <text class="crest-cap-sep">·</text>
+            <text class="crest-cap-tag">款式价目与尺码</text>
+            <text class="crest-cap-sep">·</text>
+            <text class="crest-cap-tag">到店档期预约</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 2.2 人工接管专属横幅（仅在 HANDOFF / MANUAL_ACTIVE 显示） -->
+      <view wx:if="{{isManualHandoff}}" class="handoff-banner">
+        <view class="hb-left">
+          <view class="hb-dot"></view>
+          <view class="hb-copy">
+            <view class="hb-head">
+              <text class="hb-title">已接通工坊人工礼宾</text>
+              <text wx:if="{{conversation.handoffTaskId}}" class="hb-copy-btn" bindtap="copyTicketId">复制工单号</text>
+            </view>
+            <text wx:if="{{conversation.handoffTaskId}}" class="hb-ticket-full">工单号：#{{conversation.handoffTaskId}}</text>
+            <text class="hb-sub">专属店员将在工作台直接回复您；若希望立即自助查询，可随时点击右上角「恢复 AI」。</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 2.3 上下文附着卡（从商品详情 / 订单详情 / AI 定制进入时呈现） -->
+      <view wx:if="{{contextCard}}" class="context-card">
+        <image
+          wx:if="{{contextCard.cover}}"
+          class="ctx-thumb"
+          src="{{contextCard.cover}}"
+          mode="aspectFill"
+        />
+        <view wx:else class="ctx-badge-box">
+          <image class="ctx-badge-ico" src="{{icons.boxGold}}" mode="aspectFit" />
+        </view>
+
+        <view class="ctx-info">
+          <text class="ctx-eyebrow">{{contextCard.eyebrow}}</text>
+          <text class="ctx-title">{{contextCard.title}}</text>
+          <text wx:if="{{contextCard.sub}}" class="ctx-sub">{{contextCard.sub}}</text>
+        </view>
+
+        <view
+          class="ctx-cta {{contextSent ? 'ctx-cta-sent' : ''}}"
+          hover-class="pressable-hover"
+          aria-role="button"
+          bindtap="sendContextCard"
+        >
+          <text>{{contextSent ? '已发送' : contextCard.ctaText}}</text>
+        </view>
+      </view>
+
+      <!-- 2.4 首屏加载骨架 -->
+      <view wx:if="{{loading}}" class="skeleton-wrap">
+        <view class="sk-msg-row">
+          <view class="sk-avatar"></view>
+          <view class="sk-bubble">
+            <view class="sk-bar w-80"></view>
+            <view class="sk-bar w-60"></view>
+          </view>
+        </view>
+        <view class="sk-msg-row sk-msg-right">
+          <view class="sk-bubble sk-bubble-dark">
+            <view class="sk-bar sk-bar-dark w-65"></view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 2.5 连接异常重试卡 -->
+      <view wx:elif="{{loadError}}" class="error-card">
+        <view class="err-ring">
+          <image class="err-ico" src="{{icons.crestDark}}" mode="aspectFit" />
+        </view>
+        <text class="err-title">礼宾通道连接受阻</text>
+        <text class="err-desc">{{loadError}}</text>
+        <view class="err-actions">
+          <view class="btn-obsidian" hover-class="pressable-hover" bindtap="retrySession">
+            重新连接
+          </view>
+          <button class="btn-hairline" open-type="contact">直连微信客服</button>
+        </view>
+      </view>
+
+      <!-- 2.6 高定对话流 -->
+      <view wx:else class="message-list">
+        <block wx:for="{{messages}}" wx:key="localKey">
+          <!-- 时间分割标尺 -->
+          <view wx:if="{{item.showTime}}" class="time-divider">
+            <text class="time-divider-txt">{{item.timeLabel}}</text>
+          </view>
+
+          <!-- 客户消息（右侧 · 黑曜石鎏金气泡） -->
+          <view wx:if="{{item.isUser}}" class="msg-row msg-row-user">
+            <view class="msg-col msg-col-user">
+              <view
+                class="bubble bubble-user {{item.pending ? 'bubble-pending' : ''}}"
+                data-text="{{item.content}}"
+                bindlongpress="copyMessage"
+              >
+                <text class="bubble-txt bubble-txt-user" user-select="true">{{item.content}}</text>
+              </view>
+              <text wx:if="{{item.pending}}" class="msg-meta-note">发送中…</text>
+            </view>
+            <image class="avatar avatar-user" src="{{userAvatar}}" mode="aspectFill" />
+          </view>
+
+          <!-- 礼宾顾问消息（左侧 · 温润瓷白气泡） -->
+          <view wx:else class="msg-row msg-row-concierge">
+            <view class="avatar avatar-concierge {{item.isStaffNotice ? 'avatar-staff' : ''}}">
+              <image
+                class="avatar-crest-ico"
+                src="{{item.isStaffNotice ? icons.headsetDark : icons.crestStar}}"
+                mode="aspectFit"
+              />
+            </view>
+
+            <view class="msg-col msg-col-concierge">
+              <view class="sender-row">
+                <text class="sender-name">{{item.senderLabel}}</text>
+                <text wx:if="{{item.timeShort}}" class="sender-time">{{item.timeShort}}</text>
+              </view>
+
+              <view
+                class="bubble bubble-concierge"
+                data-text="{{item.content}}"
+                bindlongpress="copyMessage"
+              >
+                <text class="bubble-txt bubble-txt-concierge" user-select="true">{{item.content}}</text>
+
+                <!-- 高定富媒体动作卡片（商品 / 订单 / 手寸档案） -->
+                <view wx:if="{{item.richCards && item.richCards.length > 0}}" class="rich-card-stack">
+                  <view
+                    wx:for="{{item.richCards}}"
+                    wx:for-item="card"
+                    wx:key="cardKey"
+                    class="rich-card"
+                    hover-class="pressable-hover"
+                    data-type="{{card.type}}"
+                    data-target-id="{{card.targetId}}"
+                    bindtap="tapRichCard"
+                  >
+                    <view class="rc-top">
+                      <text class="rc-eyebrow">{{card.eyebrow}}</text>
+                      <text wx:if="{{card.highlight}}" class="rc-price">{{card.highlight}}</text>
+                    </view>
+                    <text class="rc-title">{{card.title}}</text>
+                    <view class="rc-foot">
+                      <text wx:if="{{card.sub}}" class="rc-sub">{{card.sub}}</text>
+                      <view class="rc-cta">
+                        <text>{{card.actionText}}</text>
+                        <text class="rc-arrow">›</text>
+                      </view>
+                    </view>
+                  </view>
+                </view>
+
+                <!-- 知识溯源注脚（若后端返回非卡片知识证据） -->
+                <view wx:if="{{item.evidenceTitle}}" class="evidence-foot">
+                  <text class="evidence-mark">✦</text>
+                  <text class="evidence-txt">依据门店资料 · {{item.evidenceTitle}}</text>
+                </view>
+              </view>
+
+              <!-- 静奢赞/踩反馈条（仅对真实 AI 回复显示，直连后台反馈与回归闭环） -->
+              <view wx:if="{{item.canFeedback}}" class="feedback-bar">
+                <view
+                  class="fb-pill {{item.feedbackState === 'up' ? 'fb-pill-up' : ''}}"
+                  hover-class="pressable-hover"
+                  data-id="{{item.id}}"
+                  data-helpful="true"
+                  bindtap="tapFeedback"
+                >
+                  <text class="fb-sym">✦</text>
+                  <text class="fb-txt">{{item.feedbackState === 'up' ? '已赞 · 有帮助' : '有帮助'}}</text>
+                </view>
+                <view
+                  class="fb-pill {{item.feedbackState === 'down' ? 'fb-pill-down' : ''}}"
+                  hover-class="pressable-hover"
+                  data-id="{{item.id}}"
+                  data-helpful="false"
+                  bindtap="tapFeedback"
+                >
+                  <text class="fb-txt">{{item.feedbackState === 'down' ? '已反馈 · 待改进' : '待改进'}}</text>
+                </view>
+              </view>
+            </view>
+          </view>
+        </block>
+
+        <!-- AI 思考中动效气泡 -->
+        <view wx:if="{{thinking}}" class="msg-row msg-row-concierge">
+          <view class="avatar avatar-concierge">
+            <image class="avatar-crest-ico" src="{{icons.crestStar}}" mode="aspectFit" />
+          </view>
+          <view class="msg-col msg-col-concierge">
+            <text class="sender-name">LUMI 私人顾问</text>
+            <view class="bubble bubble-concierge bubble-thinking">
+              <view class="typing-dots">
+                <view class="t-dot t-dot-1"></view>
+                <view class="t-dot t-dot-2"></view>
+                <view class="t-dot t-dot-3"></view>
+              </view>
+              <text class="thinking-txt">正在为您查阅工坊档案…</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 底部锚点（保证滚到底部不被输入框遮挡） -->
+      <view id="chat-bottom-anchor" class="bottom-spacer"></view>
+    </view>
+  </scroll-view>
+
+  <!-- 3. 底部悬浮暖瓷输入坞（含精选快捷提问横滑带） -->
+  <view class="composer-dock">
+    <!-- 精选快捷提问横滑条 -->
+    <scroll-view
+      wx:if="{{quickQuestions.length > 0 && !loadError}}"
+      class="quick-scroll"
+      scroll-x="true"
+      enhanced="true"
+      show-scrollbar="false"
+    >
+      <view class="quick-row">
+        <view
+          wx:for="{{quickQuestions}}"
+          wx:key="*this"
+          class="quick-chip"
+          hover-class="pressable-hover"
+          data-q="{{item}}"
+          bindtap="tapQuickQuestion"
+        >
+          <text class="quick-diamond">◆</text>
+          <text class="quick-txt">{{item}}</text>
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- 输入栏 -->
+    <view class="composer-bar">
+      <view class="input-well">
+        <input
+          class="composer-input"
+          type="text"
+          value="{{inputText}}"
+          placeholder="{{isManualHandoff ? '请向工坊人工顾问留言…' : '咨询款式价目、手寸尺码、订单物流或预约档期…'}}"
+          placeholder-class="composer-placeholder"
+          confirm-type="send"
+          cursor-spacing="20"
+          adjust-position="true"
+          maxlength="500"
+          bindinput="onInput"
+          bindconfirm="onSend"
+        />
+      </view>
+
+      <view
+        class="send-btn {{canSend ? 'send-btn-active' : 'send-btn-disabled'}}"
+        hover-class="{{canSend ? 'pressable-hover' : ''}}"
+        aria-role="button"
+        aria-label="发送消息"
+        bindtap="onSend"
+      >
+        <image class="send-ico" src="{{canSend ? icons.sendGold : icons.sendMuted}}" mode="aspectFit" />
+      </view>
+    </view>
+  </view>
+
+  <!-- 4. 微信公众号 / 微信原生客服高奢抽屉 -->
+  <view wx:if="{{showChannelSheet}}" class="sheet-mask">
+    <view class="sheet-backdrop" catchtouchmove="noop" bindtap="closeChannelSheet"></view>
+    <view class="sheet-panel">
+      <view class="sheet-handle-wrap"><view class="sheet-handle"></view></view>
+
+      <view class="sheet-head">
+        <view>
+          <text class="sheet-en">WECHAT SALON CHANNEL</text>
+          <text class="sheet-title">微信专属礼宾通道</text>
+        </view>
+        <view class="sheet-close" hover-class="pressable-hover" bindtap="closeChannelSheet">
+          <image class="sheet-close-ico" src="{{icons.close}}" mode="aspectFit" />
+        </view>
+      </view>
+
+      <view class="sheet-brand-box">
+        <view class="sb-top">
+          <view class="sb-emblem">
+            <image class="sb-emblem-ico" src="{{icons.crestStar}}" mode="aspectFit" />
+          </view>
+          <view class="sb-copy">
+            <text class="sb-name">{{externalChannels.wechatMpAccountName || 'LUMI NAIL 湖湘非遗穿戴甲'}}</text>
+            <text class="sb-sub">关注服务号 · 接收定制质检实拍与顺丰动态推送</text>
+          </view>
+        </view>
+
+        <view class="sb-actions">
+          <view class="btn-gold-outline" hover-class="pressable-hover" bindtap="copyMpName">
+            复制公众号名称
+          </view>
+          <button class="btn-obsidian-solid" open-type="contact" bindtap="closeChannelSheet">
+            直连微信官方客服
+          </button>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,594 @@
+.tabbar-fixed {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  padding: 0 26rpx calc(20rpx + env(safe-area-inset-bottom));
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tabbar-fixed.tabbar-hidden {
+  opacity: 0;
+}
+
+.tabbar-fixed.tabbar-hidden .tabbar-pill {
+  pointer-events: none;
+}
+
+/* 暖瓷珠光悬浮胶囊底栏：5 等分精确轨道 + 双层柔影 + 细香槟金描边 */
+.tabbar-pill {
+  position: relative;
+  pointer-events: auto;
+  width: 100%;
+  height: 118rpx;
+  background: linear-gradient(180deg, rgba(255, 254, 251, 0.99) 0%, rgba(248, 245, 238, 0.98) 100%);
+  border-radius: 59rpx;
+  border: 1rpx solid rgba(179, 142, 82, 0.18);
+  box-shadow:
+    0 16rpx 36rpx rgba(23, 21, 19, 0.085),
+    0 3rpx 10rpx rgba(23, 21, 19, 0.04),
+    inset 0 1.5rpx 0 rgba(255, 255, 255, 0.96);
+  display: flex;
+  align-items: center;
+  padding: 0 12rpx;
+  box-sizing: border-box;
+}
+
+/* 连续 GPU 滑动高亮轨道（与 5 个 20% 槽位 1:1 对齐，零重排） */
+.tab-glide-layer {
+  position: absolute;
+  left: 12rpx;
+  right: 12rpx;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 1;
+  transition: opacity 0.18s ease;
+}
+
+.tab-glide-layer.is-center {
+  opacity: 0;
+}
+
+.tab-glide-slot {
+  position: relative;
+  width: 20%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 10rpx;
+  box-sizing: border-box;
+  will-change: transform;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tab-glide-aura {
+  position: absolute;
+  top: 14rpx;
+  width: 96rpx;
+  height: 86rpx;
+  border-radius: 30rpx;
+  background: rgba(179, 142, 82, 0.08);
+}
+
+.tab-glide-bar {
+  position: relative;
+  width: 24rpx;
+  height: 4.5rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(90deg, #D5B274 0%, #B38E52 100%);
+}
+
+/* 5 等分 20% 对称槽位 */
+.tab-item {
+  position: relative;
+  z-index: 2;
+  width: 20%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 6rpx;
+  box-sizing: border-box;
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tab-press {
+  transform: scale(0.92);
+}
+
+/* 双层预解码图标槽：零 src 替换闪烁，纯 GPU opacity + 微弹切换 */
+.tab-icon-slot {
+  position: relative;
+  width: 44rpx;
+  height: 44rpx;
+  transform: translateY(0) scale(1);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tab-item-active .tab-icon-slot {
+  transform: translateY(-2rpx) scale(1.06);
+}
+
+.tab-svg-icon {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 44rpx;
+  height: 44rpx;
+  display: block;
+  transition: opacity 0.16s ease;
+}
+
+.tab-svg-icon.ico-off {
+  opacity: 1;
+}
+
+.tab-svg-icon.ico-on {
+  opacity: 0;
+}
+
+.tab-item-active .tab-svg-icon.ico-off {
+  opacity: 0;
+}
+
+.tab-item-active .tab-svg-icon.ico-on {
+  opacity: 1;
+}
+
+.tab-text {
+  margin-top: 6rpx;
+  font-size: 20rpx;
+  line-height: 1.15;
+  color: #8C8377;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  transition: color 0.18s ease;
+}
+
+.tab-text.text-active,
+.tab-center-label.text-active {
+  color: #171513;
+  font-weight: 700;
+}
+
+/* 中央镶嵌式小露米 AI 定制灵珠（同样占严格 20% 宽以保证左右绝对对称） */
+.tab-center {
+  position: relative;
+  z-index: 3;
+  width: 20%;
+  margin-top: -34rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 灵珠动态舞台：承载轻盈呼吸微浮、扩散金环与星芒点缀 */
+.orb-stage {
+  position: relative;
+  width: 108rpx;
+  height: 108rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+}
+
+.orb-stage-alive {
+  animation: orb-levitate 4.4s ease-in-out infinite;
+}
+
+.orb-stage-active {
+  animation: orb-levitate-active 3.4s ease-in-out infinite;
+}
+
+.orb-stage-tapped .orb-cradle {
+  animation: orb-tap-pop 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes orb-levitate {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -3.5rpx, 0); }
+}
+
+@keyframes orb-levitate-active {
+  0%, 100% { transform: translate3d(0, -2rpx, 0) scale(1.02); }
+  50% { transform: translate3d(0, -5.5rpx, 0) scale(1.035); }
+}
+
+@keyframes orb-tap-pop {
+  0% { transform: scale(1); }
+  32% { transform: scale(0.91); }
+  68% { transform: scale(1.07); }
+  100% { transform: scale(1); }
+}
+
+/* 呼吸微扩香槟金外环光晕（纯 transform + opacity，零重排） */
+.orb-pulse-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 999rpx;
+  border: 2rpx solid rgba(196, 161, 102, 0.42);
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.94);
+  animation: orb-ring-pulse 4.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.orb-stage-active .orb-pulse-ring {
+  border-color: rgba(196, 161, 102, 0.54);
+  animation-duration: 3.1s;
+}
+
+.orb-stage-still .orb-pulse-ring,
+.orb-stage-still .orb-spark {
+  opacity: 0 !important;
+  animation: none !important;
+}
+
+@keyframes orb-ring-pulse {
+  0% { transform: scale(0.94); opacity: 0; }
+  18% { opacity: 0.56; }
+  72% { transform: scale(1.22); opacity: 0; }
+  100% { transform: scale(1.22); opacity: 0; }
+}
+
+/* 右上角四芒香槟金微闪星点（纯双十字渐变，无 emoji/图片依赖） */
+.orb-spark {
+  position: absolute;
+  right: -2rpx;
+  top: 2rpx;
+  z-index: 6;
+  width: 18rpx;
+  height: 18rpx;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.35) rotate(0deg);
+  animation: orb-spark-twinkle 4.2s ease-in-out infinite;
+}
+
+.orb-spark::before,
+.orb-spark::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 999rpx;
+  background: linear-gradient(180deg, rgba(255, 249, 232, 0.96) 0%, #D5B274 100%);
+  transform: translate(-50%, -50%);
+}
+
+.orb-spark::before {
+  width: 3rpx;
+  height: 18rpx;
+}
+
+.orb-spark::after {
+  width: 18rpx;
+  height: 3rpx;
+}
+
+.orb-stage-active .orb-spark::before,
+.orb-stage-active .orb-spark::after {
+  background: linear-gradient(180deg, #FFFFFF 0%, #E5C27D 100%);
+}
+
+@keyframes orb-spark-twinkle {
+  0%, 34%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+  50% { opacity: 0.95; transform: scale(1.06) rotate(45deg); }
+  66% { opacity: 0; transform: scale(0.35) rotate(90deg); }
+}
+
+/* 暖瓷圆托环：内嵌旋转流金高光边 + 细腻瓷釉内框 */
+.orb-cradle {
+  position: relative;
+  overflow: hidden;
+  width: 108rpx;
+  height: 108rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(180deg, #FDFCF9 0%, #F2ECE0 100%);
+  border: 1.5rpx solid rgba(179, 142, 82, 0.28);
+  box-shadow:
+    0 8rpx 20rpx rgba(23, 21, 19, 0.08),
+    0 2rpx 6rpx rgba(179, 142, 82, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  transform: scale(1);
+  transition: border-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.orb-cradle-active {
+  border-color: rgba(179, 142, 82, 0.56);
+  box-shadow:
+    0 10rpx 24rpx rgba(23, 21, 19, 0.14),
+    0 2rpx 10rpx rgba(179, 142, 82, 0.26);
+}
+
+.orb-cradle-landed {
+  animation: orb-dock-settle 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 托环外圈流光香槟金光弧（通用线性渐变旋转，全机型 60fps 兼容） */
+.orb-bezel-spin {
+  position: absolute;
+  left: -18rpx;
+  top: -18rpx;
+  right: -18rpx;
+  bottom: -18rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(
+    120deg,
+    rgba(213, 178, 116, 0) 28%,
+    rgba(213, 178, 116, 0.55) 45%,
+    rgba(255, 250, 236, 0.96) 50%,
+    rgba(213, 178, 116, 0.55) 55%,
+    rgba(213, 178, 116, 0) 72%
+  );
+  animation: orb-ring-spin 5.8s linear infinite;
+  pointer-events: none;
+}
+
+.orb-cradle-active .orb-bezel-spin {
+  background: linear-gradient(
+    120deg,
+    rgba(213, 178, 116, 0) 26%,
+    rgba(213, 178, 116, 0.72) 45%,
+    rgba(255, 252, 240, 0.98) 50%,
+    rgba(213, 178, 116, 0.68) 56%,
+    rgba(213, 178, 116, 0) 74%
+  );
+  animation-duration: 3.8s;
+}
+
+@keyframes orb-ring-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* 暖瓷内衬柔光环，柔化旋转光弧为高定珠宝描边质感 */
+.orb-bezel-mask {
+  position: absolute;
+  left: 3rpx;
+  top: 3rpx;
+  right: 3rpx;
+  bottom: 3rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(180deg, rgba(254, 252, 248, 0.84) 0%, rgba(244, 238, 226, 0.76) 100%);
+  pointer-events: none;
+}
+
+/* 雕塑猫眼灵珠（曜石底层 + 翠玉平滑淡入叠层 + 实时穿戴甲轮廓流变形变） */
+.center-green-orb {
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 24%, #4B4339 0%, #211D18 54%, #0C0A08 100%);
+  border: 1.5rpx solid rgba(246, 224, 174, 0.42);
+  box-shadow:
+    0 8rpx 20rpx rgba(18, 16, 14, 0.3),
+    inset 0 2.5rpx 6rpx rgba(255, 249, 236, 0.32),
+    inset 0 -5rpx 10rpx rgba(0, 0, 0, 0.46);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  transition: opacity 0.09s linear, border-color 0.24s ease;
+}
+
+.orb-stage-alive .center-green-orb {
+  animation: orb-nail-morph 10.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.orb-stage-active .center-green-orb {
+  animation-duration: 8.2s;
+}
+
+/* 5 大高定穿戴甲形态实时连续流变：暖玉灵珠 -> 杏仁甲 -> 芭蕾梯形甲 -> 玉露水滴 -> 短方圆甲 -> 暖玉灵珠 */
+@keyframes orb-nail-morph {
+  0%, 14%, 100% {
+    border-radius: 50% 50% 50% 50% / 50% 50% 50% 50%;
+    transform: scale(1, 1);
+  }
+  24%, 34% {
+    /* 杏仁甲：上尖收窄、下圆润饱满 */
+    border-radius: 50% 50% 42% 42% / 68% 68% 36% 36%;
+    transform: scale(0.86, 1.06);
+  }
+  44%, 54% {
+    /* 芭蕾梯形甲：顶部微平收梯、优雅挺拔 */
+    border-radius: 26% 26% 42% 42% / 20% 20% 46% 46%;
+    transform: scale(0.86, 1.05);
+  }
+  64%, 74% {
+    /* 玉露水滴甲：灵动垂珠弧面 */
+    border-radius: 48% 48% 50% 50% / 60% 60% 42% 42%;
+    transform: scale(0.92, 1.04);
+  }
+  84%, 92% {
+    /* 短方圆甲：柔润圆方高级轮廓 */
+    border-radius: 30% 30% 34% 34% / 30% 30% 34% 34%;
+    transform: scale(0.95, 0.97);
+  }
+}
+
+.center-green-orb.orb-active {
+  border-color: rgba(246, 224, 174, 0.64);
+}
+
+/* 球内磁粉微光呼吸层（像真猫眼甲油底部的立体星砂反光） */
+.orb-aurora-glow {
+  position: absolute;
+  left: -12rpx;
+  top: -12rpx;
+  right: -12rpx;
+  bottom: -12rpx;
+  z-index: 1;
+  border-radius: 999rpx;
+  background: radial-gradient(circle at 66% 72%, rgba(226, 192, 128, 0.26) 0%, rgba(226, 192, 128, 0) 58%);
+  pointer-events: none;
+  animation: orb-aurora-drift 5.2s ease-in-out infinite;
+}
+
+.center-green-orb.orb-active .orb-aurora-glow {
+  background: radial-gradient(circle at 66% 72%, rgba(238, 206, 146, 0.36) 0%, rgba(238, 206, 146, 0) 58%);
+}
+
+@keyframes orb-aurora-drift {
+  0%, 100% { transform: translate3d(-6rpx, -4rpx, 0) scale(0.96); opacity: 0.55; }
+  50% { transform: translate3d(6rpx, 4rpx, 0) scale(1.08); opacity: 1; }
+}
+
+/* 游动斜向猫眼磁吸光带（模拟磁铁划过猫眼甲面的丝绒光泽扫过） */
+.orb-sheen {
+  position: absolute;
+  left: -50rpx;
+  top: -36rpx;
+  width: 180rpx;
+  height: 164rpx;
+  z-index: 1;
+  background: linear-gradient(
+    118deg,
+    transparent 34%,
+    rgba(246, 224, 174, 0.14) 44%,
+    rgba(255, 246, 222, 0.42) 50%,
+    rgba(246, 224, 174, 0.14) 56%,
+    transparent 66%
+  );
+  pointer-events: none;
+  animation: orb-sheen-sweep 4.6s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.center-green-orb.orb-active .orb-sheen {
+  animation-duration: 3.2s;
+  background: linear-gradient(
+    118deg,
+    transparent 34%,
+    rgba(246, 224, 174, 0.2) 44%,
+    rgba(255, 250, 234, 0.5) 50%,
+    rgba(246, 224, 174, 0.2) 56%,
+    transparent 66%
+  );
+}
+
+@keyframes orb-sheen-sweep {
+  0%, 100% { transform: translate3d(-34rpx, -14rpx, 0); opacity: 0.62; }
+  50% { transform: translate3d(34rpx, 14rpx, 0); opacity: 1; }
+}
+
+/* 顶部柔和球面玻璃高光（柔和羽化，消除硬边缘灰条） */
+.orb-dome-gloss {
+  position: absolute;
+  z-index: 2;
+  top: 5rpx;
+  left: 14rpx;
+  width: 44rpx;
+  height: 22rpx;
+  border-radius: 999rpx;
+  background: radial-gradient(ellipse at 50% 24%, rgba(255, 253, 248, 0.36) 0%, rgba(255, 253, 248, 0.08) 54%, rgba(255, 253, 248, 0) 80%);
+  transform: rotate(-16deg);
+  pointer-events: none;
+}
+
+/* 底部微弱月牙反光，增强宝石立体球体感 */
+.orb-rim-arc {
+  position: absolute;
+  z-index: 2;
+  left: 14rpx;
+  right: 14rpx;
+  bottom: 5rpx;
+  height: 12rpx;
+  border-radius: 999rpx;
+  background: radial-gradient(ellipse at 50% 100%, rgba(246, 224, 174, 0.28) 0%, rgba(246, 224, 174, 0) 76%);
+  pointer-events: none;
+}
+
+.center-green-orb.orb-dock-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.center-green-orb.orb-dock-landed {
+  animation: orb-dock-settle 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes orb-dock-settle {
+  0% { transform: scale(1.035); }
+  100% { transform: scale(1); }
+}
+
+.tab-center-label {
+  margin-top: 6rpx;
+  font-size: 20rpx;
+  line-height: 1.15;
+  color: #6B6358;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: color 0.18s ease;
+}
+
+/* 灵动双眸微顾轨道：小露米自然好奇地轻微环视 */
+.orb-eyes-track {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13rpx;
+  animation: orb-eyes-glance 6.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+@keyframes orb-eyes-glance {
+  0%, 16%, 100% { transform: translate3d(0, 0, 0); }
+  26%, 38% { transform: translate3d(3.5rpx, -1.5rpx, 0); }
+  48%, 58% { transform: translate3d(0, 0, 0); }
+  68%, 80% { transform: translate3d(-3.5rpx, -1rpx, 0); }
+  90% { transform: translate3d(0, 0, 0); }
+}
+
+.orb-eye {
+  position: relative;
+  width: 9rpx;
+  height: 19rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F7F0E2 100%);
+  box-shadow: 0 0 8rpx rgba(255, 248, 232, 0.42);
+  transform-origin: center center;
+  animation: orb-blink 5.2s ease-in-out infinite;
+  transition: height 0.22s ease;
+}
+
+.center-green-orb.orb-active .orb-eye {
+  height: 21rpx;
+  box-shadow: 0 0 10rpx rgba(255, 255, 255, 0.58);
+}
+
+@keyframes orb-blink {
+  0%, 42%, 48%, 82%, 100% { transform: scaleY(1); }
+  45% { transform: scaleY(0.12); }
+  86% { transform: scaleY(0.12); }
+  90% { transform: scaleY(1); }
+  93% { transform: scaleY(0.14); }
+  97% { transform: scaleY(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-stage-alive, .orb-stage-active, .orb-stage-alive .center-green-orb, .orb-pulse-ring, .orb-spark, .orb-bezel-spin, .orb-aurora-glow, .orb-sheen, .orb-eyes-track, .orb-eye { animation: none !important; }
+  .tab-glide-slot, .tab-glide-layer, .tab-icon-slot, .tab-svg-icon, .orb-cradle { transition: none !important; }
+}

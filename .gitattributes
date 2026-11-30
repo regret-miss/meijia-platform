@@ -1,0 +1,5 @@
+# 行尾规范：仓库内统一 LF，各平台检出一律 LF，不再依赖开发者本机 core.autocrlf 的取值。
+# 本仓库 core.autocrlf=true 时，Git 会把"工作区是 LF"当作待转换状态，
+# 产生反复出现又无法提交的幽灵改动（git status 显示 M、git add 却是 no-op）。
+# 与 ruoyi-ai-main 仓库保持同一约定。二进制文件由 text=auto 的自动探测跳过。
+* text=auto eol=lf

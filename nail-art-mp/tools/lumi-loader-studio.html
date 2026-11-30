@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LUMI NAIL 暖瓷交互加载动效工坊</title>
+  <style>
+    :root {
+      --canvas: #F7F6F2;
+      --paper: #FFFFFF;
+      --porcelain-soft: #EFECE4;
+      --ink: #171513;
+      --ink-secondary: #58524A;
+      --ink-muted: #766E62;
+      --gold: #B38E52;
+      --gold-soft: #F5EFE3;
+      --hairline: rgba(23, 21, 19, 0.09);
+      --shadow-soft: 0 18px 48px rgba(23, 21, 19, 0.08);
+      --radius-lg: 24px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * { box-sizing: border-box; }
+    ::selection { background: #E9D9B8; color: var(--ink); }
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+    html, body {
+      margin: 0;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 20% 0%, #FDFCF8 0%, var(--canvas) 56%, #EEE9DD 100%);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      height: 68px;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      white-space: nowrap;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .scene-tabs {
+      display: inline-flex;
+      background: var(--porcelain-soft);
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--hairline);
+      gap: 4px;
+    }
+
+    .scene-tab {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      padding: 7px 15px;
+      border-radius: var(--radius-pill);
+      font: 600 13px/1.2 inherit;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.2s var(--ease-out-expo), color 0.2s ease;
+    }
+
+    .scene-tab[aria-selected="true"] {
+      background: var(--ink);
+      color: #FAF7F0;
+    }
+
+    .workspace {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 26px 28px 52px;
+    }
+
+    .view-panel { display: none; }
+    .view-panel.is-active { display: block; }
+
+    /* Shared balanced 2-column grid */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 386px 1fr;
+      gap: 36px;
+      align-items: start;
+    }
+
+    .lab-grid {
+      display: grid;
+      grid-template-columns: minmax(340px, 460px) 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    /* Warm Porcelain Panel & Buttons */
+    .dock-col {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .dock-head h2 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .dock-head p {
+      margin: 8px 0 0;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--ink-secondary);
+      max-width: 60ch;
+    }
+
+    .dock-panel {
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: 0 8px 24px rgba(23, 21, 19, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--hairline);
+      background: #FAF8F4;
+      color: var(--ink);
+      border-radius: var(--radius-pill);
+      padding: 8px 15px;
+      font: 600 12px/1.2 inherit;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .btn:hover { border-color: rgba(23, 21, 19, 0.28); background: #FFFFFF; }
+    .btn:active { transform: scale(0.97); }
+    .btn[aria-pressed="true"] {
+      background: var(--ink);
+      color: #FAF7F0;
+      border-color: var(--ink);
+    }
+
+    .btn-gold {
+      background: var(--gold-soft);
+      border-color: rgba(179, 142, 82, 0.36);
+      color: #6B4F1F;
+    }
+
+    .swatch-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .swatch-btn {
+      appearance: none;
+      border: 1px solid var(--hairline);
+      background: #FAF8F4;
+      border-radius: var(--radius-pill);
+      padding: 7px 14px 7px 9px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font: 600 12px/1 inherit;
+      color: var(--ink);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .swatch-btn[aria-pressed="true"] {
+      border-color: var(--ink);
+      background: var(--gold-soft);
+    }
+
+    .swatch-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.22);
+    }
+
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .tele-cell {
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .tele-label { font-size: 11px; color: var(--ink-muted); }
+    .tele-val { font-size: 17px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+    /* =======================================================
+       PHONE FRAME & FIRST-EDITION WARM PORCELAIN SPLASH + FX
+       ======================================================= */
+    .phone-frame {
+      width: 386px;
+      height: 752px;
+      border-radius: 44px;
+      background: #171513;
+      padding: 11px;
+      box-shadow: 0 28px 72px rgba(23, 21, 19, 0.22);
+    }
+
+    .phone-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 34px;
+      overflow: hidden;
+      background: #F7F6F2;
+    }
+
+    .wx-capsule {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 40;
+      width: 78px;
+      height: 28px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(23, 21, 19, 0.10);
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+      pointer-events: none;
+    }
+
+    .wx-capsule span { width: 4.5px; height: 4.5px; border-radius: 50%; background: #171513; }
+
+    .mock-home {
+      position: relative;
+      padding: 64px 16px 96px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .mock-hero {
+      height: 148px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #27231E 0%, #3F382F 100%);
+      color: #F7F3EA;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .mock-hero h3 { margin: 0; font-size: 18px; letter-spacing: 0.08em; }
+    .mock-hero p { margin: 6px 0 0; font-size: 12px; color: #D8CFC0; }
+
+    .mock-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      flex: 1;
+    }
+
+    .mock-card {
+      background: #FFFFFF;
+      border-radius: 18px;
+      border: 1px solid var(--hairline);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .mock-card b { font-size: 14px; }
+    .mock-card span { font-size: 12px; color: var(--ink-muted); }
+
+    /* Real 1:1 Floating Tabbar Preview inside Phone */
+    .mock-tabbar-wrap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 14px;
+      padding: 0 14px;
+      z-index: 12;
+      opacity: 1;
+      transition: opacity 0.36s var(--ease-out-expo);
+    }
+
+    .mock-tabbar-wrap.is-hidden {
+      opacity: 0;
+    }
+
+    .mock-tabbar-pill {
+      position: relative;
+      height: 59px;
+      border-radius: 30px;
+      background: linear-gradient(180deg, rgba(255, 254, 251, 0.99) 0%, rgba(248, 245, 238, 0.98) 100%);
+      border: 1px solid rgba(179, 142, 82, 0.18);
+      box-shadow: 0 8px 20px rgba(23, 21, 19, 0.085), 0 2px 6px rgba(23, 21, 19, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+      display: flex;
+      align-items: center;
+      padding: 0 6px;
+    }
+
+    .mt-glide-layer {
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      top: 0;
+      bottom: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 1;
+      transition: opacity 0.18s ease;
+    }
+    .mt-glide-layer.is-center { opacity: 0; }
+
+    .mt-glide-slot {
+      position: relative;
+      width: 20%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 5px;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mt-glide-aura {
+      position: absolute;
+      top: 7px;
+      width: 48px;
+      height: 43px;
+      border-radius: 15px;
+      background: rgba(179, 142, 82, 0.085);
+    }
+
+    .mt-glide-bar {
+      position: relative;
+      width: 12px;
+      height: 2.5px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #D5B274 0%, #B38E52 100%);
+    }
+
+    .mt-item {
+      position: relative;
+      z-index: 2;
+      width: 20%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding-bottom: 3px;
+      cursor: pointer;
+      transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mt-item:active { transform: scale(0.92); }
+
+    .mt-ico {
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      color: #8C8377;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease;
+    }
+
+    .mt-item.is-active .mt-ico {
+      color: #171513;
+      transform: translateY(-1px) scale(1.06);
+    }
+
+    .mt-txt {
+      font-size: 10px;
+      color: #8C8377;
+      font-weight: 500;
+      transition: color 0.18s ease;
+    }
+
+    .mt-item.is-active .mt-txt,
+    .mt-center.is-active .mt-txt {
+      color: #171513;
+      font-weight: 700;
+    }
+
+    .mt-center {
+      position: relative;
+      z-index: 3;
+      width: 20%;
+      margin-top: -18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mt-center:active { transform: scale(0.92); }
+
+    .mock-orb-stage {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      will-change: transform;
+    }
+    .mock-orb-stage.is-alive {
+      animation: mock-orb-levitate 4.4s ease-in-out infinite;
+    }
+    .mt-center.is-active .mock-orb-stage.is-alive {
+      animation: mock-orb-levitate-active 3.4s ease-in-out infinite;
+    }
+    .mock-orb-stage.is-tapped .mock-orb-cradle {
+      animation: mock-orb-tap-pop 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes mock-orb-levitate {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(0, -2px, 0); }
+    }
+    @keyframes mock-orb-levitate-active {
+      0%, 100% { transform: translate3d(0, -1px, 0) scale(1.02); }
+      50% { transform: translate3d(0, -3px, 0) scale(1.035); }
+    }
+    @keyframes mock-orb-tap-pop {
+      0% { transform: scale(1); }
+      32% { transform: scale(0.91); }
+      68% { transform: scale(1.07); }
+      100% { transform: scale(1); }
+    }
+
+    .mock-orb-pulse {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      border: 1.5px solid rgba(196, 161, 102, 0.44);
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.94);
+      animation: mock-orb-ring-pulse 4.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+    .mt-center.is-active .mock-orb-pulse {
+      border-color: rgba(196, 161, 102, 0.54);
+      animation-duration: 3.1s;
+    }
+    .mock-orb-stage.is-still .mock-orb-pulse,
+    .mock-orb-stage.is-still .mock-orb-spark {
+      opacity: 0 !important;
+      animation: none !important;
+    }
+    @keyframes mock-orb-ring-pulse {
+      0% { transform: scale(0.94); opacity: 0; }
+      18% { opacity: 0.58; }
+      72% { transform: scale(1.22); opacity: 0; }
+      100% { transform: scale(1.22); opacity: 0; }
+    }
+
+    .mock-orb-spark {
+      position: absolute;
+      right: -1px;
+      top: 1px;
+      z-index: 6;
+      width: 9px;
+      height: 9px;
+      pointer-events: none;
+      opacity: 0;
+      animation: mock-orb-spark-twinkle 4.2s ease-in-out infinite;
+    }
+    .mock-orb-spark::before,
+    .mock-orb-spark::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 249, 232, 0.96) 0%, #D5B274 100%);
+      transform: translate(-50%, -50%);
+    }
+    .mock-orb-spark::before { width: 1.5px; height: 9px; }
+    .mock-orb-spark::after { width: 9px; height: 1.5px; }
+    .mt-center.is-active .mock-orb-spark::before,
+    .mt-center.is-active .mock-orb-spark::after {
+      background: linear-gradient(180deg, #FFFFFF 0%, #E5C27D 100%);
+    }
+    @keyframes mock-orb-spark-twinkle {
+      0%, 34%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+      50% { opacity: 0.95; transform: scale(1.06) rotate(45deg); }
+      66% { opacity: 0; transform: scale(0.35) rotate(90deg); }
+    }
+
+    .mock-orb-cradle {
+      position: relative;
+      overflow: hidden;
+      width: 54px;
+      height: 54px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #FDFCF9 0%, #F2ECE0 100%);
+      border: 1px solid rgba(179, 142, 82, 0.28);
+      box-shadow: 0 4px 10px rgba(23, 21, 19, 0.08), 0 1px 3px rgba(179, 142, 82, 0.14);
+      display: grid;
+      place-items: center;
+      transition: border-color 0.24s ease, box-shadow 0.24s ease;
+    }
+    .mt-center.is-active .mock-orb-cradle {
+      border-color: rgba(179, 142, 82, 0.56);
+      box-shadow: 0 5px 12px rgba(23, 21, 19, 0.14), 0 1px 5px rgba(179, 142, 82, 0.26);
+    }
+
+    .mock-bezel-spin {
+      position: absolute;
+      inset: -9px;
+      border-radius: 999px;
+      background: linear-gradient(120deg, rgba(213, 178, 116, 0) 28%, rgba(213, 178, 116, 0.56) 45%, rgba(255, 250, 236, 0.96) 50%, rgba(213, 178, 116, 0.56) 55%, rgba(213, 178, 116, 0) 72%);
+      animation: mock-ring-spin 5.8s linear infinite;
+      pointer-events: none;
+    }
+    .mt-center.is-active .mock-bezel-spin {
+      background: linear-gradient(120deg, rgba(213, 178, 116, 0) 26%, rgba(213, 178, 116, 0.72) 45%, rgba(255, 252, 240, 0.98) 50%, rgba(213, 178, 116, 0.68) 56%, rgba(213, 178, 116, 0) 74%);
+      animation-duration: 3.8s;
+    }
+    @keyframes mock-ring-spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .mock-bezel-mask {
+      position: absolute;
+      inset: 1.5px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(254, 252, 248, 0.84) 0%, rgba(244, 238, 226, 0.76) 100%);
+      pointer-events: none;
+    }
+
+    .mock-center-orb {
+      position: relative;
+      z-index: 2;
+      overflow: hidden;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 34% 24%, #4B4339 0%, #211D18 54%, #0C0A08 100%);
+      border: 1px solid rgba(246, 224, 174, 0.42);
+      box-shadow: 0 5px 12px rgba(18, 16, 14, 0.3), inset 0 1.5px 3.5px rgba(255, 249, 236, 0.32), inset 0 -3px 6px rgba(0, 0, 0, 0.46);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 1;
+      transition: opacity 0.09s linear, border-color 0.24s ease;
+    }
+    .mock-orb-stage.is-alive .mock-center-orb {
+      animation: mock-orb-nail-morph 10.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    }
+    .mt-center.is-active .mock-orb-stage.is-alive .mock-center-orb {
+      animation-duration: 8.2s;
+    }
+    @keyframes mock-orb-nail-morph {
+      0%, 14%, 100% {
+        border-radius: 50% 50% 50% 50% / 50% 50% 50% 50%;
+        transform: scale(1, 1);
+      }
+      24%, 34% {
+        border-radius: 50% 50% 42% 42% / 68% 68% 36% 36%;
+        transform: scale(0.86, 1.06);
+      }
+      44%, 54% {
+        border-radius: 26% 26% 42% 42% / 20% 20% 46% 46%;
+        transform: scale(0.86, 1.05);
+      }
+      64%, 74% {
+        border-radius: 48% 48% 50% 50% / 60% 60% 42% 42%;
+        transform: scale(0.92, 1.04);
+      }
+      84%, 92% {
+        border-radius: 30% 30% 34% 34% / 30% 30% 34% 34%;
+        transform: scale(0.95, 0.97);
+      }
+    }
+    .mt-center.is-active .mock-center-orb {
+      border-color: rgba(246, 224, 174, 0.64);
+    }
+
+    .mock-orb-aurora {
+      position: absolute;
+      inset: -6px;
+      z-index: 1;
+      border-radius: 999px;
+      background: radial-gradient(circle at 66% 72%, rgba(226, 192, 128, 0.28) 0%, rgba(226, 192, 128, 0) 58%);
+      pointer-events: none;
+      animation: mock-orb-aurora 5.2s ease-in-out infinite;
+    }
+    .mt-center.is-active .mock-orb-aurora {
+      background: radial-gradient(circle at 66% 72%, rgba(238, 206, 146, 0.38) 0%, rgba(238, 206, 146, 0) 58%);
+    }
+    @keyframes mock-orb-aurora {
+      0%, 100% { transform: translate3d(-3px, -2px, 0) scale(0.96); opacity: 0.55; }
+      50% { transform: translate3d(3px, 2px, 0) scale(1.08); opacity: 1; }
+    }
+
+    .mock-orb-sheen {
+      position: absolute;
+      left: -25px;
+      top: -18px;
+      width: 90px;
+      height: 82px;
+      z-index: 1;
+      background: linear-gradient(118deg, transparent 34%, rgba(246, 224, 174, 0.14) 44%, rgba(255, 246, 222, 0.44) 50%, rgba(246, 224, 174, 0.14) 56%, transparent 66%);
+      pointer-events: none;
+      animation: mock-orb-sheen 4.6s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+    }
+    .mt-center.is-active .mock-orb-sheen {
+      animation-duration: 3.2s;
+      background: linear-gradient(118deg, transparent 34%, rgba(246, 224, 174, 0.2) 44%, rgba(255, 250, 234, 0.5) 50%, rgba(246, 224, 174, 0.2) 56%, transparent 66%);
+    }
+    @keyframes mock-orb-sheen {
+      0%, 100% { transform: translate3d(-17px, -7px, 0); opacity: 0.62; }
+      50% { transform: translate3d(17px, 7px, 0); opacity: 1; }
+    }
+
+    .mock-orb-gloss {
+      position: absolute;
+      z-index: 2;
+      top: 2.5px;
+      left: 7px;
+      width: 22px;
+      height: 11px;
+      border-radius: 999px;
+      background: radial-gradient(ellipse at 50% 24%, rgba(255, 253, 248, 0.36) 0%, rgba(255, 253, 248, 0.08) 54%, rgba(255, 253, 248, 0) 80%);
+      transform: rotate(-16deg);
+      pointer-events: none;
+    }
+    .mock-orb-rim {
+      position: absolute;
+      z-index: 2;
+      left: 7px;
+      right: 7px;
+      bottom: 2.5px;
+      height: 6px;
+      border-radius: 999px;
+      background: radial-gradient(ellipse at 50% 100%, rgba(246, 224, 174, 0.28) 0%, rgba(246, 224, 174, 0) 76%);
+      pointer-events: none;
+    }
+
+    .mock-center-orb.is-dock-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .mock-orb-cradle.is-dock-landed {
+      animation: mock-orb-settle 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes mock-orb-settle {
+      0% { transform: scale(1.035); }
+      100% { transform: scale(1); }
+    }
+
+    .mock-orb-eyes {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6.5px;
+      animation: mock-orb-glance 6.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+    }
+    @keyframes mock-orb-glance {
+      0%, 16%, 100% { transform: translate3d(0, 0, 0); }
+      26%, 38% { transform: translate3d(2px, -0.8px, 0); }
+      48%, 58% { transform: translate3d(0, 0, 0); }
+      68%, 80% { transform: translate3d(-2px, -0.5px, 0); }
+      90% { transform: translate3d(0, 0, 0); }
+    }
+
+    .mock-orb-eye {
+      width: 4.5px;
+      height: 9.5px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F7F0E2 100%);
+      box-shadow: 0 0 4px rgba(255, 248, 232, 0.42);
+      position: relative;
+      animation: mock-orb-blink 5.2s ease-in-out infinite;
+      transition: height 0.22s ease;
+    }
+    .mt-center.is-active .mock-orb-eye {
+      height: 10.5px;
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.58);
+    }
+
+    @keyframes mock-orb-blink {
+      0%, 42%, 48%, 82%, 100% { transform: scaleY(1); }
+      45% { transform: scaleY(0.12); }
+      86% { transform: scaleY(0.12); }
+      90% { transform: scaleY(1); }
+      93% { transform: scaleY(0.14); }
+      97% { transform: scaleY(1); }
+    }
+
+    /* Distilled Minimal Warm Porcelain Splash + Single-Canvas 60fps Native Flight */
+    .phone-splash {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      touch-action: none;
+    }
+
+    .phone-splash.is-docking {
+      pointer-events: none;
+    }
+
+    .phone-splash.is-gone {
+      display: none;
+    }
+
+    .ps-full-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    .ps-full-canvas:active { cursor: grabbing; }
+
+    .ps-skip {
+      position: absolute;
+      top: 52px;
+      right: 18px;
+      z-index: 10;
+      appearance: none;
+      border: 1px solid rgba(23, 21, 19, 0.08);
+      background: rgba(23, 21, 19, 0.05);
+      color: #5C554B;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font: 600 11px/1 inherit;
+      cursor: pointer;
+      transition: opacity 0.14s ease;
+    }
+
+    .phone-splash.is-docking .ps-skip {
+      opacity: 0;
+    }
+
+    .ps-footer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 36px;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      pointer-events: none;
+      transition: opacity 0.12s ease, transform 0.14s ease;
+    }
+
+    .phone-splash.is-docking .ps-footer {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    .ps-wordmark {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: #171513;
+      letter-spacing: 0.28em;
+      text-indent: 0.28em;
+    }
+
+    .ps-rail {
+      width: 132px;
+      height: 2.5px;
+      border-radius: 999px;
+      background: rgba(23, 21, 19, 0.08);
+      overflow: hidden;
+    }
+
+    .ps-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #171513 0%, #B38E52 100%);
+      transform-origin: left center;
+      transform: scaleX(0.18);
+      transition: transform 0.24s var(--ease-out-expo);
+    }
+
+    /* =======================================================
+       VIEW 2: CHARACTER LAB (WARM PORCELAIN + NEW FX)
+       ======================================================= */
+    .stage-panel {
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-lg);
+      padding: 26px 24px 22px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .stage-disks {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .medallion-lg {
+      position: relative;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 36% 28%, #FFFFFF 0%, #F4F0E6 60%, #E7DFCE 100%);
+      box-shadow: inset 0 -14px 32px rgba(23, 21, 19, 0.08), 0 18px 44px rgba(23, 21, 19, 0.08);
+      display: grid;
+      place-items: center;
+      cursor: grab;
+      touch-action: none;
+    }
+    .medallion-lg:active { cursor: grabbing; }
+    .medallion-lg canvas {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 320px;
+      height: 320px;
+      display: block;
+    }
+
+    .mini-col { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .medallion-sm {
+      width: 82px; height: 82px; border-radius: 50%;
+      background: radial-gradient(circle at 36% 28%, #FFFFFF 0%, #F4F0E6 64%, #E7DFCE 100%);
+      box-shadow: inset 0 -6px 14px rgba(23, 21, 19, 0.07), 0 10px 24px rgba(23, 21, 19, 0.08);
+      display: grid; place-items: center;
+    }
+    .medallion-sm canvas { width: 76px; height: 76px; display: block; }
+    .mini-label { font-size: 11px; color: var(--ink-muted); }
+
+    .stage-hint {
+      margin: 18px 0 0;
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    /* =======================================================
+       VIEW 3: AI 2K STAGE LOADER (WARM PORCELAIN + NEW FX)
+       ======================================================= */
+    .ai-phone-body {
+      padding: 58px 18px 24px;
+      height: 100%;
+      overflow-y: auto;
+    }
+
+    .ai-stage-card {
+      padding: 24px 18px 20px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, #FAF8F3 0%, #F2EFE7 100%);
+      border: 1px solid rgba(179, 142, 82, 0.24);
+      box-shadow: 0 10px 28px rgba(23, 21, 19, 0.05);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .ai-disk {
+      position: relative;
+      width: 176px;
+      height: 176px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 36% 28%, #FFFFFF 0%, #F4F0E6 60%, #E7DFCE 100%);
+      box-shadow: inset 0 -8px 20px rgba(23, 21, 19, 0.07), 0 12px 28px rgba(23, 21, 19, 0.07);
+      display: grid;
+      place-items: center;
+      cursor: grab;
+      touch-action: none;
+    }
+    .ai-disk canvas {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 270px;
+      height: 270px;
+      display: block;
+    }
+
+    .ai-title { margin: 28px 0 0; font-size: 14px; font-weight: 700; }
+    .ai-sub { margin: 5px 0 0; font-size: 11px; color: #7A7267; }
+
+    .ai-steps {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(23, 21, 19, 0.06);
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #8C8478;
+    }
+    .ai-steps span.is-now, .ai-steps span.is-done { color: #171513; font-weight: 700; }
+
+    @media (max-width: 960px) {
+      .studio-grid, .lab-grid { grid-template-columns: 1fr; }
+      .phone-frame { margin: 0 auto; width: 100%; max-width: 386px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <h1 class="brand-title">LUMI NAIL</h1>
+      <span class="brand-sub">暖瓷高定交互加载工坊</span>
+    </div>
+    <nav class="scene-tabs" role="tablist" aria-label="演示场景切换">
+      <button class="scene-tab" role="tab" aria-selected="true" data-view="splash">小程序开屏模拟</button>
+      <button class="scene-tab" role="tab" aria-selected="false" data-view="lab">角色交互实验室</button>
+      <button class="scene-tab" role="tab" aria-selected="false" data-view="ai">AI 2K 精绘加载</button>
+    </nav>
+  </header>
+
+  <main class="workspace">
+    <!-- View 1 (Default): First-Edition Warm Porcelain Splash + Concept A/C Effects -->
+    <section id="view-splash" class="view-panel is-active">
+      <div class="studio-grid">
+        <div class="phone-frame">
+          <div class="phone-screen">
+            <div class="wx-capsule"><span></span><span></span><span></span></div>
+
+            <div class="mock-home">
+              <div class="mock-hero">
+                <h3>LUMI NAIL</h3>
+                <p>长沙非遗手作工坊 · 暖瓷高定穿戴甲</p>
+              </div>
+              <div class="mock-grid">
+                <div class="mock-card"><b>高定商城</b><span>当季 24 款在售</span></div>
+                <div class="mock-card"><b>AI 私人画室</b><span>2K 实时精绘定制</span></div>
+                <div class="mock-card"><b>美甲墙社区</b><span>达人真实上手实拍</span></div>
+                <div class="mock-card"><b>手寸档案</b><span>M 码已自动匹配</span></div>
+              </div>
+
+              <!-- 1:1 对应小程序暖瓷珠宝镶嵌式悬浮导航栏（支持点击体验 60fps 滑块与翠玉灵珠丝滑切换） -->
+              <div class="mock-tabbar-wrap is-hidden" id="mock-tabbar">
+                <div class="mock-tabbar-pill">
+                  <div class="mt-glide-layer" id="mt-glide-layer">
+                    <div class="mt-glide-slot" id="mt-glide-slot">
+                      <div class="mt-glide-aura"></div>
+                      <div class="mt-glide-bar"></div>
+                    </div>
+                  </div>
+                  <div class="mt-item is-active" data-tab-idx="0">
+                    <div class="mt-ico">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5L12 3.5l8.5 7"/><path d="M5.5 9.2V19a1.5 1.5 0 0 0 1.5 1.5h10A1.5 1.5 0 0 0 18.5 19V9.2"/><path d="M9.8 20.5v-5.2a1.2 1.2 0 0 1 1.2-1.2h2a1.2 1.2 0 0 1 1.2 1.2v5.2"/></svg>
+                    </div>
+                    <span class="mt-txt">首页</span>
+                  </div>
+                  <div class="mt-item" data-tab-idx="1">
+                    <div class="mt-ico">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 8.2h11.6l1.1 10.4a1.8 1.8 0 0 1-1.79 2H6.89a1.8 1.8 0 0 1-1.79-2L6.2 8.2z"/><path d="M9 8.2V6.6a3 3 0 0 1 6 0v1.6"/></svg>
+                    </div>
+                    <span class="mt-txt">商城</span>
+                  </div>
+                  <div class="mt-center" data-tab-idx="2">
+                    <div class="mock-orb-stage is-still" id="mock-orb-stage">
+                      <span class="mock-orb-pulse"></span>
+                      <span class="mock-orb-spark"></span>
+                      <div class="mock-orb-cradle">
+                        <span class="mock-bezel-spin"></span>
+                        <span class="mock-bezel-mask"></span>
+                        <div class="mock-center-orb is-dock-hidden" id="mock-center-orb">
+                          <span class="mock-orb-aurora"></span>
+                          <span class="mock-orb-sheen"></span>
+                          <span class="mock-orb-gloss"></span>
+                          <span class="mock-orb-rim"></span>
+                          <span class="mock-orb-eyes">
+                            <span class="mock-orb-eye"></span>
+                            <span class="mock-orb-eye"></span>
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <span class="mt-txt">AI定制</span>
+                  </div>
+                  <div class="mt-item" data-tab-idx="3">
+                    <div class="mt-ico">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.8" y="4.2" width="16.4" height="14.2" rx="4.2"/><path d="M8.4 18.4l-2.6 2.3v-2.8"/><path d="M12 8.2l.85 2.15 2.15.85-2.15.85L12 14.2l-.85-2.15-2.15-.85 2.15-.85L12 8.2z"/></svg>
+                    </div>
+                    <span class="mt-txt">美甲墙</span>
+                  </div>
+                  <div class="mt-item" data-tab-idx="4">
+                    <div class="mt-ico">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 19.6c1.2-3.4 3.8-5.1 7.2-5.1s6 1.7 7.2 5.1"/></svg>
+                    </div>
+                    <span class="mt-txt">我的</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Distilled Minimal Warm Porcelain Splash + Single-Canvas 60fps Native Flight -->
+            <div class="phone-splash" id="sim-splash">
+              <canvas id="splash-canvas" class="ps-full-canvas"></canvas>
+              <button class="ps-skip" id="sim-splash-skip">跳过</button>
+
+              <div class="ps-footer">
+                <h2 class="ps-wordmark">LUMI NAIL</h2>
+                <div class="ps-rail"><div class="ps-fill" id="sim-splash-fill"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dock-col">
+          <div class="dock-head">
+            <h2>极简暖瓷开屏 + 60fps 全画布飞落替换「AI定制」</h2>
+            <p>
+              与小程序端完全同构的单 Canvas 2D 帧级飞落引擎（零 CSS transform 抖动、零 wx.hideTabBar 视口跳动）：加载完毕后暖瓷背景柔和消散，小露米微微蓄力上扬再带香槟金星尘拖尾俯冲缩放，精准无缝接管底栏「AI定制」圆钮并触发弹性落位回弹。
+            </p>
+          </div>
+
+          <div class="dock-panel">
+            <h3 class="panel-title">开屏与飞落替换控制</h3>
+            <div class="btn-row">
+              <button class="btn btn-gold" id="btn-replay-splash">重播开屏并飞落</button>
+              <button class="btn" id="btn-hold-splash" aria-pressed="false">居中锁定把玩</button>
+              <button class="btn" id="btn-exit-splash">立即飞落替换 AI定制</button>
+            </div>
+          </div>
+
+          <div class="dock-panel">
+            <h3 class="panel-title">开屏甲型轮廓实时形变（也可直接戳小露米或绕轨美甲挂件）</h3>
+            <div class="btn-row" id="splash-shape-buttons"></div>
+          </div>
+
+          <div class="dock-panel">
+            <h3 class="panel-title">猫眼工艺釉色切换（随指针偏转追光光带与磁粉流沙）</h3>
+            <div class="swatch-wrap" id="splash-finish-buttons"></div>
+          </div>
+
+          <div class="telemetry-strip">
+            <div class="tele-cell">
+              <span class="tele-label">实时状态</span>
+              <span class="tele-val" id="sp-t-state">happy</span>
+            </div>
+            <div class="tele-cell">
+              <span class="tele-label">物理挤压</span>
+              <span class="tele-val" id="sp-t-squash">1.000</span>
+            </div>
+            <div class="tele-cell">
+              <span class="tele-label">磁吸倾角</span>
+              <span class="tele-val" id="sp-t-spin">0.0°</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View 2: Full Interactive Character Lab -->
+    <section id="view-lab" class="view-panel">
+      <div class="lab-grid">
+        <aside class="stage-panel">
+          <div class="stage-disks">
+            <div class="medallion-lg" id="lab-disk">
+              <canvas id="lab-canvas"></canvas>
+            </div>
+            <div class="mini-col">
+              <div class="medallion-sm"><canvas id="mini-canvas"></canvas></div>
+              <span class="mini-label">Tabbar 64px</span>
+            </div>
+          </div>
+
+          <p class="stage-hint" id="lab-hint">自动实时甲型形变 · 滑动吸附磁粉流沙 · 点击法式杏仁甲片 / 猫眼甲油瓶 / 珍珠蝴蝶结甲饰瞬切釉色</p>
+
+          <div class="btn-row" style="margin-top:16px;justify-content:center;">
+            <button class="btn" id="mode-onboard" aria-pressed="true">情绪轮换</button>
+            <button class="btn" id="mode-hold" aria-pressed="false">锁定状态</button>
+            <button class="btn btn-gold" id="act-hop">跳一下</button>
+            <button class="btn btn-gold" id="act-spin">转一圈</button>
+            <button class="btn btn-gold" id="act-burst">星芒粒子</button>
+            <button class="btn" id="act-wink">眨单眼</button>
+          </div>
+        </aside>
+
+        <div class="dock-col">
+          <div class="dock-panel">
+            <h3 class="panel-title">情绪与加载状态（11 态）</h3>
+            <div class="btn-row" id="state-buttons"></div>
+          </div>
+          <div class="dock-panel">
+            <h3 class="panel-title">穿戴甲轮廓形变（5 款）</h3>
+            <div class="btn-row" id="lab-shape-buttons"></div>
+          </div>
+          <div class="dock-panel">
+            <h3 class="panel-title">暖瓷工坊工艺釉色（5 款）</h3>
+            <div class="swatch-wrap" id="lab-finish-buttons"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View 3: AI 2K 3-Stage Interactive Loader -->
+    <section id="view-ai" class="view-panel">
+      <div class="studio-grid">
+        <div class="phone-frame">
+          <div class="phone-screen">
+            <div class="wx-capsule"><span></span><span></span><span></span></div>
+            <div class="ai-phone-body">
+              <h3 style="margin:0 0 14px;font-size:17px;">私人高定画室 · 2K 精绘</h3>
+              <div class="ai-stage-card">
+                <div class="ai-disk" id="ai-disk">
+                  <canvas id="ai-canvas"></canvas>
+                </div>
+                <p class="ai-title" id="ai-stage-title">1/3 正在解析肤色与工艺偏好...</p>
+                <p class="ai-sub" id="ai-stage-sub">滑动吸附磁粉 · 拖拽抛掷 · 戳轨道晶球换光感</p>
+                <div class="ai-steps">
+                  <span id="as-0" class="is-now">① 解析肤色工艺</span>
+                  <span id="as-1">② 构图甲型对齐</span>
+                  <span id="as-2">③ 2K 釉面精绘</span>
+                </div>
+                <div class="btn-row" style="justify-content:center;margin-top:14px;">
+                  <button class="btn" id="ai-cycle-shape">甲型：杏仁甲</button>
+                  <button class="btn" id="ai-cycle-finish">光感：青提猫眼</button>
+                  <button class="btn" style="background:#171513;color:#F5E6C8;border-color:#171513;" id="ai-poke">戳一下 ✦</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dock-col">
+          <div class="dock-head">
+            <h2>AI 2K 精绘交互加载器（&lt;lumi-loader&gt;）</h2>
+            <p>
+              同步接入磁吸猫眼流沙粒子、拖拽抛掷与 3 颗轨道工艺晶球，让 Seedream 2K 生图 15 至 35 秒的等待变成可互动把玩的暖瓷高定舞台。
+            </p>
+          </div>
+          <div class="dock-panel">
+            <h3 class="panel-title">阶段模拟控制</h3>
+            <div class="btn-row">
+              <button class="btn btn-gold" id="ai-sim-run">运行 3 阶段完整模拟</button>
+              <button class="btn" id="ai-sim-celebrate">触发成片庆祝动效</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import {
+      LumiMascotEngine,
+      LUMI_SHAPES,
+      LUMI_FINISHES,
+      LUMI_SHAPE_ORDER,
+      LUMI_FINISH_ORDER
+    } from '../utils/lumiMascotEngine.js'
+
+    const STATES = [
+      { id: 'waking', label: '唤醒 waking' },
+      { id: 'idle', label: '呼吸 idle' },
+      { id: 'curious', label: '好奇 curious' },
+      { id: 'happy', label: '开心 happy' },
+      { id: 'playful', label: '俏皮 playful' },
+      { id: 'thinking', label: '思考 thinking' },
+      { id: 'crafting', label: '精绘 crafting' },
+      { id: 'loading', label: '加载 loading' },
+      { id: 'excited', label: '闪耀 excited' },
+      { id: 'celebrate', label: '庆祝 celebrate' },
+      { id: 'error', label: '异常 error' }
+    ]
+
+    function setupCanvas(canvas, cssW, cssH = cssW) {
+      const dpr = Math.min(window.devicePixelRatio || 2, 3)
+      canvas.width = Math.round(cssW * dpr)
+      canvas.height = Math.round(cssH * dpr)
+      return { ctx: canvas.getContext('2d'), dpr, width: cssW, height: cssH }
+    }
+
+    function bindPointer(targetEl, canvas, engine) {
+      let dragging = false
+      const toLocal = (e) => {
+        const rect = canvas.getBoundingClientRect()
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top }
+      }
+      targetEl.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button') || e.target.closest('.ps-hold-ring')) return
+        dragging = true
+        const pt = toLocal(e)
+        engine.pointerDown(pt.x, pt.y)
+      })
+      targetEl.addEventListener('pointermove', (e) => {
+        const pt = toLocal(e)
+        engine.pointerMove(pt.x, pt.y)
+      })
+      targetEl.addEventListener('pointerup', (e) => {
+        if (!dragging) return
+        dragging = false
+        const pt = toLocal(e)
+        engine.pointerUp(pt.x, pt.y)
+      })
+      targetEl.addEventListener('pointerleave', () => {
+        if (!dragging) engine.pointerLeave()
+      })
+    }
+
+    function buildShapeBtns(root, onPick) {
+      LUMI_SHAPE_ORDER.forEach((id) => {
+        const b = document.createElement('button')
+        b.className = 'btn'
+        b.dataset.shape = id
+        b.textContent = LUMI_SHAPES[id].label
+        b.onclick = () => onPick(id)
+        root.appendChild(b)
+      })
+    }
+
+    function buildFinishBtns(root, onPick) {
+      LUMI_FINISH_ORDER.forEach((id) => {
+        const f = LUMI_FINISHES[id]
+        const b = document.createElement('button')
+        b.className = 'swatch-btn'
+        b.dataset.finish = id
+        b.innerHTML = `<span class="swatch-dot" style="background:linear-gradient(135deg,${f.bodyTop},${f.orbitPrimary})"></span>${f.label}`
+        b.onclick = () => onPick(id)
+        root.appendChild(b)
+      })
+    }
+
+    function markPressed(root, attr, val) {
+      root.querySelectorAll('button').forEach((b) => {
+        b.setAttribute('aria-pressed', b.dataset[attr] === val ? 'true' : 'false')
+      })
+    }
+
+    // ---------- 1. SPLASH SIMULATOR + 60FPS FULL-CANVAS DOCK TO TABBAR AI ORB ----------
+    const splashEl = document.getElementById('sim-splash')
+    const splashCanvas = document.getElementById('splash-canvas')
+    const splashW = splashEl.clientWidth || 364
+    const splashH = splashEl.clientHeight || 730
+    const splashSetup = setupCanvas(splashCanvas, splashW, splashH)
+    const mockTabbar = document.getElementById('mock-tabbar')
+    const mockCenterOrb = document.getElementById('mock-center-orb')
+    const splashShapeRoot = document.getElementById('splash-shape-buttons')
+    const splashFinishRoot = document.getElementById('splash-finish-buttons')
+
+    const splashEngine = new LumiMascotEngine(splashCanvas, splashSetup.ctx, {
+      width: splashW, height: splashH, dpr: splashSetup.dpr,
+      mode: 'hold', state: 'waking', shape: 'orb', finish: 'obsidian',
+      drawBackdrop: true,
+      medallionRadius: 94,
+      showPedestal: true, showOrbit: true,
+      enableMagneticField: true, enableCraftOrbs: true, enableSling: true,
+      autoMorphShapes: true, autoMorphIntervalSec: 2.4,
+      onInteract: (info) => {
+        markPressed(splashShapeRoot, 'shape', info.shape)
+        markPressed(splashFinishRoot, 'finish', info.finish)
+      },
+      onStateChange: (snap) => {
+        markPressed(splashShapeRoot, 'shape', snap.shape)
+        markPressed(splashFinishRoot, 'finish', snap.finish)
+      }
+    })
+    bindPointer(splashEl, splashCanvas, splashEngine)
+    splashEngine.start()
+
+    buildShapeBtns(splashShapeRoot, (id) => {
+      if (splashEl.classList.contains('is-gone') || splashEl.classList.contains('is-docking')) {
+        runSplashSim(false)
+      }
+      splashEngine.setShape(id)
+      markPressed(splashShapeRoot, 'shape', id)
+    })
+
+    buildFinishBtns(splashFinishRoot, (id) => {
+      if (splashEl.classList.contains('is-gone') || splashEl.classList.contains('is-docking')) {
+        runSplashSim(false)
+      }
+      splashEngine.setFinish(id)
+      markPressed(splashFinishRoot, 'finish', id)
+    })
+
+    let splashTimers = []
+    let holdSplash = false
+    let dockingNow = false
+
+    function setSplashProgress(pct) {
+      document.getElementById('sim-splash-fill').style.transform = `scaleX(${pct / 100})`
+    }
+
+    function triggerSilkyDock() {
+      if (dockingNow || splashEl.classList.contains('is-gone')) return
+      dockingNow = true
+      splashTimers.forEach(clearTimeout)
+      splashTimers = []
+      setSplashProgress(100)
+      splashEl.classList.add('is-docking')
+
+      // 底栏隐藏时仅 opacity:0（无位移/无缩放），直接读取精确像素落点
+      const canvasRect = splashCanvas.getBoundingClientRect()
+      const targetRect = mockCenterOrb.getBoundingClientRect()
+      const targetX = (targetRect.left + targetRect.width * 0.5) - canvasRect.left
+      const targetY = (targetRect.top + targetRect.height * 0.5) - canvasRect.top
+      const targetR = targetRect.width * 0.5
+
+      mockCenterOrb.classList.add('is-dock-hidden')
+      if (mockCenterOrb.parentElement) mockCenterOrb.parentElement.classList.remove('is-dock-landed')
+      const stageReset = document.getElementById('mock-orb-stage')
+      if (stageReset) {
+        stageReset.classList.add('is-still')
+        stageReset.classList.remove('is-alive', 'is-tapped')
+      }
+
+      // 与小程序端一致：起势 140ms 后底栏柔和浮现，避免抢先遮挡开屏
+      splashTimers.push(setTimeout(() => {
+        mockTabbar.classList.remove('is-hidden')
+      }, 140))
+
+      // 纯 60fps Canvas 2D 帧级飞落（无收尾二次弹跳、无画布卸载闪烁）
+      splashEngine.startDockFlight({
+        targetX,
+        targetY,
+        targetR,
+        duration: 0.74,
+        onLand: () => {
+          mockCenterOrb.classList.remove('is-dock-hidden')
+          const cradle = mockCenterOrb.parentElement
+          if (cradle) cradle.classList.add('is-dock-landed')
+          const stage = document.getElementById('mock-orb-stage')
+          if (stage) {
+            stage.classList.remove('is-still')
+            stage.classList.add('is-alive')
+          }
+        },
+        onComplete: () => {
+          splashEl.classList.add('is-gone')
+          dockingNow = false
+        }
+      })
+    }
+
+    function runSplashSim(autoDock = true) {
+      splashTimers.forEach(clearTimeout)
+      splashTimers = []
+      dockingNow = false
+      holdSplash = !autoDock
+      document.getElementById('btn-hold-splash').setAttribute('aria-pressed', holdSplash ? 'true' : 'false')
+
+      splashEl.classList.remove('is-docking', 'is-gone')
+      mockTabbar.classList.add('is-hidden')
+      mockCenterOrb.classList.add('is-dock-hidden')
+      if (mockCenterOrb.parentElement) mockCenterOrb.parentElement.classList.remove('is-dock-landed')
+      const stageReset = document.getElementById('mock-orb-stage')
+      if (stageReset) {
+        stageReset.classList.add('is-still')
+        stageReset.classList.remove('is-alive', 'is-tapped')
+      }
+
+      splashEngine.resetDock()
+      splashEngine.setCharge(0)
+      splashEngine.setShape('orb', { trick: false })
+      splashEngine.setState('waking', { resetEyes: true })
+      setSplashProgress(18)
+      markPressed(splashShapeRoot, 'shape', 'orb')
+      markPressed(splashFinishRoot, 'finish', splashEngine.finishId)
+
+      splashTimers.push(setTimeout(() => {
+        splashEngine.setState('curious')
+        setSplashProgress(58)
+      }, 640))
+
+      splashTimers.push(setTimeout(() => {
+        splashEngine.setShape('almond', { trick: true })
+        splashEngine.setState('happy')
+        setSplashProgress(92)
+        markPressed(splashShapeRoot, 'shape', 'almond')
+      }, 1220))
+
+      splashTimers.push(setTimeout(() => {
+        setSplashProgress(100)
+        if (!holdSplash) {
+          triggerSilkyDock()
+        }
+      }, 2150))
+    }
+
+    document.getElementById('sim-splash-skip').onclick = (e) => {
+      e.stopPropagation()
+      triggerSilkyDock()
+    }
+    document.getElementById('btn-replay-splash').onclick = () => runSplashSim(true)
+    document.getElementById('btn-hold-splash').onclick = () => runSplashSim(false)
+    document.getElementById('btn-exit-splash').onclick = () => {
+      if (splashEl.classList.contains('is-gone')) {
+        runSplashSim(false)
+        setTimeout(() => triggerSilkyDock(), 180)
+      } else {
+        triggerSilkyDock()
+      }
+    }
+
+    // 手机模拟底栏交互切换：实时体验 GPU 滑块 + 翠玉灵珠 60fps 过渡
+    const mtGlideLayer = document.getElementById('mt-glide-layer')
+    const mtGlideSlot = document.getElementById('mt-glide-slot')
+    const mtTabs = mockTabbar.querySelectorAll('[data-tab-idx]')
+    let mockOrbTapTimer = null
+    mtTabs.forEach((el) => {
+      el.addEventListener('click', () => {
+        const idx = Number(el.dataset.tabIdx)
+        if (idx === 2) {
+          const stage = document.getElementById('mock-orb-stage')
+          if (stage) {
+            stage.classList.remove('is-tapped')
+            void stage.offsetWidth
+            stage.classList.add('is-tapped')
+            clearTimeout(mockOrbTapTimer)
+            mockOrbTapTimer = setTimeout(() => stage.classList.remove('is-tapped'), 380)
+          }
+        }
+        mtTabs.forEach((n) => n.classList.toggle('is-active', Number(n.dataset.tabIdx) === idx))
+        mtGlideLayer.classList.toggle('is-center', idx === 2)
+        mtGlideSlot.style.transform = `translate3d(${idx * 100}%, 0, 0)`
+      })
+    })
+
+    setInterval(() => {
+      const snap = splashEngine.snapshot()
+      document.getElementById('sp-t-state').textContent = snap.state
+      document.getElementById('sp-t-squash').textContent = snap.squash.toFixed(3)
+      document.getElementById('sp-t-spin').textContent = `${snap.spin.toFixed(1)}°`
+    }, 90)
+    runSplashSim(true)
+
+    // ---------- 2. LAB ENGINES ----------
+    const labCanvas = document.getElementById('lab-canvas')
+    const miniCanvas = document.getElementById('mini-canvas')
+    const labSetup = setupCanvas(labCanvas, 320)
+    const miniSetup = setupCanvas(miniCanvas, 76)
+    const stateRoot = document.getElementById('state-buttons')
+    const labShapeRoot = document.getElementById('lab-shape-buttons')
+    const labFinishRoot = document.getElementById('lab-finish-buttons')
+
+    const labEngine = new LumiMascotEngine(labCanvas, labSetup.ctx, {
+      width: 320, height: 320, dpr: labSetup.dpr,
+      mode: 'onboarding', state: 'curious', shape: 'orb', finish: 'obsidian',
+      bodyScale: 0.24,
+      enableMagneticField: true, enableCraftOrbs: true, enableSling: true,
+      autoMorphShapes: true, autoMorphIntervalSec: 2.6,
+      onStateChange: syncLabUI,
+      onInteract: (info) => {
+        document.getElementById('lab-hint').textContent = `${info.shapeLabel} · ${info.finishLabel} · ${info.message}`
+        syncLabUI(labEngine.snapshot())
+      }
+    })
+    const miniEngine = new LumiMascotEngine(miniCanvas, miniSetup.ctx, {
+      width: 76, height: 76, dpr: miniSetup.dpr,
+      mode: 'onboarding', state: 'curious', shape: 'orb', finish: 'obsidian',
+      showPedestal: false, enableMagneticField: false, enableCraftOrbs: false,
+      autoMorphShapes: true, autoMorphIntervalSec: 2.6
+    })
+    bindPointer(document.getElementById('lab-disk'), labCanvas, labEngine)
+
+    STATES.forEach((st) => {
+      const b = document.createElement('button')
+      b.className = 'btn'
+      b.textContent = st.label
+      b.dataset.state = st.id
+      b.onclick = () => {
+        labEngine.setMode('hold'); miniEngine.setMode('hold')
+        labEngine.setState(st.id); miniEngine.setState(st.id)
+        syncModeButtons('hold')
+      }
+      stateRoot.appendChild(b)
+    })
+    buildShapeBtns(labShapeRoot, (id) => { labEngine.setShape(id); miniEngine.setShape(id) })
+    buildFinishBtns(labFinishRoot, (id) => { labEngine.setFinish(id); miniEngine.setFinish(id) })
+
+    function syncModeButtons(mode) {
+      document.getElementById('mode-onboard').setAttribute('aria-pressed', mode === 'onboarding' ? 'true' : 'false')
+      document.getElementById('mode-hold').setAttribute('aria-pressed', mode === 'hold' ? 'true' : 'false')
+    }
+    function syncLabUI(snap) {
+      markPressed(stateRoot, 'state', snap.state)
+      markPressed(labShapeRoot, 'shape', snap.shape)
+      markPressed(labFinishRoot, 'finish', snap.finish)
+    }
+    syncLabUI(labEngine.snapshot())
+
+    document.getElementById('mode-onboard').onclick = () => { labEngine.setMode('onboarding'); miniEngine.setMode('onboarding'); syncModeButtons('onboarding') }
+    document.getElementById('mode-hold').onclick = () => { labEngine.setMode('hold'); miniEngine.setMode('hold'); syncModeButtons('hold') }
+    document.getElementById('act-hop').onclick = () => { labEngine.hop(); miniEngine.hop() }
+    document.getElementById('act-spin').onclick = () => { labEngine.spinOnce(1); miniEngine.spinOnce(1) }
+    document.getElementById('act-burst').onclick = () => { labEngine.burst(20, 1.1); miniEngine.burst(14, 0.9) }
+    document.getElementById('act-wink').onclick = () => { labEngine.wink(); miniEngine.wink() }
+
+    // ---------- 3. AI 2K STAGE SIMULATOR ----------
+    const aiCanvas = document.getElementById('ai-canvas')
+    const aiSetup = setupCanvas(aiCanvas, 270)
+    const aiEngine = new LumiMascotEngine(aiCanvas, aiSetup.ctx, {
+      width: 270, height: 270, dpr: aiSetup.dpr,
+      mode: 'hold', state: 'curious', shape: 'almond', finish: 'jade',
+      bodyScale: 0.235,
+      enableMagneticField: true, enableCraftOrbs: true, enableSling: true,
+      onInteract: (info) => {
+        document.getElementById('ai-cycle-shape').textContent = `甲型：${info.shapeLabel}`
+        document.getElementById('ai-cycle-finish').textContent = `光感：${info.finishLabel}`
+        document.getElementById('ai-stage-sub').textContent = info.message
+      }
+    })
+    bindPointer(document.getElementById('ai-disk'), aiCanvas, aiEngine)
+
+    let aiTimers = []
+    function setAiStage(idx) {
+      const titles = [
+        '1/3 正在解析肤色与工艺偏好...',
+        '2/3 正在对齐甲型比例与参考构图...',
+        '3/3 Seedream 2K 高清穿戴甲精绘渲染中...'
+      ]
+      const states = ['curious', 'thinking', 'crafting']
+      document.getElementById('ai-stage-title').textContent = titles[idx]
+      aiEngine.setState(states[idx])
+      for (let i = 0; i < 3; i++) {
+        const el = document.getElementById(`as-${i}`)
+        el.className = i < idx ? 'is-done' : i === idx ? 'is-now' : ''
+      }
+    }
+    function runAiSim() {
+      aiTimers.forEach(clearTimeout)
+      aiTimers = []
+      setAiStage(0)
+      aiTimers.push(setTimeout(() => setAiStage(1), 2200))
+      aiTimers.push(setTimeout(() => setAiStage(2), 4600))
+      aiTimers.push(setTimeout(() => {
+        aiEngine.setState('celebrate')
+        document.getElementById('ai-stage-title').textContent = '2K 高定方案精绘完成 ✦'
+      }, 7600))
+    }
+
+    document.getElementById('ai-cycle-shape').onclick = () => {
+      const next = aiEngine.cycleShape()
+      document.getElementById('ai-cycle-shape').textContent = `甲型：${LUMI_SHAPES[next].label}`
+    }
+    document.getElementById('ai-cycle-finish').onclick = () => {
+      const next = aiEngine.cycleFinish()
+      document.getElementById('ai-cycle-finish').textContent = `光感：${LUMI_FINISHES[next].label}`
+    }
+    document.getElementById('ai-poke').onclick = () => aiEngine.poke()
+    document.getElementById('ai-sim-run').onclick = runAiSim
+    document.getElementById('ai-sim-celebrate').onclick = () => {
+      aiTimers.forEach(clearTimeout)
+      aiEngine.setState('celebrate')
+      document.getElementById('ai-stage-title').textContent = '2K 高定方案精绘完成 ✦'
+    }
+
+    // ---------- TAB SWITCHING ----------
+    document.querySelectorAll('.scene-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.view
+        document.querySelectorAll('.scene-tab').forEach((t) => {
+          t.setAttribute('aria-selected', t === tab ? 'true' : 'false')
+        })
+        document.querySelectorAll('.view-panel').forEach((p) => {
+          p.classList.toggle('is-active', p.id === `view-${target}`)
+        })
+        if (target === 'splash') { splashEngine.start(); runSplashSim(false) } else { splashEngine.stop() }
+        if (target === 'lab') { labEngine.start(); miniEngine.start() } else { labEngine.stop(); miniEngine.stop() }
+        if (target === 'ai') { aiEngine.start(); runAiSim() } else { aiEngine.stop() }
+      })
+    })
+  </script>
+</body>
+</html>

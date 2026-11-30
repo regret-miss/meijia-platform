@@ -1,0 +1,72 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/products/products",
+    "pages/product-detail/product-detail",
+    "pages/cart/cart",
+    "pages/address-book/address-book",
+    "pages/ai/ai",
+    "pages/forum/forum",
+    "pages/forum-search/forum-search",
+    "pages/city-picker/city-picker",
+    "pages/forum-detail/forum-detail",
+    "pages/profile/profile",
+    "pages/favorites/favorites",
+    "pages/try-history/try-history",
+    "pages/ai-works/ai-works",
+    "pages/purchased/purchased",
+    "pages/user-edit/user-edit",
+    "pages/nail-report/nail-report",
+    "pages/messages/messages",
+    "pages/support/support",
+    "pages/publish/publish"
+  ],
+  "tabBar": {
+    "custom": true,
+    "color": "#7A827D",
+    "selectedColor": "#1E2328",
+    "backgroundColor": "#FFFFFF",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/products/products",
+        "text": "商品"
+      },
+      {
+        "pagePath": "pages/ai/ai",
+        "text": "AI定制"
+      },
+      {
+        "pagePath": "pages/forum/forum",
+        "text": "论坛"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的"
+      }
+    ]
+  },
+  "window": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "LUMI NAIL",
+    "navigationBarBackgroundColor": "#F7F6F2",
+    "backgroundColor": "#F7F6F2",
+    "navigationStyle": "custom"
+  },
+  "usingComponents": {},
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于获取所在城市，为你推荐同城美甲实拍"
+    }
+  },
+  "requiredPrivateInfos": [
+    "getLocation",
+    "chooseAddress"
+  ],
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

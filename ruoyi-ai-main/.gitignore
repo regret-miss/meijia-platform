@@ -1,0 +1,80 @@
+######################################################################
+# Build Tools
+
+.gradle
+/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+######################################################################
+# IDE
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+
+### IntelliJ IDEA ###
+.idea
+.claude
+.github
+!.github/
+!.github/workflows/
+!.github/workflows/**
+*.iws
+*.iml
+*.ipr
+
+
+### JRebel ###
+rebel.xml
+
+### NetBeans ###
+nbproject/private/
+build/*
+nbbuild/
+nbdist/
+.nb-gradle/
+
+######################################################################
+# Others
+*.log
+*.log.gz
+*.xml.versionsBackup
+*.swp
+/data/
+logs/
+ruoyi-admin/data/
+coding-harness/
+
+!*/build/*.java
+!*/build/*.html
+!*/build/*.xml
+
+.flattened-pom.xml
+/.claude/settings.local.json
+/docs/docker/milvus/volumes/
+
+######################################################################
+# Meijia baseline additions
+node_modules/
+dist/
+.audit/
+.DS_Store
+uploads/
+.minio-data/
+*.h2.db
+backup*.tar.gz
+.env
+.env.*
+!.env.example
+*.local.yml
+*.local.yaml
+*.local.properties
+# real third-party credential found on disk - never commit
+docs/nail-execution/config/insert-deepseek-reception-model.sql

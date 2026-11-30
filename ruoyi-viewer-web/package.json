@@ -1,0 +1,37 @@
+{
+  "name": "ruoyi-viewer-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.14.0",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "protobufjs"
+    ]
+  },
+  "scripts": {
+    "weights": "node scripts/copy-handpose-weights.mjs && node scripts/copy-unet-model.mjs",
+    "dev": "pnpm run weights && vite",
+    "build": "pnpm run weights && vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node --test test/*.test.mjs",
+    "type-check": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "1.0.1",
+    "@nail/experience-viewer": "file:../packages/nail-viewer",
+    "@svenflow/micro-handpose": "0.3.0",
+    "onnxruntime-web": "1.30.0",
+    "three": "0.181.2",
+    "vue": "3.4.21"
+  },
+  "devDependencies": {
+    "@types/three": "0.181.0",
+    "@vitejs/plugin-vue": "5.0.4",
+    "@webgpu/types": "^0.1.74",
+    "typescript": "5.4.5",
+    "vite": "5.2.8",
+    "vue-tsc": "2.0.29"
+  }
+}

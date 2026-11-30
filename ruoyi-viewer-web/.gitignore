@@ -1,0 +1,10 @@
+# 由 scripts/copy-*.mjs 在 dev/build 前拷贝，不入库（含 ORT Web 运行时与训练产物模型）
+public/models/handpose/
+public/models/mediapipe-wasm/
+public/models/ort/
+public/models/unet/
+public/models/rf-nail/
+# 本地验证用样图
+public/test/
+# Docker 构建用的模型挂载点：训练产物二进制不入库，构建前手工拷入（见 deploy/models/.gitkeep）
+deploy/models/*.onnx

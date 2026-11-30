@@ -1,0 +1,35 @@
+services:
+  # ==================== viewer 站（3D / AR / 测量 H5） ====================
+  viewer-web:
+    image: ruoyi-ai-viewer:latest
+    build:
+      # 上下文必须是仓库根：viewer-web 依赖 file:../packages/nail-viewer
+      context: ../..
+      dockerfile: ruoyi-viewer-web/deploy/Dockerfile
+      tags:
+        - ruoyi-ai-viewer:latest
+    container_name: ruoyi-ai-viewer
+    restart: always
+    ports:
+      - "5687:5687"
+    environment:
+      # 后端 API 地址 - 运行时动态配置（无需重新构建镜像）
+      UPSTREAM_HOST: ${UPSTREAM_HOST:-ruoyi-ai-backend:6039}
+    # 静态站资源占用很小，限额从紧，给后端和数据库让路
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 256M
+        reservations:
+          cpus: '0.25'
+          memory: 64M
+    networks:
+      - ruoyi-net
+
+# ==================== 网络配置 ====================
+networks:
+  # 与 admin-web 的独立 compose 同一口径：复用 docker-compose-all.yaml 建的网络
+  ruoyi-net:
+    name: ruoyi-ai_ruoyi-net
+    external: true

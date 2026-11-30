@@ -1,0 +1,45 @@
+# Consumer identity requires V031; design endpoints additionally require V047–V050.
+# Generate two different 32-byte base64 secrets, never commit their values.
+nail:
+  consumer-design:
+    max-attempts-per-session: 3 # 包含首次生成；不是租户预算，也不包含 Worker 的传输恢复次数
+  consumer:
+    enabled: ${NAIL_CONSUMER_ENABLED:false}
+    encryption-key: ${NAIL_CONSUMER_ENCRYPTION_KEY:}
+    index-key: ${NAIL_CONSUMER_INDEX_KEY:}
+    session-seconds: 7200
+    privacy-export-hours: 24 # 1..168；导出密文过期后清理，下载必须为本人登录会话
+    privacy-scan-delay: PT30S
+    privacy-required-domains: # 新增消费者数据领域时必须同时注册 contributor 并扩展清单
+      - consumer
+      - consumer-merge
+      - hand-profile
+    merge-scan-delay: PT1M # 清理短期凭证密文、将24小时未处理的合并工单转为过期
+    sms-config-id: ${NAIL_CONSUMER_SMS_CONFIG_ID:}
+    sms-template-id: ${NAIL_CONSUMER_SMS_TEMPLATE_ID:}
+    sms:
+      # SMS4J（默认，真实发送）；DEV 只用于本地联调，生产部署会直接暴露验证码，禁止使用。
+      provider: ${NAIL_CONSUMER_SMS_PROVIDER:SMS4J}
+      # 仅 provider=DEV 生效：是否把验证码回显给请求方。生产必须保持 false。
+      dev-echo-code: ${NAIL_CONSUMER_SMS_DEV_ECHO_CODE:false}
+    sites:
+      h5:
+        tenant-id: ${NAIL_PILOT_TENANT_ID:000000}
+      wechat-mini:
+        tenant-id: ${NAIL_PILOT_TENANT_ID:000000}
+        app-id: ${NAIL_WECHAT_MINI_APP_ID:}
+        app-secret: ${NAIL_WECHAT_MINI_APP_SECRET:}
+        open-platform-id: ${NAIL_WECHAT_OPEN_PLATFORM_ID:}
+  culture:
+    # Public scope is server-owned; no request may select another tenant or channel.
+    sites:
+      h5:
+        region: CN
+        channel: H5
+      wechat-mini:
+        region: CN
+        channel: WECHAT_MINI
+# Consumer HTTP header: X-Nail-Token; all writes also require X-Request-Id.
+# Do not add /open/nail/** to security.excludes: controllers opt out of admin auth,
+# and ConsumerWebConfiguration independently enforces the consumer session.
+

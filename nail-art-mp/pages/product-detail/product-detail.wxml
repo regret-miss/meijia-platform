@@ -1,0 +1,179 @@
+<view class="page-detail" wx:if="{{product}}">
+  <!-- 1. 顶部多图轮播展示区 + 动态胶囊安全区悬浮导航 -->
+  <view class="hero-media-box">
+    <swiper class="detail-gallery-swiper" current="{{currentSlide}}" circular bindchange="onGalleryChange">
+      <swiper-item wx:for="{{gallery}}" wx:key="*this">
+        <image class="detail-main-img" src="{{item}}" mode="aspectFill" lazy-load="true" bindtap="previewProductImage" />
+      </swiper-item>
+    </swiper>
+
+    <view class="floating-nav-row" style="top: {{navPaddingTop + navBarHeight + 8}}px;">
+      <view class="round-glass-btn" hover-class="pressable-hover" aria-role="button" aria-label="返回上一页" bindtap="goBack">
+        <image class="nav-ico" src="{{svg.chevronLeftBlack}}" mode="aspectFit" />
+      </view>
+
+      <view class="nav-right-group">
+        <button class="round-glass-btn share-reset-btn" aria-label="分享商品" open-type="share">
+          <image class="nav-ico" src="{{svg.detailShareIcon}}" mode="aspectFit" />
+        </button>
+        <view class="round-glass-btn" hover-class="pressable-hover" aria-role="button" aria-label="收藏商品" bindtap="toggleWish">
+          <image
+            class="nav-ico"
+            src="{{isWished ? svg.detailHeartFilled : svg.detailHeartOutline}}"
+            mode="aspectFit"
+          />
+        </view>
+      </view>
+    </view>
+
+    <view class="page-count-pill">{{currentSlide + 1}}/{{gallery.length || 1}}</view>
+  </view>
+
+  <!-- 2. 主体详情内容区 -->
+  <view class="detail-sheet-wrap">
+    <view class="info-card">
+      <view class="title-comment-row">
+        <text class="detail-title">{{shortName}}</text>
+        <view class="forum-link-tag" hover-class="pressable-hover" bindtap="goForumComment">
+          <text>美甲墙实拍 ›</text>
+        </view>
+      </view>
+
+      <text class="detail-desc">{{product.subtitle}}，光疗级镜面封层，可反复穿戴。</text>
+
+      <view class="detail-price-action-row">
+        <view class="detail-price-line">
+          <text class="p-sym">¥</text>
+          <text class="p-val">{{priceStr}}</text>
+          <text class="p-unit"> / 10片盒装</text>
+        </view>
+
+        <view class="ai-redesign-pill" hover-class="pressable-hover" aria-role="button" bindtap="goAiRedesign">
+          ✦ 以此款 AI 改款
+        </view>
+      </view>
+
+      <view class="green-promise-strip">
+        <view class="promise-item">
+          <image class="pr-ico" src="{{svg.badgeLeafWhite}}" mode="aspectFit" />
+          <text class="pr-txt">纯手绘定制</text>
+        </view>
+        <view class="promise-divider"></view>
+        <view class="promise-item">
+          <image class="pr-ico" src="{{svg.badgeFlaskWhite}}" mode="aspectFit" />
+          <text class="pr-txt">植物环保胶</text>
+        </view>
+        <view class="promise-divider"></view>
+        <view class="promise-item">
+          <image class="pr-ico" src="{{svg.pinOutlineWhite}}" mode="aspectFit" />
+          <text class="pr-txt">长沙工坊直发</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 3. 手寸自动匹配条 + 配送与地址 -->
+    <view class="delivery-card mt-18">
+      <view class="deliv-row border-b" hover-class="pressable-hover" bindtap="goEditAddress">
+        <view class="deliv-left">
+          <text class="size-match-tag">手寸</text>
+          <text class="deliv-txt">{{matchedSizeHint || ('当前手寸档案：' + userNailSize)}}</text>
+        </view>
+        <text class="deliv-arrow">修改 ›</text>
+      </view>
+
+      <view class="deliv-row border-b" hover-class="pressable-hover" bindtap="showDeliveryInfo">
+        <view class="deliv-left">
+          <image class="deliv-ico" src="{{svg.truckGreen}}" mode="aspectFit" />
+          <text class="deliv-txt">{{deliveryEtaText}}</text>
+        </view>
+        <text class="deliv-arrow">›</text>
+      </view>
+
+      <view class="deliv-row" hover-class="pressable-hover" bindtap="goEditAddress">
+        <view class="deliv-left">
+          <image class="deliv-ico" src="{{svg.pinOutlineGreen}}" mode="aspectFit" />
+          <text class="deliv-txt">{{userAddress || '请先完善收货地址与手机号'}}</text>
+        </view>
+        <text class="deliv-arrow">›</text>
+      </view>
+    </view>
+
+    <!-- 3.5 SKU 规格选择器 + 1 分钟测量指南 -->
+    <view wx:if="{{skus.length > 0}}" class="specs-card mt-18">
+      <view class="specs-header">
+        <text class="specs-heading">选择规格（库存 {{selectedStock}} 件）</text>
+        <text class="measure-link-inline" bindtap="openMeasureGuide">1分钟测量指南 ›</text>
+      </view>
+      <view class="sku-chip-list">
+        <view
+          wx:for="{{skus}}"
+          wx:key="skuIdStr"
+          class="sku-chip {{selectedSkuId === item.skuIdStr ? 'sku-chip-active' : ''}}"
+          hover-class="pressable-hover"
+          aria-role="button"
+          data-id="{{item.skuIdStr}}"
+          bindtap="selectSku"
+        >
+          {{item.name}} · ¥{{item.priceStr}}
+        </view>
+      </view>
+    </view>
+
+    <!-- 4. 商品详情规格参数表 -->
+    <view class="specs-card mt-18">
+      <view class="specs-header" bindtap="showCareGuide">
+        <text class="specs-heading">商品详情与佩戴指南</text>
+        <text class="deliv-arrow">›</text>
+      </view>
+
+      <view class="spec-table-row border-b">
+        <text class="spec-key">甲型</text>
+        <text class="spec-val">{{product.shape}} · {{product.lengthLabel}}</text>
+      </view>
+
+      <view class="spec-table-row border-b">
+        <text class="spec-key">规格</text>
+        <text class="spec-val">10片装 / 盒（随盒赠果冻胶 + 搓条 + 酒精棉）</text>
+      </view>
+
+      <view class="spec-table-row">
+        <text class="spec-key">佩戴</text>
+        <text class="spec-val">贴合后按压 30 秒，3 小时内少碰温水更牢固</text>
+      </view>
+    </view>
+
+    <!-- 5. 购买数量步进器栏 -->
+    <view class="qty-card mt-18">
+      <text class="qty-label">购买数量</text>
+      <view class="stepper-pill">
+        <view class="step-minus" hover-class="pressable-hover" aria-role="button" aria-label="减少数量" bindtap="minusQty">−</view>
+        <text class="step-num">{{qty}}</text>
+        <view class="step-plus-green" hover-class="pressable-hover" aria-role="button" aria-label="增加数量" bindtap="plusQty">+</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 6. 底部标准电商转化栏：客服 + 购物车 + 加入购物车（留页） + 立即购买 -->
+  <view class="bottom-cta-fixed">
+    <view class="cta-bar-inner">
+      <view class="cta-mini-btn" hover-class="pressable-hover" aria-role="button" aria-label="联系私人礼宾" bindtap="openSupportConcierge">
+        <text class="cta-mini-ico">✦</text>
+        <text class="cta-mini-txt">礼宾</text>
+      </view>
+
+      <view class="cta-mini-btn" hover-class="pressable-hover" aria-role="button" aria-label="查看购物车" bindtap="goCartPage">
+        <text class="cta-mini-ico">🛍</text>
+        <text class="cta-mini-txt">购物车</text>
+        <text wx:if="{{cartCount > 0}}" class="cta-cart-dot">{{cartCount > 99 ? '99+' : cartCount}}</text>
+      </view>
+
+      <view class="cta-add-btn" hover-class="pressable-hover" aria-role="button" bindtap="addToCartOnly">
+        加入购物车
+      </view>
+
+      <view class="cta-buy-btn" hover-class="pressable-hover" aria-role="button" bindtap="buyNow">
+        立即购买
+      </view>
+    </view>
+  </view>
+</view>

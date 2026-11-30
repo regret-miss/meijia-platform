@@ -1,0 +1,96 @@
+# 接待链路告警规则。指标来源：org.ruoyi.nail.reception.observability.ReceptionMetrics
+# 计数器 nail.reception.events -> nail_reception_events_total{event,tenant}
+# 队列深度 nail.reception.executor.queue.depth -> nail_reception_executor_queue_depth{executor}
+# 事件名以代码埋点为准（已核对）。
+groups:
+  - name: nail-reception-safety
+    rules:
+      - alert: NailReceptionDeadLetter
+        expr: increase(nail_reception_events_total{event="message_dead_lettered"}[10m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "接待消息进入死信（租户 {{ $labels.tenant }}）"
+          description: "10 分钟内有消息重试耗尽进入死信，客户已无人回复，需要人工立即处理收件箱。"
+
+      - alert: NailReceptionLeaseExpiredDeadLetter
+        expr: increase(nail_reception_events_total{event="lease_expired_dead_letter"}[10m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "租约耗尽进入死信"
+          description: "Worker 中断后租约恢复仍失败，存在消息卡死风险，检查实例健康与数据库连接。"
+
+      - alert: NailReceptionExecutorRejected
+        expr: increase(nail_reception_events_total{event="executor_rejected"}[15m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "接待线程池拒绝入队"
+          description: "消息已持久化等待恢复任务重放，但处理容量不足，检查实例数与 worker-threads 配置。"
+
+      - alert: NailReceptionTenantQueueRejected
+        expr: increase(nail_reception_events_total{event="tenant_queue_rejected"}[15m]) > 10
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "租户接待队列被打满（租户 {{ $labels.tenant }}）"
+          description: "突发流量或单店异常，确认是否需要临时调额或转人工。"
+
+      - alert: NailReceptionExecutorSaturated
+        expr: nail_reception_executor_queue_depth{executor="message"} > 200
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "接待消息线程池队列积压"
+          description: "消息队列持续积压 5 分钟，检查 Worker 线程与下游模型/渠道延迟。"
+
+      - alert: NailReceptionOutOfOrderSpike
+        expr: increase(nail_reception_events_total{event="out_of_order_deferred"}[15m]) > 50
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "会话乱序延迟激增（租户 {{ $labels.tenant }}）"
+          description: "同一会话消息大量排队等待前序消息，检查会话锁与消息处理延迟。"
+
+      - alert: NailHandoffSlaEscalated
+        expr: increase(nail_reception_events_total{event="handoff_sla_escalated"}[15m]) > 0
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "人工接管首响超时自动升级（租户 {{ $labels.tenant }}）"
+          description: "接管任务无人认领且已升级给负责人，请值班人员立即跟进。"
+
+      - alert: NailWecomPullFailing
+        expr: increase(nail_reception_events_total{event="wecom_pull_failed"}[15m]) > 3
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "企微消息拉取连续失败"
+          description: "sync_msg 持续失败（密钥过期/限频/网络），客户消息可能滞留企微侧未入站，检查渠道凭据。"
+
+      - alert: NailWecomPullDeferred
+        expr: increase(nail_reception_events_total{event="wecom_pull_deferred"}[15m]) > 10
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "企微拉取任务被延迟"
+          description: "拉取线程池饱和，事件靠定时兜底重拉，检查实例负载。"
+
+      - alert: NailTenantModeAutoDegraded
+        expr: increase(nail_reception_events_total{event=~"tenant_auto_degraded|tenant_quality_auto_degraded"}[30m]) > 0
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "租户自动降级为 rules-only（租户 {{ $labels.tenant }}）"
+          description: "模型质量/可用性门槛触发自动降级，需要人工审核错误样本后确认恢复。"

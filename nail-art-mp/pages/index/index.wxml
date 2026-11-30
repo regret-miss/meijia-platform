@@ -1,0 +1,153 @@
+<view class="page-home">
+  <!-- 0. 冷启动暖瓷交互开屏动效（加载完毕丝滑缩小飞落替换底栏「AI定制」按钮） -->
+  <lumi-splash
+    wx:if="{{showSplash}}"
+    visible="{{showSplash}}"
+    ready="{{splashReady}}"
+    bind:dockstart="onSplashDockStart"
+    bind:dockland="onSplashDockLand"
+    bind:done="onSplashDone"
+  />
+
+  <!-- 1. 顶部氛围画报头 -->
+  <view class="hero-top">
+    <image class="hero-photo" src="/static/images/home-hero-bg.jpg" mode="aspectFill" />
+    <view class="hero-fade"></view>
+
+    <view class="header-top-spacer" style="height: {{headerTopPx}}px;"></view>
+
+    <!-- 搜索框（直达商城并自动聚焦键盘） -->
+    <view class="search-row">
+      <view class="search-pill" hover-class="pressable-hover" aria-role="button" aria-label="前往商城搜索穿戴甲" bindtap="goSearchShop">
+        <image class="search-svg-img" src="{{svg.searchGray}}" mode="aspectFit" />
+        <text class="search-placeholder">搜索高定穿戴甲 / 猫眼 / 极光 / 甲型...</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 网络异常轻量重试提示 -->
+  <view wx:if="{{loadError}}" class="px-28 mt-18">
+    <view class="state-card">
+      <text class="state-title">数据同步受阻</text>
+      <text class="state-desc">{{loadError}}</text>
+      <view class="state-btn" hover-class="pressable-hover" aria-role="button" bindtap="retryHome">重新加载</view>
+    </view>
+  </view>
+
+  <!-- 2. 精简四宫格主入口（零重复：商城 / AI灵感 / 美甲墙 / 购物车） -->
+  <view class="px-28 four-cards-row">
+    <view class="entry-card" data-url="/pages/products/products" bindtap="goTab">
+      <image class="entry-svg" src="{{svg.icon1Calendar}}" mode="aspectFit" />
+      <text class="entry-title">高定商城</text>
+      <text class="entry-sub">{{productCountText}}</text>
+    </view>
+
+    <view class="entry-card" data-url="/pages/ai/ai" bindtap="goTab">
+      <image class="entry-svg" src="{{svg.icon5Lens}}" mode="aspectFit" />
+      <text class="entry-title">AI 灵感</text>
+      <text class="entry-sub">2K 实时生图</text>
+    </view>
+
+    <view class="entry-card" data-url="/pages/forum/forum" bindtap="goTab">
+      <image class="entry-svg" src="{{svg.icon2Wall}}" mode="aspectFit" />
+      <text class="entry-title">美甲墙</text>
+      <text class="entry-sub">达人上手实拍</text>
+    </view>
+
+    <view class="entry-card" data-url="/pages/cart/cart" bindtap="goSubPage">
+      <image class="entry-svg" src="{{svg.icon3Box}}" mode="aspectFit" />
+      <text class="entry-title">购物车</text>
+      <text class="entry-sub">{{cartCount > 0 ? cartCount + ' 件待结算' : '快捷下单'}}</text>
+    </view>
+  </view>
+
+  <!-- 3. 美甲墙精选扇形轮播卡（点击中间卡直达详情，右下角 + 直达发布） -->
+  <view class="px-28 mt-24">
+    <view class="wall-showcase-card" data-url="/pages/forum/forum" bindtap="goTab">
+      <view class="wall-top-bar">
+        <view>
+          <view class="wall-heading-row">
+            <text class="wall-heading">美甲墙精选</text>
+            <text class="wall-green-quote">"</text>
+          </view>
+          <text class="wall-subtext">真实上手实拍 · 灵感与拼单社区</text>
+        </view>
+
+        <view class="wall-right-link">
+          <text class="go-see-txt">全部笔记 ›</text>
+        </view>
+      </view>
+
+      <view
+        class="fan-cards-area"
+        bindtouchstart="onFanTouchStart"
+        bindtouchend="onFanTouchEnd"
+      >
+        <view
+          wx:for="{{fanCards}}"
+          wx:key="id"
+          class="fan-item {{item.slotClass}}"
+          data-idx="{{index}}"
+          catchtap="onTapFanCard"
+        >
+          <image class="fan-img" src="{{item.img}}" mode="aspectFill" lazy-load="true" />
+          <view class="fan-frosted-bar">
+            <text class="fan-tag">{{item.tag}}</text>
+            <text class="fan-like">{{item.likes}}</text>
+          </view>
+        </view>
+
+        <!-- 右下角 '+' 直达发笔记（不再重复跳转论坛列表） -->
+        <view class="wall-plus-btn" hover-class="pressable-hover" aria-role="button" aria-label="发布美甲笔记" catchtap="goPublish">
+          <text class="plus-icon">+</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 4. 精选高定主推 + 我的资产快捷入口（整合原重复模块，疏朗双栏） -->
+  <view class="px-28 mt-24 atelier-section">
+    <view class="today-header">
+      <text class="today-title">当季主推与我的资产</text>
+      <text class="today-more" data-url="/pages/products/products" bindtap="goTab">逛逛商城 ›</text>
+    </view>
+
+    <view class="atelier-grid">
+      <!-- 左侧：当季主推单品卡（直达商品详情） -->
+      <view class="featured-goods-card" hover-class="pressable-hover" bindtap="goFeaturedProduct">
+        <image class="fg-cover" src="{{featuredProductImg}}" mode="aspectFill" lazy-load="true" />
+        <view class="fg-mask"></view>
+        <view class="fg-badge">当季高定</view>
+        <view class="fg-info">
+          <text class="fg-name">{{featuredProductName}}</text>
+          <text class="fg-sub">{{featuredProductSub}}</text>
+          <view class="fg-price-row">
+            <text class="fg-price">¥{{featuredProductPrice}}</text>
+            <text class="fg-cta">看详情 ›</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 右侧：我的专属资产（AI 作品集 + 已购订单，零重复） -->
+      <view class="assets-col">
+        <view class="asset-tile" data-url="/pages/ai-works/ai-works" bindtap="goSubPage">
+          <view class="asset-tile-head">
+            <text class="asset-tile-title">AI 作品集</text>
+            <text class="asset-arrow">›</text>
+          </view>
+          <text class="asset-big-num">{{aiArtworkCount}}<text class="asset-unit"> 款</text></text>
+          <text class="asset-tile-sub">2K 生成方案随时晒单</text>
+        </view>
+
+        <view class="asset-tile" data-url="/pages/purchased/purchased" bindtap="goSubPage">
+          <view class="asset-tile-head">
+            <text class="asset-tile-title">已购订单</text>
+            <text class="asset-arrow">›</text>
+          </view>
+          <text class="asset-big-num">{{orderCount}}<text class="asset-unit"> 笔</text></text>
+          <text class="asset-tile-sub">履约进度与售后追踪</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

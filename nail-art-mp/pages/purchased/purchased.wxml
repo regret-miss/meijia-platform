@@ -1,0 +1,298 @@
+<view class="page-purchased">
+  <!-- 1. 静奢磨砂吸顶导航（与微信胶囊严格齐平，标题绝对居中） -->
+  <view class="ord-sticky-header" style="padding-top: {{navPaddingTop}}px;">
+    <view class="ord-nav-row" style="height: {{navBarHeight}}px;">
+      <view class="nav-back-btn" hover-class="pressable-hover" aria-role="button" aria-label="返回上一页" bindtap="goBack">
+        <image class="nav-back-ico" src="{{icons.back}}" mode="aspectFit" />
+      </view>
+      <text class="nav-title">我的订单</text>
+      <view class="nav-spacer"></view>
+    </view>
+
+    <!-- 建筑级极细下划线五态切换栏 -->
+    <view class="ord-tabs-row">
+      <view
+        wx:for="{{filterTabs}}"
+        wx:key="key"
+        class="ord-tab {{activeFilter === item.key ? 'ord-tab-active' : ''}}"
+        data-filter="{{item.key}}"
+        bindtap="switchFilter"
+      >
+        <text class="ord-tab-txt">{{item.label}}</text>
+        <view wx:if="{{activeFilter === item.key}}" class="ord-tab-line"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 2. 顶部安静售后管家条（取代旧版全宽浅绿长条） -->
+  <view class="ord-body-wrap">
+    <view class="concierge-aftersale-bar" hover-class="pressable-hover" aria-role="button" bindtap="openMyAfterSales">
+      <view class="cas-left">
+        <image class="cas-ico" src="{{icons.shield}}" mode="aspectFit" />
+        <text class="cas-title">工坊售后保障与进度追踪</text>
+      </view>
+      <view class="cas-right">
+        <text class="cas-count">{{afterSaleCount > 0 ? afterSaleCount + ' 笔记录' : '查看记录'}}</text>
+        <image class="cas-arrow" src="{{icons.chevron}}" mode="aspectFit" />
+      </view>
+    </view>
+
+    <!-- 3. 加载骨架屏 -->
+    <view wx:if="{{loading}}" class="ord-skeleton-list">
+      <view class="ord-skeleton-card" wx:for="{{[1, 2]}}" wx:key="*this">
+        <view class="sk-head">
+          <view class="sk-bar w-40"></view>
+          <view class="sk-bar w-24"></view>
+        </view>
+        <view class="sk-body">
+          <view class="sk-thumb"></view>
+          <view class="sk-lines">
+            <view class="sk-bar w-80"></view>
+            <view class="sk-bar w-50"></view>
+            <view class="sk-bar w-35"></view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 4. 加载异常重试态 -->
+    <view wx:elif="{{loadError && filteredOrders.length === 0}}" class="ord-state-card">
+      <view class="state-ring">
+        <image class="state-ico" src="{{icons.emptyBox}}" mode="aspectFit" />
+      </view>
+      <text class="ord-state-title">订单加载受阻</text>
+      <text class="ord-state-desc">{{loadError}}</text>
+      <view class="ord-state-btns">
+        <view class="btn-obsidian" hover-class="pressable-hover" bindtap="retryOrders">重新加载</view>
+      </view>
+    </view>
+
+    <!-- 5. 静奢空态 -->
+    <view wx:elif="{{filteredOrders.length === 0}}" class="ord-state-card">
+      <view class="state-ring">
+        <image class="state-ico" src="{{icons.emptyBox}}" mode="aspectFit" />
+      </view>
+      <text class="ord-state-title">暂无该状态订单</text>
+      <text class="ord-state-desc">每一副高定穿戴甲均由长沙非遗工坊按手寸档案手工精绘，48 小时内封层发出。</text>
+      <view class="ord-state-btns">
+        <view class="btn-obsidian" hover-class="pressable-hover" bindtap="goShop">前往高定展厅</view>
+      </view>
+    </view>
+
+    <!-- 6. 高定订单列表 -->
+    <view wx:else class="order-list">
+      <view wx:for="{{filteredOrders}}" wx:key="orderId" class="order-card">
+        <view class="ord-head" data-order-id="{{item.orderId}}" bindtap="openOrderDetail">
+          <text class="ord-no">NO. {{item.orderNo}}</text>
+          <text class="ord-status status-{{item.statusTone}}">{{item.statusText}}</text>
+        </view>
+
+        <view class="ord-body" data-order-id="{{item.orderId}}" bindtap="openOrderDetail">
+          <image class="ord-thumb" src="{{item.image}}" mode="aspectFill" lazy-load="true" />
+          <view class="ord-main">
+            <view>
+              <text class="ord-name">{{item.name}}</text>
+              <text class="ord-spec">{{item.spec}}</text>
+            </view>
+            <view class="ord-price-row">
+              <text class="ord-price">¥{{item.price}}</text>
+              <text class="ord-qty">× {{item.qty}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="ord-express-strip" data-order-id="{{item.orderId}}" bindtap="openOrderDetail">
+          <image class="exp-ico" src="{{icons.box}}" mode="aspectFit" />
+          <text class="exp-txt">{{item.expressInfo}}</text>
+          <text class="exp-more">详情</text>
+          <image class="exp-arrow" src="{{icons.chevron}}" mode="aspectFit" />
+        </view>
+
+        <view class="ord-foot">
+          <view
+            class="ord-btn-outline"
+            hover-class="pressable-hover"
+            data-order-id="{{item.orderId}}"
+            data-order-no="{{item.fullOrderNo}}"
+            data-status="{{item.statusText}}"
+            data-name="{{item.name}}"
+            data-image="{{item.image}}"
+            bindtap="openOrderConcierge"
+          >
+            联系礼宾
+          </view>
+          <view wx:if="{{item.canCancel}}" class="ord-btn-outline" hover-class="pressable-hover" data-order-id="{{item.orderId}}" bindtap="handleCancelOrder">
+            取消订单
+          </view>
+          <view wx:if="{{item.canAfterSale}}" class="ord-btn-outline" hover-class="pressable-hover" data-order-id="{{item.orderId}}" bindtap="openAfterSaleModal">
+            申请售后
+          </view>
+          <view
+            wx:if="{{!item.canPay}}"
+            class="ord-btn-outline"
+            hover-class="pressable-hover"
+            data-id="{{item.productId}}"
+            data-name="{{item.name}}"
+            data-image="{{item.image}}"
+            bindtap="goReviewInForum"
+          >
+            晒单评价
+          </view>
+          <view wx:if="{{item.canPay}}" class="ord-btn-primary" hover-class="pressable-hover" data-order-id="{{item.orderId}}" bindtap="payOrderNow">
+            立即支付
+          </view>
+          <view wx:if="{{item.canConfirmReceive}}" class="ord-btn-primary" hover-class="pressable-hover" data-order-id="{{item.orderId}}" bindtap="handleConfirmReceive">
+            确认收货
+          </view>
+          <view class="ord-btn-solid" hover-class="pressable-hover" data-id="{{item.productId}}" bindtap="buyAgain">
+            再次加购
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 7. 订单详情底部抽屉（独立防滚穿遮罩 + 内部可滚） -->
+  <view wx:if="{{detailModalVisible}}" class="modal-mask">
+    <view class="modal-backdrop" catchtouchmove="noop" bindtap="closeDetailModal"></view>
+    <view class="modal-sheet">
+      <view class="sheet-handle-bar"><view class="sheet-handle-pill"></view></view>
+      <view class="modal-head">
+        <text class="modal-title">订单详情</text>
+        <view class="modal-close-btn" hover-class="pressable-hover" bindtap="closeDetailModal">
+          <image class="close-svg-ico" src="{{icons.close}}" mode="aspectFit" />
+        </view>
+      </view>
+
+      <scroll-view wx:if="{{detailOrder}}" class="modal-scroll" scroll-y="true" enhanced="true" show-scrollbar="false">
+        <view class="kv-row">
+          <text class="kv-k">订单编号</text>
+          <text class="kv-v">{{detailOrder.fullOrderNo}}</text>
+        </view>
+        <view class="kv-row">
+          <text class="kv-k">当前状态</text>
+          <text class="kv-v kv-strong">{{detailOrder.statusText}}</text>
+        </view>
+        <view class="kv-row">
+          <text class="kv-k">下单时间</text>
+          <text class="kv-v">{{detailOrder.createTime || '刚刚'}}</text>
+        </view>
+        <view class="kv-row">
+          <text class="kv-k">收货信息</text>
+          <text class="kv-v">{{detailOrder.recipient}} {{detailOrder.phone}} {{detailOrder.address}}</text>
+        </view>
+
+        <view wx:if="{{detailShipment}}" class="ship-box">
+          <text class="ship-title">物流追踪 · {{detailShipment.carrier || '顺丰速运'}} {{detailShipment.trackingNo || ''}}</text>
+          <text class="ship-sub">履约状态：{{detailShipment.status || '已发出'}}</text>
+        </view>
+
+        <view class="items-box">
+          <text class="items-heading">商品明细</text>
+          <view wx:if="{{detailLoading}}" class="items-loading">加载明细中...</view>
+          <view wx:for="{{detailItems}}" wx:key="id" class="item-line">
+            <text class="item-line-name">{{item.name}} × {{item.quantity}}</text>
+            <text class="item-line-price">¥{{item.amountStr}}</text>
+          </view>
+          <view class="item-total-row">
+            <text>实付金额</text>
+            <text class="item-total-val">¥{{detailOrder.price}}</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 8. 申请售后抽屉 -->
+  <view wx:if="{{afterSaleModalVisible}}" class="modal-mask">
+    <view class="modal-backdrop" catchtouchmove="noop" bindtap="closeAfterSaleModal"></view>
+    <view class="modal-sheet">
+      <view class="sheet-handle-bar"><view class="sheet-handle-pill"></view></view>
+      <view class="modal-head">
+        <text class="modal-title">申请售后 · {{afterSaleOrderNo}}</text>
+        <view class="modal-close-btn" hover-class="pressable-hover" bindtap="closeAfterSaleModal">
+          <image class="close-svg-ico" src="{{icons.close}}" mode="aspectFit" />
+        </view>
+      </view>
+
+      <scroll-view class="modal-scroll" scroll-y="true" enhanced="true" show-scrollbar="false">
+        <text class="field-label">售后类型</text>
+        <view class="as-type-row">
+          <view
+            wx:for="{{afterSaleTypes}}"
+            wx:key="key"
+            class="as-type-pill {{afterSaleType === item.key ? 'as-type-active' : ''}}"
+            data-type="{{item.key}}"
+            bindtap="selectAfterSaleType"
+          >
+            {{item.label}}
+          </view>
+        </view>
+
+        <text class="field-label mt-24">原因说明</text>
+        <textarea
+          class="as-textarea"
+          value="{{afterSaleReason}}"
+          bindinput="onAfterSaleReasonInput"
+          cursor-spacing="24"
+          placeholder="请描述尺码偏差、甲片破损或退款原因..."
+          maxlength="300"
+        />
+
+        <text class="field-label mt-24">实拍凭证（最多 3 张）</text>
+        <view class="as-evidence-row">
+          <view wx:for="{{afterSaleEvidence}}" wx:key="fileKey" class="as-ev-item">
+            <image class="as-ev-img" src="{{item.localPath}}" mode="aspectFill" lazy-load="true" />
+            <view class="as-ev-del" data-idx="{{index}}" catchtap="removeAfterSaleEvidence">×</view>
+          </view>
+          <view wx:if="{{afterSaleEvidence.length < 3}}" class="as-ev-add" bindtap="chooseAfterSaleEvidence">
+            <text class="as-ev-plus">+</text>
+            <text class="as-ev-txt">{{uploadingEvidence ? '上传中' : '传凭证'}}</text>
+          </view>
+        </view>
+
+        <view class="as-submit-btn" hover-class="pressable-hover" bindtap="submitAfterSale">
+          {{afterSaleSubmitting ? '提交中...' : '提交售后申请'}}
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 9. 我的售后进度抽屉 -->
+  <view wx:if="{{afterSaleListVisible}}" class="modal-mask">
+    <view class="modal-backdrop" catchtouchmove="noop" bindtap="closeMyAfterSales"></view>
+    <view class="modal-sheet">
+      <view class="sheet-handle-bar"><view class="sheet-handle-pill"></view></view>
+      <view class="modal-head">
+        <text class="modal-title">我的售后进度</text>
+        <view class="modal-close-btn" hover-class="pressable-hover" bindtap="closeMyAfterSales">
+          <image class="close-svg-ico" src="{{icons.close}}" mode="aspectFit" />
+        </view>
+      </view>
+
+      <view wx:if="{{afterSaleListLoading}}" class="as-list-empty">正在加载售后记录...</view>
+      <view wx:elif="{{afterSaleList.length === 0}}" class="as-list-empty">暂无售后申请记录</view>
+      <scroll-view wx:else class="modal-scroll" scroll-y="true" enhanced="true" show-scrollbar="false">
+        <view wx:for="{{afterSaleList}}" wx:key="id" class="as-rec-card">
+          <view class="as-rec-head">
+            <text class="as-rec-type">{{item.typeLabel}} · {{item.afterSaleNo}}</text>
+            <text class="as-rec-status">{{item.statusText}}</text>
+          </view>
+          <text class="as-rec-reason">{{item.reason || '无补充说明'}}</text>
+          <view class="as-rec-foot">
+            <text class="as-rec-time">{{item.createTime}}</text>
+            <view
+              wx:if="{{item.canSupplement}}"
+              class="as-rec-btn"
+              hover-class="pressable-hover"
+              data-id="{{item.id}}"
+              bindtap="supplementAfterSaleEvidence"
+            >
+              补充图片凭证
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

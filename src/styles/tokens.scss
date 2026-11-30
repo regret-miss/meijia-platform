@@ -1,0 +1,80 @@
+// =============================================================
+// 设计变量(Design Tokens)—— 全站唯一视觉来源
+// ★ 冻结规则:本文件修改需全员同意,由框架负责人合并
+// ★ 页面内禁止硬编码色值/字号,一律使用 var(--*)
+// =============================================================
+
+:root {
+  // ---------- 颜色 ----------
+  --color-primary: #ec0066; // 品牌主色(参考站出现 22 次)
+  --color-primary-hover: #ef3f78; // 主色 hover / 链接态(参考站出现最多,45 次)
+  --color-primary-light: #f23b77; // 浅粉强调(参考站出现 34 次)
+  --color-primary-dark: #bd0052;
+  --color-primary-soft: #fdf2f6; // 浅粉底(标签底 / 图标底 / 高亮区块)
+  --color-accent: #ef3f78; // 强调色(CTA / 推荐角标)
+  --color-brand-deep: #4a0b2c; // 深色渐变辅助色
+  --color-success: #22b573;
+
+  --color-text-main: #212529; // 正文主色(Bootstrap 默认,参考站 106 次)
+  --color-text-sub: #6c757d; // 次要文字
+  --color-text-inverse: #ffffff;
+
+  --color-bg-page: #ffffff;
+  --color-bg-gray: #f8f9fa; // 区块交替底色
+  --color-bg-dark: #170a12; // 深色区块(Hero/页脚)
+  --color-bg-black: #000000; // 纯黑实心底(右下角回到顶部按钮)
+  --color-border: #dee2e6;
+
+  // 反白叠加层(深色底 / 图片压字时使用,避免页面内写死 rgba)
+  --color-text-inverse-sub: rgba(255, 255, 255, 0.78); // 压图副标题
+  --color-border-inverse: rgba(255, 255, 255, 0.6); // 压图描边按钮
+  --color-fill-inverse-soft: rgba(255, 255, 255, 0.16); // 压图标签 / 卡片底
+  --color-fill-inverse-hover: rgba(255, 255, 255, 0.14); // 压图按钮 hover 底
+  --color-fill-inverse-strong: rgba(255, 255, 255, 0.92); // 压图上的实心小底(品牌 logo)
+  --color-dot-inverse: rgba(255, 255, 255, 0.35); // 压图轮播指示条
+
+  // ---------- 字号 ----------
+  --fs-h1: clamp(28px, 4vw, 48px);
+  --fs-h2: clamp(22px, 3vw, 36px);
+  --fs-h3: 20px;
+  --fs-body: 16px;
+  --fs-sm: 14px;
+  --fs-xs: 12px;
+
+  // ---------- 行高 / 字重 ----------
+  --lh-tight: 1.25;
+  --lh-normal: 1.7;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-bold: 700;
+
+  // ---------- 间距(4px 基准) ----------
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-16: 64px;
+  --sp-section: clamp(48px, 8vw, 96px); // 区块上下留白
+
+  // ---------- 圆角 / 阴影 ----------
+  --radius-sm: 4px;
+  --radius-btn: 4px; // 按钮圆角(对齐参考站,非胶囊)
+  --radius-card: 8px;
+  --radius-pill: 999px;
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --shadow-hover: 0 12px 32px rgba(0, 0, 0, 0.14);
+
+  // ---------- 布局 ----------
+  --container-max: 1240px; // 版心宽度(参考站 1146px 基础上加宽,减少宽屏两侧留白)
+  --header-top-h: 56px; // 头部第一行(logo/搜索/登录/语言)
+  --header-bar-h: 48px; // 头部第二行(主菜单)
+  --header-h: 104px; // 头部总高 = 两行之和
+
+  // ---------- 动效 ----------
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 0.2s;
+  --dur-mid: 0.35s;
+}

@@ -1,0 +1,661 @@
+/* LUMI ATELIER 高奢收件地址簿（暖瓷画布 + 香槟发丝线 + 磨砂抽屉 + 曜石黑金） */
+.page-addr {
+  position: relative;
+  min-height: 100vh;
+  background-color: #F6F4EF;
+  padding-bottom: calc(188rpx + env(safe-area-inset-bottom));
+  overflow-x: hidden;
+}
+
+.addr-ambient-a {
+  position: fixed;
+  top: -110rpx;
+  right: -70rpx;
+  width: 420rpx;
+  height: 420rpx;
+  border-radius: 999rpx;
+  background: radial-gradient(circle, rgba(214, 184, 130, 0.22) 0%, rgba(214, 184, 130, 0) 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.addr-ambient-b {
+  position: fixed;
+  top: 460rpx;
+  left: -130rpx;
+  width: 360rpx;
+  height: 360rpx;
+  border-radius: 999rpx;
+  background: radial-gradient(circle, rgba(185, 198, 186, 0.16) 0%, rgba(185, 198, 186, 0) 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.addr-z {
+  position: relative;
+  z-index: 2;
+}
+
+.mt-22 { margin-top: 22rpx; }
+
+/* 1. 磨砂顶栏 */
+.addr-sticky-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  padding-left: 28rpx;
+  padding-right: 28rpx;
+  padding-bottom: 18rpx;
+  background-color: rgba(246, 244, 239, 0.86);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-bottom: 1rpx solid rgba(179, 142, 82, 0.12);
+}
+
+.addr-nav-row {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.addr-back-btn {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 999rpx;
+  background-color: rgba(255, 255, 255, 0.88);
+  border: 1rpx solid rgba(179, 142, 82, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4rpx 14rpx rgba(23, 21, 19, 0.04);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease;
+}
+
+.addr-back-ico {
+  width: 30rpx;
+  height: 30rpx;
+}
+
+.addr-title-group {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.addr-title {
+  font-size: 35rpx;
+  font-weight: 800;
+  color: #171513;
+  letter-spacing: 0.8rpx;
+}
+
+.addr-count-pill {
+  min-width: 38rpx;
+  height: 34rpx;
+  padding: 0 12rpx;
+  border-radius: 999rpx;
+  background-color: #EFE8DA;
+  color: #8E6E3E;
+  font-size: 22rpx;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.addr-sub-bar {
+  margin-top: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.addr-eyebrow-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.addr-gold-dot {
+  width: 8rpx;
+  height: 8rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #C7A46C 0%, #8E6E3E 100%);
+}
+
+.addr-eyebrow {
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #8C8275;
+  letter-spacing: 1rpx;
+}
+
+.addr-wx-sync {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 7rpx 18rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #FAF5EA 0%, #F1E7D3 100%);
+  border: 1rpx solid rgba(179, 142, 82, 0.32);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease;
+}
+
+.addr-wx-ico {
+  width: 24rpx;
+  height: 24rpx;
+}
+
+.addr-wx-txt {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #7D5E2F;
+}
+
+/* 2. 高奢地址卡片 */
+.addr-list-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.addr-lux-card {
+  background-color: rgba(255, 255, 255, 0.95);
+  border-radius: 30rpx;
+  padding: 26rpx 24rpx 20rpx;
+  border: 1rpx solid rgba(179, 142, 82, 0.16);
+  box-shadow: 0 14rpx 34rpx rgba(23, 21, 19, 0.05), 0 2rpx 6rpx rgba(23, 21, 19, 0.02), inset 0 1rpx 0 rgba(255, 255, 255, 0.95);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, opacity 0.2s ease;
+  animation: addrCardRise 0.42s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.addr-lux-card:nth-child(2) { animation-delay: 0.06s; }
+.addr-lux-card:nth-child(3) { animation-delay: 0.12s; }
+
+.addr-card-selected {
+  border: 1.5rpx solid #B38E52;
+  background: linear-gradient(160deg, #FFFFFF 0%, #FCF9F2 100%);
+  box-shadow: 0 16rpx 40rpx rgba(23, 21, 19, 0.07), 0 4rpx 14rpx rgba(179, 142, 82, 0.12);
+}
+
+.addr-card-press {
+  transform: scale(0.985);
+}
+
+.addr-card-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 18rpx;
+}
+
+.addr-check-ring {
+  margin-top: 6rpx;
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 999rpx;
+  border: 2rpx solid #CFC6B7;
+  background-color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.addr-check-on {
+  background: linear-gradient(135deg, #25211D 0%, #141210 100%);
+  border-color: #B38E52;
+  box-shadow: 0 4rpx 12rpx rgba(23, 21, 19, 0.22);
+}
+
+.addr-check-svg {
+  width: 24rpx;
+  height: 24rpx;
+}
+
+.addr-info-col {
+  flex: 1;
+  min-width: 0;
+}
+
+.addr-person-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.addr-name {
+  font-size: 30rpx;
+  font-weight: 800;
+  color: #171513;
+}
+
+.addr-phone {
+  font-size: 25rpx;
+  font-weight: 600;
+  color: #6B6359;
+  font-variant-numeric: tabular-nums;
+}
+
+.addr-default-pill {
+  padding: 3rpx 14rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #F8EFE0 0%, #EFE1C6 100%);
+  border: 1rpx solid rgba(179, 142, 82, 0.34);
+  color: #7D5E2F;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.addr-region {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 23rpx;
+  color: #8C8275;
+  font-weight: 500;
+}
+
+.addr-street {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #1F1C19;
+  line-height: 1.5;
+}
+
+.addr-card-foot {
+  margin-top: 20rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid rgba(179, 142, 82, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.addr-default-note {
+  font-size: 22rpx;
+  color: #9C7A42;
+  font-weight: 500;
+}
+
+.addr-link-gold {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #8E6E3E;
+}
+
+.addr-foot-actions {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.addr-act-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  padding: 4rpx 8rpx;
+}
+
+.addr-act-ico {
+  width: 24rpx;
+  height: 24rpx;
+}
+
+.addr-act-txt {
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #7A7268;
+}
+
+/* 空态卡片 */
+.addr-empty-card {
+  padding: 72rpx 34rpx 58rpx;
+  border-radius: 32rpx;
+  background-color: rgba(255, 255, 255, 0.94);
+  border: 1rpx solid rgba(179, 142, 82, 0.18);
+  box-shadow: 0 16rpx 40rpx rgba(23, 21, 19, 0.055);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: addrCardRise 0.42s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.addr-empty-ring {
+  width: 108rpx;
+  height: 108rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(145deg, #FAF6EE 0%, #EFE6D5 100%);
+  border: 1rpx solid rgba(179, 142, 82, 0.24);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.addr-empty-pin {
+  width: 48rpx;
+  height: 48rpx;
+}
+
+.addr-empty-title {
+  margin-top: 22rpx;
+  font-size: 30rpx;
+  font-weight: 800;
+  color: #171513;
+}
+
+.addr-empty-desc {
+  margin-top: 10rpx;
+  font-size: 23rpx;
+  line-height: 1.6;
+  color: #877E73;
+  max-width: 480rpx;
+}
+
+.addr-empty-actions {
+  margin-top: 32rpx;
+  display: flex;
+  gap: 16rpx;
+}
+
+.addr-empty-btn {
+  height: 76rpx;
+  padding: 0 36rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #221F1C 0%, #141210 100%);
+  color: #F5DFAF;
+  font-size: 24rpx;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.addr-empty-ghost {
+  height: 76rpx;
+  padding: 0 30rpx;
+  border-radius: 999rpx;
+  background-color: #FAF6EE;
+  border: 1rpx solid rgba(179, 142, 82, 0.34);
+  color: #7D5E2F;
+  font-size: 24rpx;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 3. 底部固定新增按钮坞 */
+.addr-bottom-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  background-color: rgba(255, 253, 249, 0.92);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-top: 1rpx solid rgba(179, 142, 82, 0.18);
+  padding: 20rpx 28rpx calc(26rpx + env(safe-area-inset-bottom));
+}
+
+.addr-add-btn {
+  width: 100%;
+  height: 90rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #24201C 0%, #12100E 100%);
+  border: 1rpx solid rgba(245, 223, 175, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12rpx 28rpx rgba(23, 21, 19, 0.24);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease;
+}
+
+.addr-add-txt {
+  color: #F5DFAF;
+  font-size: 28rpx;
+  font-weight: 700;
+  letter-spacing: 1.6rpx;
+}
+
+/* 4. 玻璃新建/编辑抽屉 */
+.addr-modal-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background-color: rgba(20, 18, 16, 0.44);
+  display: flex;
+  align-items: flex-end;
+}
+
+.addr-sheet {
+  width: 100%;
+  background-color: #FCFBF8;
+  border-radius: 36rpx 36rpx 0 0;
+  border-top: 1rpx solid rgba(179, 142, 82, 0.24);
+  padding: 16rpx 30rpx calc(32rpx + env(safe-area-inset-bottom));
+  box-shadow: 0 -16rpx 48rpx rgba(23, 21, 19, 0.16);
+  animation: addrSheetRise 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.addr-sheet-handle {
+  width: 72rpx;
+  height: 8rpx;
+  border-radius: 999rpx;
+  background-color: #E2DACB;
+  margin: 0 auto 20rpx;
+}
+
+.addr-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24rpx;
+}
+
+.addr-sheet-eyebrow {
+  display: block;
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #9C7A42;
+  letter-spacing: 1.4rpx;
+}
+
+.addr-sheet-title {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 34rpx;
+  font-weight: 800;
+  color: #171513;
+}
+
+.addr-sheet-close {
+  width: 58rpx;
+  height: 58rpx;
+  border-radius: 999rpx;
+  background-color: #F3EFE7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.addr-close-ico {
+  width: 26rpx;
+  height: 26rpx;
+}
+
+.addr-form-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.addr-field-row {
+  display: flex;
+  align-items: center;
+  padding: 22rpx 0;
+  border-bottom: 1rpx solid rgba(179, 142, 82, 0.14);
+}
+
+.addr-field-top {
+  align-items: flex-start;
+}
+
+.addr-field-lbl {
+  width: 146rpx;
+  flex-shrink: 0;
+  font-size: 25rpx;
+  font-weight: 700;
+  color: #171513;
+}
+
+.addr-field-inp {
+  flex: 1;
+  font-size: 26rpx;
+  color: #171513;
+}
+
+.addr-ph {
+  color: #AEA598;
+}
+
+.addr-region-picker {
+  flex: 1;
+}
+
+.addr-picker-val {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.addr-picker-txt {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #171513;
+}
+
+.addr-picker-arrow {
+  font-size: 30rpx;
+  color: #9C7A42;
+}
+
+.addr-field-area {
+  flex: 1;
+  height: 120rpx;
+  font-size: 26rpx;
+  color: #171513;
+  line-height: 1.5;
+}
+
+.addr-default-switch-row {
+  padding: 24rpx 0 8rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.addr-sw-title {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #171513;
+}
+
+.addr-sw-sub {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: #8C8275;
+}
+
+.addr-switch-track {
+  width: 88rpx;
+  height: 50rpx;
+  border-radius: 999rpx;
+  background-color: #E3DDD1;
+  padding: 4rpx;
+  transition: background-color 0.2s ease;
+}
+
+.addr-switch-on {
+  background-color: #171513;
+}
+
+.addr-switch-thumb {
+  width: 42rpx;
+  height: 42rpx;
+  border-radius: 999rpx;
+  background-color: #FFFFFF;
+  box-shadow: 0 2rpx 6rpx rgba(23, 21, 19, 0.16);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.addr-thumb-on {
+  transform: translateX(38rpx);
+  background-color: #F5DFAF;
+}
+
+.addr-save-btn {
+  margin-top: 30rpx;
+  height: 88rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #24201C 0%, #12100E 100%);
+  border: 1rpx solid rgba(245, 223, 175, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10rpx 24rpx rgba(23, 21, 19, 0.22);
+}
+
+.addr-save-txt {
+  color: #F5DFAF;
+  font-size: 28rpx;
+  font-weight: 700;
+  letter-spacing: 1.4rpx;
+}
+
+.addr-press-sm {
+  transform: scale(0.94);
+  opacity: 0.84;
+}
+
+.addr-press-btn {
+  transform: scale(0.978);
+  opacity: 0.92;
+}
+
+@keyframes addrCardRise {
+  0% {
+    opacity: 0;
+    transform: translateY(16rpx) scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes addrSheetRise {
+  0% {
+    opacity: 0;
+    transform: translateY(36rpx);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .addr-lux-card,
+  .addr-empty-card,
+  .addr-sheet {
+    animation: none !important;
+    transition: none !important;
+  }
+}

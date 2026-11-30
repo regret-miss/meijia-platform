@@ -1,0 +1,4 @@
+# 端侧分割模型放这里参与镜像构建（可选）：
+#   训练产物 nail_unet.onnx 拷到本目录（F:\nail_project\output\unet_nail\nail_unet.onnx），
+#   Dockerfile 通过 VITE_UNET_MODEL_PATH=/opt/models/nail_unet.onnx 取用。
+# 目录本身入库（.gitkeep），模型二进制不入库（约 8MB，属训练产物，见根 .gitignore 口径）。

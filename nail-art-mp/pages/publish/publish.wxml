@@ -1,0 +1,94 @@
+<view class="page-publish">
+  <!-- 1. 顶部淡绿氛围背景图导航栏 (同消息中心页效果) -->
+  <view class="pub-header">
+    <image class="header-bg-img" src="/static/images/products-header-bg.jpg" mode="aspectFill" />
+    <view class="header-bg-fade"></view>
+
+    <view class="header-content">
+      <view class="header-top-spacer" style="height: {{headerTopPx}}px;"></view>
+      <view class="nav-row">
+        <view class="back-btn" hover-class="pressable-hover" aria-role="button" aria-label="返回上一页" bindtap="goBack">
+          <image class="back-ico" src="{{svg.chevronLeftBlack}}" mode="aspectFit" />
+        </view>
+        <text class="nav-title">发布美甲笔记</text>
+        <view class="nav-placeholder"></view>
+      </view>
+    </view>
+  </view>
+
+  <view class="px-28 pub-body">
+    <!-- 2. 标题 + 正文 -->
+    <view class="pub-card">
+      <input
+        class="title-input"
+        value="{{title}}"
+        bindinput="onTitleInput"
+        placeholder="写下标题，如：青提猫眼实物也太显白了！"
+        maxlength="30"
+      />
+      <view class="divider"></view>
+      <textarea
+        class="content-input"
+        value="{{content}}"
+        bindinput="onContentInput"
+        placeholder="分享你的美甲灵感、试戴体验或拼单心愿..."
+        maxlength="300"
+        auto-height
+      />
+      <text class="count-txt">{{content.length}}/300</text>
+    </view>
+
+    <!-- 3. 图片选择 (最多4张) -->
+    <view class="pub-card mt-20">
+      <text class="card-label">添加图片</text>
+      <view class="img-grid">
+        <view class="img-cell" wx:for="{{images}}" wx:key="*this">
+          <image class="img-thumb" src="{{item}}" mode="aspectFill" lazy-load="true" />
+          <view class="img-del" data-index="{{index}}" catchtap="removeImage">✕</view>
+        </view>
+        <view class="img-add" wx:if="{{images.length < 4}}" bindtap="chooseImages">
+          <text class="add-plus">＋</text>
+          <text class="add-txt">最多4张</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 4. 话题选择 -->
+    <view class="pub-card mt-20">
+      <text class="card-label">选择话题</text>
+      <view class="topic-row">
+        <view
+          wx:for="{{topics}}"
+          wx:key="key"
+          class="topic-pill {{topic === item.key ? 'topic-active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="selectTopic"
+        ># {{item.label}}</view>
+      </view>
+    </view>
+
+    <!-- 5. 关联商品横滑选择 -->
+    <view class="pub-card mt-20">
+      <text class="card-label">关联商品</text>
+      <scroll-view class="prod-scroll" scroll-x show-scrollbar="{{false}}">
+        <view class="prod-row">
+          <view
+            wx:for="{{products}}"
+            wx:key="id"
+            class="prod-chip {{linkedIndex === index ? 'prod-chip-active' : ''}}"
+            data-index="{{index}}"
+            bindtap="selectProduct"
+          >
+            <image class="chip-thumb" src="{{item.image}}" mode="aspectFill" lazy-load="true" />
+            <text class="chip-name">{{item.shortName}}</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 6. 底部固定亮绿发布按钮 -->
+  <view class="pub-bottom-bar">
+    <view class="pub-submit-btn" bindtap="submit">发布</view>
+  </view>
+</view>

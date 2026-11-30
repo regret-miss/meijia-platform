@@ -1,0 +1,375 @@
+<view class="page-profile">
+  <!-- 1. 顶部星空氛围渐隐背景（与商品页同款顶部背景图，动态适配状态栏与微信胶囊高度） -->
+  <view class="profile-hero-top" style="height: {{headerTopPx + 68}}px;">
+    <image class="profile-bg-photo" src="/static/images/products-header-bg.jpg" mode="aspectFill" />
+    <view class="profile-bg-fade"></view>
+  </view>
+
+  <!-- 2. 票券式个人卡片（手寸档案 + 灵感积分 + 订单数字牌） -->
+  <view class="px-28 profile-card-offset">
+    <view class="ticket-card-wrap">
+      <image class="ticket-svg-bg" src="{{ticketCardSvg}}" mode="scaleToFill" />
+
+      <view class="ticket-avatar-wrap" bindtap="onProfileCardTap">
+        <image class="ticket-avatar-img" src="{{userProfile.avatar}}" mode="aspectFill" />
+      </view>
+
+      <view class="ticket-card-content">
+        <view class="ticket-upper" bindtap="onProfileCardTap">
+          <view class="ticket-user-col">
+            <view class="ticket-name-row">
+              <text class="ticket-nickname">{{wechatAuthorized ? (userProfile.nickname || '小甲') : '小甲'}}</text>
+              <image class="ticket-wx-ico" src="{{svg.wechatMiniGreenBadge}}" mode="aspectFit" />
+            </view>
+
+            <view class="ticket-badges-row">
+              <view class="t-shape-pill">
+                <image class="t-gem-ico" src="{{badgeGemIcon}}" mode="aspectFit" />
+                <text class="t-shape-txt">{{userProfile.preferredShape || '杏仁甲'}}</text>
+              </view>
+
+              <view class="t-skin-pill">{{userProfile.skinTone || '黄一白'}}</view>
+            </view>
+          </view>
+
+          <view class="ticket-right-col" data-url="/pages/ai/ai" catchtap="goTab">
+            <view class="t-gold-pill">
+              <view class="t-gold-coin">✦</view>
+              <text class="t-gold-num">{{aiPointsRemaining}}分</text>
+            </view>
+            <text class="t-gold-link">AI积分 ›</text>
+          </view>
+        </view>
+
+        <view class="ticket-lower">
+          <view class="ticket-lower-left" bindtap="openUserEdit">
+            <view class="tl-title-row">
+              <text class="tl-title">手寸与美甲档案</text>
+              <text class="tl-arrow">›</text>
+            </view>
+            <view class="tl-sub-row">
+              <view class="tl-green-gem">◆</view>
+              <text class="tl-sub-txt">{{userProfile.nailSize || 'M码 (16/12/13/12/9mm)'}}</text>
+              <view class="tl-action-pill">去测量</view>
+            </view>
+          </view>
+
+          <view class="ticket-lower-right" data-url="/pages/purchased/purchased" catchtap="goTab">
+            <view class="flip-digits-row">
+              <view class="flip-tile">
+                <text class="flip-num">{{orderDigit1}}</text>
+                <view class="flip-mid-line"></view>
+              </view>
+              <view class="flip-tile">
+                <text class="flip-num">{{orderDigit2}}</text>
+                <view class="flip-mid-line"></view>
+              </view>
+            </view>
+            <text class="flip-caption">全部订单</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 3. 一体化订单、资产与消息服务总览大卡（融合原订单四态 + 资产四宫格 + 消息中心 + 快捷服务） -->
+  <view class="px-28 mt-24">
+    <view class="profile-master-hub">
+      <!-- 3.1 订单与售后四态 -->
+      <view class="hub-head" data-url="/pages/purchased/purchased" bindtap="goTab">
+        <view class="hub-head-left">
+          <view class="hub-gold-dot"></view>
+          <text class="hub-title">我的订单与售后</text>
+        </view>
+        <text class="hub-more">全部订单 ›</text>
+      </view>
+
+      <view class="hub-order-grid">
+        <view class="hub-order-col" hover-class="pressable-hover" data-filter="unpaid" bindtap="openOrderByFilter">
+          <text class="hub-order-num {{unpaidCount > 0 ? 'num-warm' : ''}}">{{unpaidCount}}</text>
+          <text class="hub-order-lbl">待支付</text>
+        </view>
+        <view class="hub-order-col" hover-class="pressable-hover" data-filter="making" bindtap="openOrderByFilter">
+          <text class="hub-order-num {{makingCount > 0 ? 'num-jade' : ''}}">{{makingCount}}</text>
+          <text class="hub-order-lbl">制作中</text>
+        </view>
+        <view class="hub-order-col" hover-class="pressable-hover" data-filter="shipping" bindtap="openOrderByFilter">
+          <text class="hub-order-num {{shippingCount > 0 ? 'num-jade' : ''}}">{{shippingCount}}</text>
+          <text class="hub-order-lbl">派送中</text>
+        </view>
+        <view class="hub-order-col" hover-class="pressable-hover" data-filter="aftersales" bindtap="openOrderByFilter">
+          <text class="hub-order-num {{afterSaleCount > 0 ? 'num-warm' : ''}}">{{afterSaleCount}}</text>
+          <text class="hub-order-lbl">售后进度</text>
+        </view>
+      </view>
+
+      <view class="hub-divider"></view>
+
+      <!-- 3.2 核心资产四宫格（收藏 / 足迹 / AI 作品 / 购物车） -->
+      <view class="hub-asset-grid">
+        <view class="b-icon-col" hover-class="pressable-hover" data-url="/pages/favorites/favorites" bindtap="goTab">
+          <view class="dock-icon-well">
+            <image class="b-svg-ico" src="{{dockIcons.fav}}" mode="aspectFit" />
+          </view>
+          <text class="b-ico-num">{{favCount}}</text>
+          <text class="b-ico-label">我的收藏</text>
+        </view>
+
+        <view class="b-icon-col" hover-class="pressable-hover" data-url="/pages/try-history/try-history" bindtap="goTab">
+          <view class="dock-icon-well">
+            <image class="b-svg-ico" src="{{dockIcons.history}}" mode="aspectFit" />
+          </view>
+          <text class="b-ico-num">{{historyCount}}</text>
+          <text class="b-ico-label">浏览足迹</text>
+        </view>
+
+        <view class="b-icon-col" hover-class="pressable-hover" data-url="/pages/ai-works/ai-works" bindtap="goTab">
+          <view class="dock-icon-well">
+            <image class="b-svg-ico" src="{{dockIcons.ai}}" mode="aspectFit" />
+          </view>
+          <text class="b-ico-num">{{aiCount}}</text>
+          <text class="b-ico-label">AI 作品</text>
+        </view>
+
+        <view class="b-icon-col no-sep" hover-class="pressable-hover" data-url="/pages/cart/cart" bindtap="goTab">
+          <view class="dock-icon-well">
+            <image class="b-svg-ico" src="{{dockIcons.order}}" mode="aspectFit" />
+          </view>
+          <text class="b-ico-num">{{cartCount}}</text>
+          <text class="b-ico-label">购物车</text>
+        </view>
+      </view>
+
+      <view class="hub-divider"></view>
+
+      <!-- 3.3 融合消息中心实时动态栏（从首页迁移汇聚，直达消息通知页） -->
+      <view class="hub-notice-bar" hover-class="pressable-hover" aria-role="button" aria-label="消息中心" data-url="/pages/messages/messages" bindtap="goTab">
+        <view class="hub-notice-ico-wrap">
+          <image class="hub-notice-ico" src="{{bellHubIcon}}" mode="aspectFit" />
+          <view wx:if="{{unreadCount > 0}}" class="hub-notice-dot"></view>
+        </view>
+
+        <view class="hub-notice-main">
+          <view class="hub-notice-top">
+            <text class="hub-notice-title">消息通知</text>
+            <text wx:if="{{unreadCount > 0}}" class="hub-unread-pill">{{unreadCount > 99 ? '99+' : unreadCount}} 条未读</text>
+            <text wx:elif="{{noticeTotalCount > 0}}" class="hub-read-tag">已全部读完</text>
+            <text wx:if="{{latestNoticeTime}}" class="hub-notice-time">{{latestNoticeTime}}</text>
+          </view>
+          <text class="hub-notice-preview">{{latestNoticeTitle}}</text>
+        </view>
+
+        <text class="hub-notice-arrow">›</text>
+      </view>
+
+      <view class="hub-divider"></view>
+
+      <!-- 3.4 底部双联快捷服务（手寸测量 / 私人礼宾） -->
+      <view class="hub-service-row">
+        <view class="hub-srv-item" hover-class="pressable-hover" aria-role="button" bindtap="openMeasureGuide">
+          <text class="hub-srv-title">手寸测量</text>
+          <text class="hub-srv-sub">1分钟测甲床</text>
+        </view>
+        <view class="hub-srv-sep"></view>
+        <view class="hub-srv-item" hover-class="pressable-hover" aria-role="button" aria-label="打开私人礼宾客服" bindtap="openSupportConcierge">
+          <text class="hub-srv-title">私人礼宾</text>
+          <text class="hub-srv-sub">24H顾问 · 查单/定制</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 4. 最近看过（真实浏览商品横滑条） -->
+  <view wx:if="{{recentProducts.length > 0}}" class="px-28 mt-28">
+    <view class="sec-title-bar" data-url="/pages/try-history/try-history" bindtap="goTab">
+      <text class="sec-h2">最近看过</text>
+      <text class="sec-more-link">全部足迹 ›</text>
+    </view>
+
+    <scroll-view class="recent-scroll" scroll-x="true" show-scrollbar="false">
+      <view class="recent-row">
+        <view
+          wx:for="{{recentProducts}}"
+          wx:key="id"
+          class="recent-item"
+          data-id="{{item.productId}}"
+          data-kind="product"
+          bindtap="openProdDetail"
+        >
+          <image class="recent-cover-img" src="{{item.cover}}" mode="aspectFill" lazy-load="true" />
+          <text class="recent-item-title">{{item.title}}</text>
+          <text class="recent-item-sub">{{item.priceStr}}</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 7. 收藏款式 / AI 作品切换清单 -->
+  <view class="px-28 mt-28">
+    <view class="playlist-tab-bar">
+      <view class="p-tabs-left">
+        <text
+          class="p-tab-txt {{activeCollectionTab === 'fav' ? 'p-tab-active' : ''}}"
+          data-tab="fav"
+          bindtap="switchColTab"
+        >
+          收藏款式 {{favCount}}
+        </text>
+        <text
+          class="p-tab-txt {{activeCollectionTab === 'custom' ? 'p-tab-active' : ''}}"
+          data-tab="custom"
+          bindtap="switchColTab"
+        >
+          AI 作品 {{aiCount}}
+        </text>
+      </view>
+
+      <view class="p-tools-right">
+        <text class="p-tool-plus" data-url="/pages/ai/ai" bindtap="goTab">+</text>
+      </view>
+    </view>
+
+    <view class="collection-list">
+      <view
+        wx:for="{{collectionList}}"
+        wx:key="id"
+        class="col-list-row"
+        data-id="{{item.productId}}"
+        data-kind="{{item.kind}}"
+        bindtap="openProdDetail"
+      >
+        <view class="col-thumb-wrap">
+          <image class="col-thumb-img" src="{{item.cover}}" mode="aspectFill" lazy-load="true" />
+        </view>
+
+        <view class="col-texts">
+          <text class="col-main-title">{{item.title}}</text>
+          <text class="col-sub-info">{{item.sub}}</text>
+        </view>
+        <text class="col-arrow">›</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 6. 底部专属：完整版 Nail Report 美甲报告海报卡片（天蓝面积曲线 + 高光款八角图 + 日/周/月/年排行 + 三列小卡） -->
+  <view class="px-28 mt-32">
+    <view class="nr-main-card" hover-class="card-press-soft" hover-stay-time="100" bindtap="openNailReport">
+      <!-- 顶部品牌字 + 本月已试 / 排名指标 -->
+      <view class="nr-top-row">
+        <view class="nr-brand-stack">
+          <text class="nr-brand-line">Nail</text>
+          <text class="nr-brand-line">Report</text>
+        </view>
+
+        <view class="nr-top-metrics">
+          <view class="nr-metric-col">
+            <text class="nr-m-label">{{reportPeriodTitle}}</text>
+            <view class="nr-m-val-row">
+              <text class="nr-m-num">{{reportTriedCount}}</text>
+              <text class="nr-m-unit">款</text>
+            </view>
+          </view>
+
+          <view class="nr-metric-col">
+            <text class="nr-m-label">达人排名</text>
+            <text class="nr-m-num">No.{{reportRank}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 天蓝平滑渐变面积曲线 -->
+      <view class="nr-curve-wrap">
+        <image class="nr-curve-svg" src="{{reportCurveSvg}}" mode="widthFix" />
+      </view>
+
+      <!-- 高光款 + 播放入口 + 右侧八角星柔光美甲图 -->
+      <view class="nr-highlight-row">
+        <view class="nr-hl-left">
+          <text class="nr-hl-tag">{{reportYearMonth}} · 心动之选</text>
+          <text class="nr-hl-sub">浏览 {{reportTopViews}} 次 · 偏好 #{{reportKeyword}}</text>
+
+          <view class="nr-hl-play-row" catchtap="openTopReportItem">
+            <view class="nr-play-circle">
+              <view class="nr-play-tri"></view>
+            </view>
+            <view class="nr-hl-song">
+              <text class="nr-hl-name">{{reportTopTitle}}</text>
+              <text class="nr-hl-artist">{{reportTopSub}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="nr-oct-frame" catchtap="openTopReportItem">
+          <image class="nr-oct-img" src="{{reportTopCover}}" mode="aspectFill" lazy-load="true" />
+        </view>
+      </view>
+
+      <view class="nr-divider"></view>
+
+      <!-- 下半层：三叠方图 + 日/周/月/年切换 + Top3 排行 -->
+      <view class="nr-bottom-row">
+        <view class="nr-stacked-covers">
+          <image wx:if="{{reportCovers[2]}}" class="nr-cov nr-cov-3" src="{{reportCovers[2]}}" mode="aspectFill" lazy-load="true" />
+          <image wx:if="{{reportCovers[1]}}" class="nr-cov nr-cov-2" src="{{reportCovers[1]}}" mode="aspectFill" lazy-load="true" />
+          <image class="nr-cov nr-cov-1" src="{{reportCovers[0] || reportTopCover}}" mode="aspectFill" lazy-load="true" />
+        </view>
+
+        <view class="nr-rank-col">
+          <view class="nr-period-pills" catchtap="noop">
+            <view
+              wx:for="{{reportPeriods}}"
+              wx:key="key"
+              class="nr-p-item {{reportPeriod === item.key ? 'nr-p-active' : ''}}"
+              data-period="{{item.key}}"
+              catchtap="switchReportPeriod"
+            >
+              <text>{{item.label}}</text>
+            </view>
+          </view>
+
+          <view class="nr-top3-list">
+            <text
+              wx:for="{{reportTopList}}"
+              wx:key="idx"
+              class="nr-top3-line"
+            >{{item.idx}}. {{item.title}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 下方三列小海报卡（探索热款 / 氛围指数 / 关键词艺术字） -->
+    <view class="nr-mini-three">
+      <view class="nr-mini-card" hover-class="card-press-soft" hover-stay-time="100" bindtap="openNailReport">
+        <text class="nr-mini-label">最多回看</text>
+        <view class="nr-mini-val-row">
+          <text class="nr-mini-num">{{reportTopViews}}</text>
+          <text class="nr-mini-unit">次</text>
+        </view>
+        <view class="nr-mini-clover">
+          <image class="nr-mini-img" src="{{reportTopCover}}" mode="aspectFill" lazy-load="true" />
+        </view>
+      </view>
+
+      <view class="nr-mini-card" hover-class="card-press-soft" hover-stay-time="100" bindtap="openNailReport">
+        <text class="nr-mini-label">{{reportMoodLabel}}氛围</text>
+        <view class="nr-mini-val-row">
+          <text class="nr-mini-num">{{reportMoodPct}}</text>
+          <text class="nr-mini-unit">%</text>
+        </view>
+        <image class="nr-mood-svg" src="{{reportMoodMascot}}" mode="aspectFit" />
+      </view>
+
+      <view class="nr-mini-card" hover-class="card-press-soft" hover-stay-time="100" bindtap="openNailReport">
+        <text class="nr-mini-label">美学关键词</text>
+        <view class="nr-mini-val-row">
+          <text class="nr-mini-num">{{reportKeywordCount}}</text>
+          <text class="nr-mini-unit">次提及</text>
+        </view>
+        <view class="nr-kw-art-wrap">
+          <text class="nr-kw-art">{{reportKeywordShort}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

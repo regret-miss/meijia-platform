@@ -1,0 +1,61 @@
+<view class="lumi-loader-root lumi-variant-{{variant}}">
+  <!-- 暖瓷微光承载舞台（可触控追光 + 轻戳弹簧回弹） -->
+  <view class="loader-stage-wrap">
+    <view class="loader-porcelain-disk">
+      <canvas
+        wx:if="{{!canvasFailed}}"
+        type="2d"
+        id="lumiLoaderCanvas"
+        class="loader-canvas"
+        bindtouchstart="onCanvasTouchStart"
+        catchtouchmove="onCanvasTouchMove"
+        bindtouchend="onCanvasTouchEnd"
+        bindtouchcancel="onCanvasTouchCancel"
+      ></canvas>
+
+      <!-- Canvas 极低版本兜底纯 CSS 呼吸双眸徽章 -->
+      <view wx:else class="loader-fallback-orb">
+        <view class="fb-eye"></view>
+        <view class="fb-eye"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 文案与动态状态指示 -->
+  <view class="loader-copy">
+    <text class="loader-title">{{title}}</text>
+    <text class="loader-sub">{{whisperText || subtitle}}</text>
+  </view>
+
+  <!-- AI 精绘三阶段节点条（仅 stage 变体展示） -->
+  <view wx:if="{{variant === 'stage'}}" class="loader-stage-track">
+    <view class="stage-rail">
+      <view
+        wx:for="{{stagePills}}"
+        wx:key="idx"
+        class="stage-node {{stageIdx > item.idx ? 'stage-done' : stageIdx === item.idx ? 'stage-now' : ''}}"
+      >
+        <view class="stage-dot-shell">
+          <view class="stage-dot-core"></view>
+        </view>
+        <text class="stage-node-label">{{item.label}}</text>
+      </view>
+    </view>
+    <text class="stage-elapsed">精绘已用 {{elapsedSec}}s · 约 15–35s 完成</text>
+  </view>
+
+  <!-- 互动微控胶囊：等待中可切换甲型、猫眼釉色与戳一戳解压 -->
+  <view wx:if="{{variant === 'stage' && showControls && interactive}}" class="loader-actions">
+    <view class="loader-chip" hover-class="pressable-hover" aria-role="button" bindtap="onCycleShape">
+      <text class="chip-k">甲型</text>
+      <text class="chip-v">{{activeShapeLabel}}</text>
+    </view>
+    <view class="loader-chip" hover-class="pressable-hover" aria-role="button" bindtap="onCycleFinish">
+      <text class="chip-k">光感</text>
+      <text class="chip-v">{{activeFinishLabel}}</text>
+    </view>
+    <view class="loader-chip loader-chip-dark" hover-class="pressable-hover" aria-role="button" bindtap="onPokeBtn">
+      <text class="chip-v-dark">戳一下 ✦</text>
+    </view>
+  </view>
+</view>

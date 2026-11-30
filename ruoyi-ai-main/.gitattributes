@@ -1,0 +1,6 @@
+# 行尾规范：仓库内统一 LF（与既有索引状态一致——全部文本 blob 已是 LF），
+# 各平台检出一律 LF，不再依赖开发者本机 core.autocrlf 的取值。
+# 没有这条声明时，Windows 上 autocrlf=true 会把"工作区是 LF"当作异常状态，
+# 产生反复出现又无法提交的幽灵改动（git status 显示 M、git add 却是 no-op）。
+# 二进制文件由 text=auto 的自动探测跳过，无需逐个标注。
+* text=auto eol=lf

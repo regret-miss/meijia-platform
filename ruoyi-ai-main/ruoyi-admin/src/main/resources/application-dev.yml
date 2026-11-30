@@ -1,0 +1,481 @@
+--- # 监控中心配置
+spring.boot.admin.client:
+  # 增加客户端开关
+  enabled: false
+  url: http://localhost:9090/admin
+  instance:
+    service-host-type: IP
+    metadata:
+      username: ${spring.boot.admin.client.username}
+      userpassword: ${spring.boot.admin.client.password}
+  username: ${MONITOR_USERNAME:ruoyi}
+  password: ${MONITOR_PASSWORD:123456}
+
+--- # mcp配置信息
+mcp:
+  sse:
+    enabled: false
+    url: http://localhost:8085/sse
+
+--- # 上传文件地址
+sys:
+  upload:
+    path: D:\\DownLoad
+
+--- # snail-job 配置
+snail-job:
+  enabled: false
+  # 需要在 SnailJob 后台组管理创建对应名称的组,然后创建任务的时候选择对应的组,才能正确分派任务
+  group: "ruoyi_group"
+  # SnailJob 接入验证令牌 详见 docs/script/sql/ruoyi-ai-v3_mysql8.sql `sj_group_config` 表
+  token: "SJ_cKqBTPzCsWA3VyuCfFoccmuIEGXjr5KT"
+  server:
+    host: 127.0.0.1
+    port: 17888
+  # 命名空间UUID 详见 docs/script/sql/ruoyi-ai-v3_mysql8.sql `sj_namespace`表`unique_id`字段
+  namespace: ${spring.profiles.active}
+  # 随主应用端口漂移
+  port: 2${server.port}
+  # 客户端ip指定
+  host:
+
+--- # 数据源配置
+spring:
+  datasource:
+    type: com.zaxxer.hikari.HikariDataSource
+    # 动态数据源文档 https://www.kancloud.cn/tracy5546/dynamic-datasource/content
+    dynamic:
+      # 性能分析插件(有性能损耗 不建议生产环境使用)
+      p6spy: true
+      # 设置默认的数据源或者数据源组,默认值即为 master
+      primary: master
+      # 严格模式 匹配不到数据源则报错
+      strict: true
+      datasource:
+        # 主库数据源
+        master:
+          type: ${spring.datasource.type}
+          driverClassName: com.mysql.cj.jdbc.Driver
+          # jdbc 所有参数配置参考 https://lionli.blog.csdn.net/article/details/122018562
+          # rewriteBatchedStatements=true 批处理优化 大幅提升批量插入更新删除性能(对数据库有性能损耗 使用批量操作应考虑性能问题)
+          url: jdbc:mysql://127.0.0.1:3306/ruoyi-ai?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8&autoReconnect=true&rewriteBatchedStatements=true&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true
+          username: root
+          password: 123456
+#        agent:
+#          url: jdbc:mysql://127.0.0.1:3306/test?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8&autoReconnect=true&rewriteBatchedStatements=true&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true
+#          # url: jdbc:mysql://localhost:3306/agent_db
+#          username: root
+#          password: root
+#          driverClassName: com.mysql.cj.jdbc.Driver
+
+      hikari:
+        # 最大连接池数量
+        maxPoolSize: 20
+        # 最小空闲线程数量
+        minIdle: 10
+        # 配置获取连接等待超时的时间
+        connectionTimeout: 30000
+        # 校验超时时间
+        validationTimeout: 5000
+        # 空闲连接存活最大时间，默认10分钟
+        idleTimeout: 600000
+        # 此属性控制池中连接的最长生命周期，值0表示无限生命周期，默认30分钟
+        maxLifetime: 1800000
+        # 多久检查一次连接的活性
+        keepaliveTime: 30000
+
+
+
+--- # 上传文件地址
+sys:
+  upload:
+    path: D:\\DownLoad
+
+--- # redis 单机配置(单机与集群只能开启一个另一个需要注释掉)
+spring.data:
+  redis:
+    # 地址
+    host: localhost
+    # 端口，默认为6379
+    port: 6379
+    # 数据库索引
+    database: 0
+    # redis 密码必须配置
+#    password: 123456
+    # 连接超时时间
+    timeout: 10s
+    # 是否开启ssl
+    ssl.enabled: false
+
+# redisson 配置
+redisson:
+  # redis key前缀
+  keyPrefix:
+  # 线程池数量
+  threads: 4
+  # Netty线程池数量
+  nettyThreads: 8
+  # 单节点配置
+  singleServerConfig:
+    # 客户端名称 不能用中文
+    clientName: ruoyi-ai
+    # 最小空闲连接数
+    connectionMinimumIdleSize: 8
+    # 连接池大小
+    connectionPoolSize: 32
+    # 连接空闲超时，单位：毫秒
+    idleConnectionTimeout: 10000
+    # 命令等待超时，单位：毫秒
+    timeout: 3000
+    # 发布和订阅连接池大小
+    subscriptionConnectionPoolSize: 50
+
+--- # mail 邮件发送
+mail:
+  enabled: false
+  host: smtp.163.com
+  port: 465
+  # 是否需要用户名密码验证
+  auth: true
+  # 发送方，遵循RFC-822标准
+  from: xxx@163.com
+  # 用户名（注意：如果使用foxmail邮箱，此处user为qq号）
+  user: xxx@163.com
+  # 密码（注意，某些邮箱需要为SMTP服务单独设置密码，详情查看相关帮助）
+  pass: xxxxxxxxxx
+  # 使用 STARTTLS安全连接，STARTTLS是对纯文本通信协议的扩展。
+  starttlsEnable: true
+  # 使用SSL安全连接
+  sslEnable: true
+  # SMTP超时时长，单位毫秒，缺省值不超时
+  timeout: 0
+  # Socket连接超时值，单位毫秒，缺省值不超时
+  connectionTimeout: 0
+
+--- # sms 短信 支持 阿里云 腾讯云 云片 等等各式各样的短信服务商
+# https://sms4j.com/doc3/ 差异配置文档地址 支持单厂商多配置，可以配置多个同时使用
+sms:
+  # 配置源类型用于标定配置来源(interface,yaml)
+  config-type: yaml
+  # 用于标定yml中的配置是否开启短信拦截，接口配置不受此限制
+  restricted: true
+  # 短信拦截限制单手机号每分钟最大发送，只对开启了拦截的配置有效
+  minute-max: 1
+  # 短信拦截限制单手机号每日最大发送量，只对开启了拦截的配置有效
+  account-max: 30
+  # 以下配置来自于 org.dromara.sms4j.provider.config.BaseConfig类中
+  blends:
+    # 唯一ID 用于发送短信寻找具体配置 随便定义别用中文即可
+    # 可以同时存在两个相同厂商 例如: ali1 ali2 两个不同的阿里短信账号 也可用于区分租户
+    config1:
+      # 框架定义的厂商名称标识，标定此配置是哪个厂商，详细请看厂商标识介绍部分
+      supplier: alibaba
+      # 有些称为accessKey有些称之为apiKey，也有称为sdkKey或者appId。
+      access-key-id: 您的accessKey
+      # 称为accessSecret有些称之为apiSecret
+      access-key-secret: 您的accessKeySecret
+      signature: 您的短信签名
+      sdk-app-id: 您的sdkAppId
+    config2:
+      # 厂商标识，标定此配置是哪个厂商，详细请看厂商标识介绍部分
+      supplier: tencent
+      access-key-id: 您的accessKey
+      access-key-secret: 您的accessKeySecret
+      signature: 您的短信签名
+      sdk-app-id: 您的sdkAppId
+
+
+--- # 三方授权
+justauth:
+  # 前端外网访问地址
+  address: http://localhost:80
+  type:
+    maxkey:
+      # maxkey 服务器地址
+      # 注意 如下均配置均不需要修改 maxkey 已经内置好了数据
+      server-url: http://sso.maxkey.top
+      client-id: 876892492581044224
+      client-secret: x1Y5MTMwNzIwMjMxNTM4NDc3Mzche8
+      redirect-uri: ${justauth.address}/social-callback?source=maxkey
+    topiam:
+      # topiam 服务器地址
+      server-url: http://127.0.0.1:1898/api/v1/authorize/y0q************spq***********8ol
+      client-id: 449c4*********937************759
+      client-secret: ac7***********1e0************28d
+      redirect-uri: ${justauth.address}/social-callback?source=topiam
+      scopes: [openid, email, phone, profile]
+    qq:
+      client-id: 10**********6
+      client-secret: 1f7d08**********5b7**********29e
+      redirect-uri: ${justauth.address}/social-callback?source=qq
+      union-id: false
+    weibo:
+      client-id: 10**********6
+      client-secret: 1f7d08**********5b7**********29e
+      redirect-uri: ${justauth.address}/social-callback?source=weibo
+    gitee:
+      client-id: 91436b7940090d09c72c7daf85b959cfd5f215d67eea73acbf61b6b590751a98
+      client-secret: 02c6fcfd70342980cd8dd2f2c06c1a350645d76c754d7a264c4e125f9ba915ac
+      redirect-uri: ${justauth.address}/social-callback?source=gitee
+    dingtalk:
+      client-id: 10**********6
+      client-secret: 1f7d08**********5b7**********29e
+      redirect-uri: ${justauth.address}/social-callback?source=dingtalk
+    baidu:
+      client-id: 10**********6
+      client-secret: 1f7d08**********5b7**********29e
+      redirect-uri: ${justauth.address}/social-callback?source=baidu
+    csdn:
+      client-id: 10**********6
+      client-secret: 1f7d08**********5b7**********29e
+      redirect-uri: ${justauth.address}/social-callback?source=csdn
+    coding:
+      client-id: 10**********6
+      client-secret: 1f7d08**********5b7**********29e
+      redirect-uri: ${justauth.address}/social-callback?source=coding
+      coding-group-name: xx
+    oschina:
+      client-id: 10**********6
+      client-secret: 1f7d08**********5b7**********29e
+      redirect-uri: ${justauth.address}/social-callback?source=oschina
+    alipay_wallet:
+      client-id: 10**********6
+      client-secret: 1f7d08**********5b7**********29e
+      redirect-uri: ${justauth.address}/social-callback?source=alipay_wallet
+      alipay-public-key: MIIB**************DAQAB
+    wechat_open:
+      client-id: 10**********6
+      client-secret: 1f7d08**********5b7**********29e
+      redirect-uri: ${justauth.address}/social-callback?source=wechat_open
+    wechat_mp:
+      client-id: 10**********6
+      client-secret: 1f7d08**********5b7**********29e
+      redirect-uri: ${justauth.address}/social-callback?source=wechat_mp
+    wechat_enterprise:
+      client-id: 10**********6
+      client-secret: 1f7d08**********5b7**********29e
+      redirect-uri: ${justauth.address}/social-callback?source=wechat_enterprise
+      agent-id: 1000002
+    gitlab:
+      client-id: 10**********6
+      client-secret: 1f7d08**********5b7**********29e
+      redirect-uri: ${justauth.address}/social-callback?source=gitlab
+    gitea:
+      # 前端改动 https://gitee.com/JavaLionLi/plus-ui/pulls/204
+      # gitea 服务器地址
+      server-url: https://demo.gitea.com
+      client-id: 10**********6
+      client-secret: 1f7d08**********5b7**********29e
+      redirect-uri: ${justauth.address}/social-callback?source=gitea
+
+AGENT_ALLOWED_TABLES: ""
+
+# 美甲接待 RAG 使用独立 Redis Stack，避免与会话缓存 Redis 混用。
+nail:
+  reception:
+    enabled: ${NAIL_RECEPTION_ENABLED:true}
+    mock-enabled: ${NAIL_RECEPTION_MOCK_ENABLED:true}
+    # dev 本地模拟客户消息入口：POST /nail/channels/MOCK/dev/callback
+    # 请求头 x-nail-mock-signature: dev-mock-secret-2026，body: {"externalMessageId":"m1","externalUserId":"u1","content":"你好"}
+    mock-routes:
+      dev:
+        tenant-id: ${NAIL_RECEPTION_MOCK_TENANT_ID:000000}
+        signature: ${NAIL_RECEPTION_MOCK_SIGNATURE:dev-mock-secret-2026}
+    rules-only: ${NAIL_RECEPTION_RULES_ONLY:false}
+    rag-enabled: ${NAIL_RECEPTION_RAG_ENABLED:true}
+    model-enabled: ${NAIL_RECEPTION_MODEL_ENABLED:true}
+    # 自动预约尚未具备完整的自然语言多轮确认链，默认只生成草稿并转人工。
+    auto-appointment-enabled: ${NAIL_RECEPTION_AUTO_APPOINTMENT_ENABLED:false}
+    appointment-draft-ttl: ${NAIL_RECEPTION_APPOINTMENT_DRAFT_TTL:30m}
+    appointment-draft-expiry-delay: ${NAIL_RECEPTION_APPOINTMENT_DRAFT_EXPIRY_DELAY:60000}
+    auto-degrade-model-failures: ${NAIL_RECEPTION_AUTO_DEGRADE_MODEL_FAILURES:5}
+    auto-degrade-window: ${NAIL_RECEPTION_AUTO_DEGRADE_WINDOW:5m}
+    tenant-mode-cache-ttl: ${NAIL_RECEPTION_TENANT_MODE_CACHE_TTL:30s}
+    privacy-export-ttl: ${NAIL_RECEPTION_PRIVACY_EXPORT_TTL:24h}
+    raw-payload-retention: ${NAIL_RECEPTION_RAW_PAYLOAD_RETENTION:7d}
+    message-content-retention: ${NAIL_RECEPTION_MESSAGE_RETENTION:90d}
+    handoff-content-retention: ${NAIL_RECEPTION_HANDOFF_RETENTION:90d}
+    run-audit-retention: ${NAIL_RECEPTION_RUN_AUDIT_RETENTION:180d}
+    feedback-content-retention: ${NAIL_RECEPTION_FEEDBACK_RETENTION:180d}
+    auto-degrade-quality-failures: ${NAIL_RECEPTION_AUTO_DEGRADE_QUALITY_FAILURES:3}
+    auto-degrade-quality-window: ${NAIL_RECEPTION_AUTO_DEGRADE_QUALITY_WINDOW:30m}
+    retention-batch-size: ${NAIL_RECEPTION_RETENTION_BATCH_SIZE:500}
+    retention-scan-delay: ${NAIL_RECEPTION_RETENTION_SCAN_DELAY:1h}
+    knowledge-expiry-delay: ${NAIL_KNOWLEDGE_EXPIRY_DELAY:60000}
+    model-name: ${NAIL_RECEPTION_MODEL_NAME:deepseek-flash}
+    model-timeout: ${NAIL_RECEPTION_MODEL_TIMEOUT:20s}
+    store-address: ${NAIL_RECEPTION_STORE_ADDRESS:湖南省长沙市岳麓区洋湖湿地 LUMI NAIL 暖瓷美学工坊（地铁3号线洋湖湿地站步行约5分钟）}
+    business-hours: ${NAIL_RECEPTION_BUSINESS_HOURS:周一至周日 10:00 - 21:00（线上小程序 24 小时自助下单与 AI 礼宾接待）}
+    # === 阶段 A/B/C/F 新增增强开关 ===
+    # 灰度说明：dev 环境默认开启模型增强；prod 请保持 false（application-prod.yml 未覆盖，沿用 Java 默认 false）
+    # model-name 需先在 chat_model 表配置模型后，通过环境变量 NAIL_RECEPTION_MODEL_NAME 指定模型名
+    intent-model-enabled: ${NAIL_RECEPTION_INTENT_MODEL_ENABLED:true}
+    intent-model-max-output-chars: ${NAIL_RECEPTION_INTENT_MODEL_MAX_OUTPUT_CHARS:400}
+    intent-model-timeout-ms: ${NAIL_RECEPTION_INTENT_MODEL_TIMEOUT_MS:4000}
+    # Agent 工具循环：护栏（步数/调用数预算、run-deadline、逐工具显式超时、启动期断言）已落地，
+    # 但默认仍保持关闭——开启属于"按环境显式放行"，不是剖面默认值。
+    # 本地联调需要时同时导出两个环境变量：
+    #   NAIL_RECEPTION_AGENT_LOOP_ENABLED=true NAIL_RECEPTION_AGENT_LOOP_BUDGET_CONFIRMED=true
+    # （启动期断言要求两者同时为 true，缺一会拒绝启动；RULES_ONLY 租户不受影响，
+    #  灰度按租户通过管理端"接待模式"切换。）
+    agent-loop-enabled: ${NAIL_RECEPTION_AGENT_LOOP_ENABLED:false}
+    agent-loop-budget-confirmed: ${NAIL_RECEPTION_AGENT_LOOP_BUDGET_CONFIRMED:false}
+    agent-loop-max-steps: ${NAIL_RECEPTION_AGENT_LOOP_MAX_STEPS:3}
+    context-max-turns: ${NAIL_RECEPTION_CONTEXT_MAX_TURNS:30}
+    context-max-tokens: ${NAIL_RECEPTION_CONTEXT_MAX_TOKENS:6000}
+    outreach-enabled: ${NAIL_RECEPTION_OUTREACH_ENABLED:false}
+    outreach-silence-days: ${NAIL_RECEPTION_OUTREACH_SILENCE_DAYS:7}
+    outreach-scan-batch-size: ${NAIL_RECEPTION_OUTREACH_SCAN_BATCH_SIZE:100}
+    processing-timeout: ${NAIL_RECEPTION_PROCESSING_TIMEOUT:5m}
+    worker-threads: ${NAIL_RECEPTION_WORKER_THREADS:4}
+    queue-capacity: ${NAIL_RECEPTION_QUEUE_CAPACITY:500}
+    knowledge-worker-threads: ${NAIL_KNOWLEDGE_WORKER_THREADS:2}
+    knowledge-queue-capacity: ${NAIL_KNOWLEDGE_QUEUE_CAPACITY:200}
+    model-worker-threads: ${NAIL_RECEPTION_MODEL_WORKER_THREADS:4}
+    model-queue-capacity: ${NAIL_RECEPTION_MODEL_QUEUE_CAPACITY:20}
+    circuit-failure-threshold: ${NAIL_RECEPTION_CIRCUIT_FAILURE_THRESHOLD:3}
+    circuit-open-duration: ${NAIL_RECEPTION_CIRCUIT_OPEN_DURATION:1m}
+    max-concurrent-runs-per-tenant: ${NAIL_RECEPTION_MAX_CONCURRENT_PER_TENANT:10}
+    max-queued-messages-per-tenant: ${NAIL_RECEPTION_MAX_QUEUED_PER_TENANT:100}
+    max-tool-calls: ${NAIL_RECEPTION_MAX_TOOL_CALLS:3}
+    # 显式模型调用预算覆盖：0 = 派生自 agent-loop-max-steps + 1（初始调用 + 每轮工具回访）。
+    # 注意：不使用历史键 NAIL_RECEPTION_MAX_MODEL_CALLS——旧语义是“固定上限 1”，复用会静默改变存量环境行为
+    model-call-budget: ${NAIL_RECEPTION_MODEL_CALL_BUDGET:0}
+    agent-loop-max-consecutive-tool-errors: ${NAIL_RECEPTION_AGENT_LOOP_MAX_TOOL_ERRORS:3}
+    # 工具单次调用超时（Codex timeout_ms 模式）：超时视为工具失败
+    tool-timeout: ${NAIL_RECEPTION_TOOL_TIMEOUT:5s}
+    # 敏感词表（命中即转人工）：逗号分隔，试点期可按真实投诉数据调整（"物流/没收到"已交由 OrderQueryTool 实时查单，不直接拦截）
+    sensitive-keywords: ${NAIL_RECEPTION_SENSITIVE_KEYWORDS:投诉,退款,退钱,欺诈,过敏,受伤,流血,报警,破损,瑕疵,掉钻,开胶,翘边,快递丢了,敷衍,差评,曝光,举报,12315,消协,工商}
+    # 微信公众号（服务号/订阅号）客服渠道配置：GET/POST /nail/channels/wechat-mp/dev/callback
+    wechat-mp-enabled: ${NAIL_RECEPTION_WECHAT_MP_ENABLED:true}
+    wechat-mp-account-name: ${NAIL_WECHAT_MP_ACCOUNT_NAME:LUMI NAIL 湖湘非遗穿戴甲}
+    wechat-mp-follow-url: ${NAIL_WECHAT_MP_FOLLOW_URL:}
+    wechat-mp-routes:
+      dev:
+        tenant-id: ${NAIL_PILOT_TENANT_ID:000000}
+        app-id: ${NAIL_WECHAT_MP_APP_ID:wx_dev_mp_appid}
+        app-secret: ${NAIL_WECHAT_MP_APP_SECRET:}
+        token: ${NAIL_WECHAT_MP_TOKEN:dev-mp-token-2026}
+        encoding-aes-key: ${NAIL_WECHAT_MP_AES_KEY:}
+    # 企业微信（微信客服 KF）小程序一键拉起配置（wx.openCustomerServiceChat）
+    wecom-corp-id: ${NAIL_WECOM_CORP_ID:}
+    wecom-customer-service-url: ${NAIL_WECOM_KF_URL:}
+    handoff-first-response-sla: ${NAIL_RECEPTION_HANDOFF_SLA:5m}
+    handoff-escalation-assignee-id: ${NAIL_RECEPTION_ESCALATION_ASSIGNEE_ID:}
+    embedding-model: ${NAIL_EMBEDDING_MODEL:embedding-3}
+    redis:
+      enabled: ${NAIL_RAG_ENABLED:true}
+      url: ${NAIL_RAG_REDIS_URL:redis://127.0.0.1:6380}
+      index-name: ${NAIL_RAG_INDEX_NAME:nail_kb_idx}
+      prefix: ${NAIL_RAG_PREFIX:nail:embedding:}
+      dimension: ${NAIL_RAG_DIMENSION:2048}
+    # RAG 证据缓存：相同问题命中缓存时跳过检索；知识变更会主动失效
+    rag-cache-enabled: ${NAIL_RAG_CACHE_ENABLED:true}
+    rag-cache-ttl: ${NAIL_RAG_CACHE_TTL:5m}
+    # 语义缓存：精确键未命中时按向量近似命中（启用本地 embedding 模型时开销极小）
+    rag-cache-semantic-enabled: ${NAIL_RAG_CACHE_SEMANTIC_ENABLED:true}
+    rag-cache-min-score: ${NAIL_RAG_CACHE_MIN_SCORE:0.92}
+    rag-cache-max-entries: ${NAIL_RAG_CACHE_MAX_ENTRIES:200}
+    # 微信客服会话窗口：客户最后一次来信后该时长内允许外呼
+    wecom-session-window: ${NAIL_WECOM_SESSION_WINDOW:48h}
+    # 回归评测：默认关闭（重放会真实调用模型，需显式开启）
+    eval-enabled: ${NAIL_RECEPTION_EVAL_ENABLED:false}
+    eval-batch-size: ${NAIL_RECEPTION_EVAL_BATCH_SIZE:50}
+    eval-reply-similarity-threshold: ${NAIL_RECEPTION_EVAL_SIMILARITY_THRESHOLD:0.6}
+  # AI创作配置：已对接火山方舟 Doubao-Seedream-5.5（主力/精准编辑/透明底/拆层）+ Doubao-Seedream-5.0-Pro（艺术高定/降级）
+  creation:
+    enabled: ${NAIL_CREATION_ENABLED:true}
+    provider: ${NAIL_CREATION_PROVIDER:volcengine}
+    model: ${VOLC_ARK_MODEL:doubao-seedream-5-5-261028}
+    prompt-profile: ${VOLC_ARK_PROMPT_PROFILE:auto}
+    sharpen-amount: ${NAIL_AI_SHARPEN_AMOUNT:0}
+    prompt-director:
+      enabled: ${NAIL_CREATION_DIRECTOR_ENABLED:true}
+      model-name: ${NAIL_CREATION_DIRECTOR_MODEL:glm-4-flash-250414}
+      timeout: ${NAIL_CREATION_DIRECTOR_TIMEOUT:8s}
+    style-anchor:
+      enabled: ${NAIL_CREATION_STYLE_ANCHOR_ENABLED:true}
+      dir: ${NAIL_CREATION_STYLE_ANCHOR_DIR:data/style-anchors}
+    quality-gate:
+      enabled: ${NAIL_CREATION_QUALITY_GATE_ENABLED:false}
+      vision-model-name: ${NAIL_CREATION_VISION_MODEL:}
+      pass-score: ${NAIL_CREATION_QUALITY_PASS_SCORE:75}
+      default-candidates: ${NAIL_CREATION_DEFAULT_CANDIDATES:2}
+      max-auto-retries: ${NAIL_CREATION_MAX_AUTO_RETRIES:1}
+      timeout: ${NAIL_CREATION_QUALITY_TIMEOUT:12s}
+    chat-gateway:
+      text-to-image-model: ${NAIL_CREATION_GATEWAY_T2I_MODEL:openai/gpt-image-2/text-to-image}
+      edit-model: ${NAIL_CREATION_GATEWAY_EDIT_MODEL:openai/gpt-image-2/edit}
+    volcengine:
+      api-key: ${VOLC_ARK_API_KEY:}
+      base-url: ${VOLC_ARK_BASE_URL:https://ark.cn-beijing.volces.com/api/v3}
+      model: ${VOLC_ARK_MODEL:doubao-seedream-5-5-261028}
+      pro-model: ${VOLC_ARK_PRO_MODEL:doubao-seedream-5-0-pro-260628}
+      edit-model: ${VOLC_ARK_EDIT_MODEL:doubao-seedream-5-5-261028}
+      layer-model: ${VOLC_ARK_LAYER_MODEL:doubao-seedream-5-5-261028}
+      request-timeout: ${VOLC_ARK_REQUEST_TIMEOUT:5m}
+      fallback-models:
+        - doubao-seedream-5-0-pro-260628
+        - ep-20260814005309-bnl9h
+  # 交易渠道占位（MOCK 全默认可跑；WECHAT/物流/通知外发凭据到位后按 example yml 补齐）
+  payment:
+    active-provider: ${NAIL_PAYMENT_ACTIVE_PROVIDER:MOCK}
+    # dev 联调：允许消费者在 H5 里直接触发一次 MOCK 成功回调（POST /open/nail/payments/orders/{id}/mock-success），
+    # 仅 active-provider=MOCK 时生效；生产必须为 false 并使用真实渠道。
+    mock-checkout-enabled: ${NAIL_PAYMENT_MOCK_CHECKOUT_ENABLED:true}
+    refund-recovery-enabled: ${NAIL_REFUND_RECOVERY_ENABLED:true}
+    refund-recovery-delay: ${NAIL_REFUND_RECOVERY_DELAY:PT60S}
+  notification:
+    channels:
+      sms:
+        enabled: ${NAIL_NOTIFY_SMS_ENABLED:false}
+      wechat-subscribe:
+        enabled: ${NAIL_NOTIFY_SUBSCRIBE_ENABLED:false}
+  logistics:
+    callback:
+      enabled: ${NAIL_LOGISTICS_CALLBACK_ENABLED:true}
+      routes: {}
+  # 消费者身份模块（H5 / 小程序）：开启后 /open/nail/** 与消费者治理接口不再是 404。
+  # 密钥仅用于本地开发：两个密钥必须互不相同且为 base64 编码的 32 字节，生产必须用环境变量覆盖。
+  # 短信通道：provider=DEV 表示不真实发送短信，只在日志里给出验证码并在开启回显时随响应返回，
+  # 仅限本地联调；生产部署必须使用 SMS4J 并提供 sms-config-id / sms-template-id。
+  consumer:
+    enabled: ${NAIL_CONSUMER_ENABLED:true}
+    encryption-key: ${NAIL_CONSUMER_ENCRYPTION_KEY:vh8IAvcE027T8Uy1RkAFWsUAjVNVxIXddJd0X4f01yk=}
+    index-key: ${NAIL_CONSUMER_INDEX_KEY:nvE1pwo5WqHUQKKnAj0Ba5VYLSYQL3Ds3hb83XyVs88=}
+    # 允许范围 300..86400
+    session-seconds: ${NAIL_CONSUMER_SESSION_SECONDS:7200}
+    privacy-export-hours: ${NAIL_CONSUMER_PRIVACY_EXPORT_HOURS:24}
+    sms:
+      provider: ${NAIL_CONSUMER_SMS_PROVIDER:DEV}
+      dev-echo-code: ${NAIL_CONSUMER_SMS_DEV_ECHO_CODE:true}
+    wechat:
+      dev-mock-enabled: ${NAIL_CONSUMER_WECHAT_DEV_MOCK:true}
+    sites:
+      h5:
+        tenant-id: ${NAIL_PILOT_TENANT_ID:000000}
+      wechat-mini:
+        tenant-id: ${NAIL_PILOT_TENANT_ID:000000}
+        app-id: ${NAIL_WECHAT_MINI_APP_ID:wx443c807f776974ca}
+        app-secret: ${NAIL_WECHAT_MINI_APP_SECRET:}
+        open-platform-id: ${NAIL_WECHAT_OPEN_PLATFORM_ID:}
+  # 测量链（方案 §5.3）：RF-DETR-Seg-Nano ONNX，模型约 123MB 不入库，路径随机器不同用环境变量给。
+  # 开关打开时 model-path 不能为空（MeasureConfiguration 启动期断言）；模型文件本身懒加载，
+  # 缺失只会让单个任务以 MODEL_UNAVAILABLE 终态失败，不影响服务启动。
+  measure:
+    enabled: ${NAIL_MEASURE_ENABLED:true}
+    model-path: ${NAIL_MEASURE_MODEL_PATH:F:/nail_project/output/onnx_nail_seg_ep79/rfdetr-seg-nano.onnx}
+    max-active-per-tenant: ${NAIL_MEASURE_MAX_ACTIVE_PER_TENANT:3}
+    max-detections: ${NAIL_MEASURE_MAX_DETECTIONS:15}
+    max-retries: ${NAIL_MEASURE_MAX_RETRIES:2}
+    # 解码阈值与训练对拍口径一致（0.4），改动必须回 F:\nail_project 重跑对拍
+    score-threshold: ${NAIL_MEASURE_SCORE_THRESHOLD:0.4}
+  # 文化素材公开目录的作用域由服务端持有，请求不得自选租户/地区/渠道
+  culture:
+    sites:
+      h5:
+        region: CN
+        channel: H5
+      wechat-mini:
+        region: CN
+        channel: WECHAT_MINI

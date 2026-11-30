@@ -1,0 +1,41 @@
+<view
+  wx:if="{{mounted}}"
+  class="lumi-splash-overlay {{docking ? 'is-docking' : ''}} {{finished ? 'is-finished' : ''}}"
+  bindtouchstart="onStageTouchStart"
+  catchtouchmove="onStageTouchMove"
+  bindtouchend="onStageTouchEnd"
+  bindtouchcancel="onStageTouchCancel"
+>
+  <!-- 全屏单层 Canvas 2D：背景、圆盘、角色与缩落轨迹全部在同一帧内绘制，Canvas 本身不做任何 CSS 位移 -->
+  <canvas
+    wx:if="{{!canvasFailed}}"
+    type="2d"
+    id="lumiSplashCanvas"
+    class="splash-full-canvas"
+  ></canvas>
+
+  <view wx:else class="splash-fallback-wrap">
+    <view class="splash-fallback-orb">
+      <view class="splash-fb-eye"></view>
+      <view class="splash-fb-eye"></view>
+    </view>
+  </view>
+
+  <view
+    class="splash-skip-btn"
+    style="top: {{topSafePx + 8}}px;"
+    hover-class="pressable-hover"
+    aria-role="button"
+    aria-label="跳过开屏"
+    catchtap="onSkipTap"
+  >
+    跳过
+  </view>
+
+  <view class="splash-footer">
+    <text class="splash-wordmark">LUMI NAIL</text>
+    <view class="splash-rail">
+      <view class="splash-rail-fill" style="transform: scaleX({{progress / 100}});"></view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,252 @@
+<view class="page-xhs">
+  <!-- 1. 高奢通透磨砂吸顶顶栏（关注 / 发现 / 热门 / 同城(实时城市名)，精准避让微信系统胶囊） -->
+  <view class="xhs-sticky-header">
+    <view
+      class="xhs-nav-row"
+      style="padding-top: {{navPaddingTop}}px; height: {{navBarHeight}}px;"
+    >
+      <!-- 左侧：发笔记 + 独立搜索页入口 -->
+      <view class="xhs-nav-left">
+        <view class="xhs-icon-btn" bindtap="goPublishPage" aria-label="发笔记">
+          <image class="xhs-nav-ico" src="{{xhsIcons.publish}}" mode="aspectFit" />
+        </view>
+        <view class="xhs-icon-btn" bindtap="goSearchPage" aria-label="搜索">
+          <image class="xhs-nav-ico" src="{{xhsIcons.search}}" mode="aspectFit" />
+        </view>
+      </view>
+
+      <!-- 正中：关注 / 发现 / 热门 / 同城（已在同城时点击城市名直接进高奢选城页） -->
+      <view class="xhs-top-tabs">
+        <view
+          wx:for="{{topTabs}}"
+          wx:key="key"
+          class="xhs-top-tab {{activeTopTab === item.key ? 'xhs-top-tab-active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="selectTopTab"
+        >
+          <view class="xhs-top-tab-inner">
+            <text class="xhs-top-tab-txt">{{item.key === 'local' ? (localCity || '同城') : item.label}}</text>
+            <image
+              wx:if="{{item.key === 'local' && activeTopTab === 'local' && localCity}}"
+              class="xhs-city-caret"
+              src="{{xhsIcons.caretDown}}"
+              mode="aspectFit"
+            />
+          </view>
+          <view wx:if="{{activeTopTab === item.key}}" class="xhs-top-indicator"></view>
+        </view>
+      </view>
+
+      <!-- 右侧留白占位，匹配微信胶囊区，防碰撞 -->
+      <view class="xhs-nav-right-spacer"></view>
+    </view>
+
+    <!-- 切换分类 / 手动刷新时的超细顶部刷新微条 -->
+    <view wx:if="{{refreshing || locating}}" class="xhs-refresh-bar">
+      <view class="xhs-refresh-pulse"></view>
+    </view>
+  </view>
+
+  <!-- 实时自动刷新 / 定位成功轻提示胶囊 -->
+  <view wx:if="{{liveToastText}}" class="xhs-live-pill-wrap">
+    <view class="xhs-live-pill">
+      <view class="xhs-live-dot"></view>
+      <text class="xhs-live-txt">{{liveToastText}}</text>
+    </view>
+  </view>
+
+  <!-- 2. 同城定位中状态（动态交互加载） -->
+  <view wx:if="{{activeTopTab === 'local' && locating && !userLocation}}" class="xhs-state-wrap">
+    <view class="xhs-glass-auth-card">
+      <lumi-loader
+        variant="inline"
+        state="curious"
+        shape="orb"
+        finish="jade"
+        title="正在获取你的微信地理位置..."
+        subtitle="定位成功后将立即刷出同城美甲实拍 · 轻戳小露米互动"
+        showControls="{{false}}"
+      />
+    </view>
+  </view>
+
+  <!-- 3. 同城未授权引导卡（支持一键授权微信地理位置或手动选城市兜底） -->
+  <view wx:elif="{{activeTopTab === 'local' && !userLocation}}" class="xhs-state-wrap">
+    <view class="xhs-glass-auth-card">
+      <view class="xhs-loc-ring">
+        <image class="xhs-loc-hero-ico" src="{{xhsIcons.pinLarge}}" mode="aspectFit" />
+      </view>
+      <text class="xhs-empty-title">开启定位，刷同城美甲灵感</text>
+      <text class="xhs-empty-desc">{{locationError || '授权微信地理位置后，即可实时发现同城姐妹的上手实拍与拼单搭子'}}</text>
+      <view class="xhs-auth-actions">
+        <view class="xhs-empty-btn" bindtap="triggerLocationAuth">授权微信地理位置</view>
+        <view class="xhs-secondary-btn" bindtap="openCityPicker">手动选择城市</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 4. 首屏加载骨架屏 -->
+  <view wx:elif="{{loading && leftPosts.length === 0 && rightPosts.length === 0}}" class="xhs-masonry">
+    <view class="xhs-col">
+      <view class="xhs-card">
+        <view class="xhs-skeleton-media aspect-tall"></view>
+        <view class="xhs-skeleton-lines">
+          <view class="xhs-sk-line w-85"></view>
+          <view class="xhs-sk-line w-55"></view>
+        </view>
+      </view>
+      <view class="xhs-card">
+        <view class="xhs-skeleton-media aspect-square"></view>
+        <view class="xhs-skeleton-lines">
+          <view class="xhs-sk-line w-80"></view>
+        </view>
+      </view>
+    </view>
+    <view class="xhs-col">
+      <view class="xhs-card">
+        <view class="xhs-skeleton-media aspect-medium"></view>
+        <view class="xhs-skeleton-lines">
+          <view class="xhs-sk-line w-85"></view>
+          <view class="xhs-sk-line w-45"></view>
+        </view>
+      </view>
+      <view class="xhs-card">
+        <view class="xhs-skeleton-media aspect-tall-sm"></view>
+        <view class="xhs-skeleton-lines">
+          <view class="xhs-sk-line w-75"></view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 5. 加载异常态 -->
+  <view wx:elif="{{loadError && leftPosts.length === 0 && rightPosts.length === 0}}" class="xhs-state-wrap">
+    <view class="xhs-empty-box">
+      <text class="xhs-empty-title">暂时加载不出笔记</text>
+      <text class="xhs-empty-desc">{{loadError}}</text>
+      <view class="xhs-empty-btn" bindtap="retryCommunity">重新加载</view>
+    </view>
+  </view>
+
+  <!-- 6. 空态 -->
+  <view wx:elif="{{leftPosts.length === 0 && rightPosts.length === 0}}" class="xhs-state-wrap">
+    <view class="xhs-empty-box">
+      <text class="xhs-empty-title">{{activeTopTab === 'follow' ? '还没有关注的创作者动态' : '这里还没有美甲笔记'}}</text>
+      <text class="xhs-empty-desc">{{activeTopTab === 'follow' ? '去「发现」看看实拍灵感，关注或点赞喜欢的创作者吧' : '来分享你的上手实拍、选款心得或 AI 灵感吧'}}</text>
+      <view wx:if="{{activeTopTab === 'follow'}}" class="xhs-empty-btn" data-key="discover" bindtap="selectTopTab">去发现页逛逛</view>
+      <view wx:else class="xhs-empty-btn" bindtap="goPublishPage">+ 发布第一篇笔记</view>
+    </view>
+  </view>
+
+  <!-- 7. 小红书同款高屏效双列不等高瀑布流 -->
+  <view wx:else class="xhs-feed-wrap">
+    <view class="xhs-masonry">
+      <!-- 左列 -->
+      <view class="xhs-col">
+        <view
+          wx:for="{{leftPosts}}"
+          wx:key="id"
+          class="xhs-card xhs-card-enter"
+          style="animation-delay: {{item.enterDelayMs}}ms;"
+          hover-class="xhs-card-hover"
+          hover-start-time="20"
+          hover-stay-time="120"
+          data-id="{{item.id}}"
+          bindtap="openPostDetail"
+        >
+          <view class="xhs-cover-wrap aspect-{{item.aspectClass}}">
+            <image class="xhs-cover-img" src="{{item.cover}}" mode="aspectFill" lazy-load="true" />
+            <view wx:if="{{item.imageCount > 1}}" class="xhs-multi-dot">
+              <image class="xhs-multi-ico" src="{{xhsIcons.gallery}}" mode="aspectFit" />
+            </view>
+            <view wx:if="{{activeTopTab === 'local' && item.distanceLabel}}" class="xhs-dist-pill">
+              <image class="xhs-dist-ico" src="{{xhsIcons.pinWhite}}" mode="aspectFit" />
+              <text class="xhs-dist-txt">{{item.distanceLabel}}</text>
+            </view>
+          </view>
+
+          <view class="xhs-card-body">
+            <text class="xhs-title">{{item.title}}</text>
+            <view class="xhs-footer">
+              <view class="xhs-author">
+                <image class="xhs-av" src="{{item.avatar}}" mode="aspectFill" lazy-load="true" />
+                <text class="xhs-uname">{{item.author}}</text>
+              </view>
+              <view class="xhs-like-btn" data-id="{{item.id}}" catchtap="toggleLikePost">
+                <view class="xhs-heart-wrap {{item.justLiked ? 'xhs-heart-burst' : ''}}">
+                  <view wx:if="{{item.justLiked}}" class="xhs-heart-ring"></view>
+                  <image
+                    class="xhs-heart-ico {{item.justLiked ? 'xhs-heart-pop' : ''}}"
+                    src="{{item.liked ? xhsIcons.heartFilled : xhsIcons.heartOutline}}"
+                    mode="aspectFit"
+                  />
+                </view>
+                <text class="xhs-like-num {{item.liked ? 'xhs-like-num-active' : ''}}">{{item.likesText}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 右列 -->
+      <view class="xhs-col">
+        <view
+          wx:for="{{rightPosts}}"
+          wx:key="id"
+          class="xhs-card xhs-card-enter"
+          style="animation-delay: {{item.enterDelayMs}}ms;"
+          hover-class="xhs-card-hover"
+          hover-start-time="20"
+          hover-stay-time="120"
+          data-id="{{item.id}}"
+          bindtap="openPostDetail"
+        >
+          <view class="xhs-cover-wrap aspect-{{item.aspectClass}}">
+            <image class="xhs-cover-img" src="{{item.cover}}" mode="aspectFill" lazy-load="true" />
+            <view wx:if="{{item.imageCount > 1}}" class="xhs-multi-dot">
+              <image class="xhs-multi-ico" src="{{xhsIcons.gallery}}" mode="aspectFit" />
+            </view>
+            <view wx:if="{{activeTopTab === 'local' && item.distanceLabel}}" class="xhs-dist-pill">
+              <image class="xhs-dist-ico" src="{{xhsIcons.pinWhite}}" mode="aspectFit" />
+              <text class="xhs-dist-txt">{{item.distanceLabel}}</text>
+            </view>
+          </view>
+
+          <view class="xhs-card-body">
+            <text class="xhs-title">{{item.title}}</text>
+            <view class="xhs-footer">
+              <view class="xhs-author">
+                <image class="xhs-av" src="{{item.avatar}}" mode="aspectFill" lazy-load="true" />
+                <text class="xhs-uname">{{item.author}}</text>
+              </view>
+              <view class="xhs-like-btn" data-id="{{item.id}}" catchtap="toggleLikePost">
+                <view class="xhs-heart-wrap {{item.justLiked ? 'xhs-heart-burst' : ''}}">
+                  <view wx:if="{{item.justLiked}}" class="xhs-heart-ring"></view>
+                  <image
+                    class="xhs-heart-ico {{item.justLiked ? 'xhs-heart-pop' : ''}}"
+                    src="{{item.liked ? xhsIcons.heartFilled : xhsIcons.heartOutline}}"
+                    mode="aspectFit"
+                  />
+                </view>
+                <text class="xhs-like-num {{item.liked ? 'xhs-like-num-active' : ''}}">{{item.likesText}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 上拉刷新 / 加载更多状态底栏 -->
+    <view class="xhs-loadmore-bar" bindtap="onManualLoadMore">
+      <view wx:if="{{loadingMore}}" class="xhs-loadmore-inner">
+        <view class="xhs-spinner"></view>
+        <text class="xhs-loadmore-txt">正在刷新最新帖子...</text>
+      </view>
+      <view wx:else class="xhs-loadmore-inner">
+        <view class="xhs-hairline"></view>
+        <text class="xhs-loadmore-txt">{{loadMoreText}}</text>
+        <view class="xhs-hairline"></view>
+      </view>
+    </view>
+  </view>
+</view>

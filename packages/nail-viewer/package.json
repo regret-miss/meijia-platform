@@ -1,0 +1,1 @@
+{"name":"@nail/experience-viewer","version":"1.0.0","type":"module","exports":"./src/index.ts","peerDependencies":{"three":">=0.180.0 <0.190.0"},"devDependencies":{"three":"0.181.2","@types/three":"0.181.0"}}

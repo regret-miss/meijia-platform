@@ -1,0 +1,357 @@
+<view class="page-search">
+  <!-- 背景极轻香槟玫瑰弥散光晕（衬托高奢毛玻璃通透层次） -->
+  <view class="search-ambient-a"></view>
+  <view class="search-ambient-b"></view>
+
+  <!-- 1. 高奢半透明磨砂吸顶头（第一行齐平胶囊返回，第二行通栏玻璃搜索框） -->
+  <view class="search-glass-header">
+    <view
+      class="search-nav-row"
+      style="padding-top: {{navPaddingTop}}px; height: {{navBarHeight}}px;"
+    >
+      <view class="search-back-btn" bindtap="goBack" aria-label="返回">
+        <image class="search-back-ico" src="{{icons.back}}" mode="aspectFit" />
+      </view>
+      <text class="search-nav-title">探索美甲灵感</text>
+      <view class="search-nav-spacer"></view>
+    </view>
+
+    <!-- 通栏高奢磨砂搜索框（支持自动聚焦、实时自动匹配、回车直接搜索） -->
+    <view class="search-bar-row">
+      <view class="search-input-glass {{inputFocus ? 'search-input-focused' : ''}}">
+        <image class="search-bar-ico" src="{{icons.search}}" mode="aspectFit" />
+        <input
+          class="search-input"
+          value="{{query}}"
+          focus="{{inputFocus}}"
+          confirm-type="search"
+          placeholder="{{placeholderText}}"
+          placeholder-class="search-placeholder"
+          bindinput="onQueryInput"
+          bindfocus="onInputFocus"
+          bindconfirm="onConfirmSearch"
+        />
+        <view wx:if="{{query}}" class="search-clear-btn" catchtap="clearInput">
+          <image class="search-clear-ico" src="{{icons.close}}" mode="aspectFit" />
+        </view>
+      </view>
+      <view class="search-submit-btn" bindtap="onConfirmSearch">
+        <text class="search-submit-txt">搜索</text>
+      </view>
+    </view>
+
+    <!-- 搜索结果态下的半透明排序/筛选条 -->
+    <view wx:if="{{mode === 'results'}}" class="result-filter-bar">
+      <view class="result-sort-group">
+        <view
+          wx:for="{{sortOptions}}"
+          wx:key="key"
+          class="result-sort-item {{activeSort === item.key ? 'result-sort-active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="selectSort"
+        >
+          <text>{{item.label}}</text>
+        </view>
+        <view
+          class="result-chip-toggle {{onlyLinkedProduct ? 'result-chip-toggle-active' : ''}}"
+          bindtap="toggleLinkedOnly"
+        >
+          <text>有同款</text>
+        </view>
+      </view>
+      <text class="result-count-txt">{{totalMatched}} 篇</text>
+    </view>
+  </view>
+
+  <!-- 2. 状态一：输入中实时自动匹配联想列表（支持关键词高亮 + 一键填入补全） -->
+  <view wx:if="{{mode === 'suggest'}}" class="suggest-panel">
+    <view class="glass-card suggest-glass-list">
+      <!-- 顶部直接搜索当前输入项 -->
+      <view class="suggest-direct-row" data-keyword="{{query}}" bindtap="tapSuggestion">
+        <image class="suggest-lead-ico" src="{{icons.searchAccent}}" mode="aspectFit" />
+        <text class="suggest-direct-txt">搜索 “{{query}}”</text>
+        <text class="suggest-enter-hint">回车直达</text>
+      </view>
+
+      <view
+        wx:for="{{suggestions}}"
+        wx:key="id"
+        class="suggest-row"
+        data-keyword="{{item.keyword}}"
+        bindtap="tapSuggestion"
+      >
+        <image
+          class="suggest-lead-ico"
+          src="{{item.kind === 'history' ? icons.clock : (item.kind === 'topic' ? icons.hash : icons.searchMuted)}}"
+          mode="aspectFit"
+        />
+        <view class="suggest-text-wrap">
+          <text
+            wx:for="{{item.parts}}"
+            wx:for-item="seg"
+            wx:key="index"
+            class="suggest-seg {{seg.hit ? 'suggest-seg-hit' : ''}}"
+          >{{seg.text}}</text>
+          <text wx:if="{{item.badge}}" class="suggest-kind-tag">{{item.badge}}</text>
+        </view>
+        <view class="suggest-fill-btn" data-keyword="{{item.keyword}}" catchtap="fillSuggestion">
+          <image class="suggest-fill-ico" src="{{icons.arrowFill}}" mode="aspectFit" />
+        </view>
+      </view>
+
+      <view wx:if="{{suggestions.length === 0}}" class="suggest-empty-tip">
+        <text>按回车或点击「搜索」全站查找 “{{query}}”</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 3. 状态二：探索态（搜索历史 + 猜你想搜 + LUMI 高奢热搜榜） -->
+  <view wx:elif="{{mode === 'discover'}}" class="discover-body">
+    <!-- 3.1 搜索历史（支持持久化、单条删除、一键清空、展开收起） -->
+    <view wx:if="{{historyList.length > 0}}" class="glass-section">
+      <view class="sec-head">
+        <text class="sec-title">历史搜索</text>
+        <view class="sec-actions">
+          <text
+            wx:if="{{editingHistory}}"
+            class="sec-action-link danger"
+            bindtap="confirmClearHistory"
+          >全部清空</text>
+          <text
+            wx:if="{{editingHistory}}"
+            class="sec-action-link done"
+            bindtap="toggleEditHistory"
+          >完成</text>
+          <view wx:else class="sec-icon-action" bindtap="toggleEditHistory" aria-label="管理历史记录">
+            <image class="sec-mini-ico" src="{{icons.trash}}" mode="aspectFit" />
+          </view>
+        </view>
+      </view>
+
+      <view class="history-chips-wrap">
+        <view
+          wx:for="{{visibleHistory}}"
+          wx:key="*this"
+          class="history-chip {{editingHistory ? 'history-chip-editing' : ''}}"
+          data-keyword="{{item}}"
+          bindtap="tapHistoryChip"
+        >
+          <text class="history-chip-txt">{{item}}</text>
+          <view
+            wx:if="{{editingHistory}}"
+            class="history-del-x"
+            data-keyword="{{item}}"
+            catchtap="removeHistoryItem"
+          >×</view>
+        </view>
+
+        <view
+          wx:if="{{historyList.length > 8}}"
+          class="history-chip history-expand-chip"
+          bindtap="toggleExpandHistory"
+        >
+          <text class="history-chip-txt">{{historyExpanded ? '收起' : '更多'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 3.2 猜你想搜（小红书同款双列词条 + 换一换 + 眼睛隐藏开关） -->
+    <view class="glass-section">
+      <view class="sec-head">
+        <text class="sec-title">猜你想搜</text>
+        <view class="sec-actions">
+          <view wx:if="{{!hideGuess}}" class="sec-icon-text" bindtap="refreshGuessList">
+            <image class="sec-mini-ico" src="{{icons.refresh}}" mode="aspectFit" />
+            <text class="sec-action-txt">换一换</text>
+          </view>
+          <view class="sec-icon-action" bindtap="toggleHideGuess" aria-label="显示或隐藏猜你想搜">
+            <image class="sec-mini-ico" src="{{hideGuess ? icons.eyeOff : icons.eye}}" mode="aspectFit" />
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{!hideGuess}}" class="guess-grid">
+        <view
+          wx:for="{{guessList}}"
+          wx:key="keyword"
+          class="guess-item"
+          data-keyword="{{item.keyword}}"
+          bindtap="tapHotKeyword"
+        >
+          <text class="guess-txt">{{item.keyword}}</text>
+          <text wx:if="{{item.tag}}" class="guess-tag tag-{{item.tagType}}">{{item.tag}}</text>
+        </view>
+      </view>
+      <view wx:else class="guess-hidden-tip">
+        <text>已隐藏猜你想搜</text>
+      </view>
+    </view>
+
+    <!-- 3.3 LUMI 美甲热搜榜（抖音 + 小红书融合高奢玻璃榜） -->
+    <view wx:if="{{hotRankList.length > 0}}" class="glass-card hot-board-card">
+      <view class="hot-board-head">
+        <view class="hot-board-title-row">
+          <view class="hot-crown-dot"></view>
+          <text class="hot-board-title">美甲热搜榜</text>
+          <text class="hot-board-sub">实时热度</text>
+        </view>
+        <text class="hot-board-live">LIVE</text>
+      </view>
+
+      <view class="hot-rank-list">
+        <view
+          wx:for="{{hotRankList}}"
+          wx:key="id"
+          class="hot-rank-row"
+          data-keyword="{{item.keyword}}"
+          bindtap="tapHotKeyword"
+        >
+          <text class="hot-rank-num rank-{{item.rank <= 3 ? item.rank : 'other'}}">{{item.rank}}</text>
+          <view class="hot-rank-main">
+            <text class="hot-rank-txt">{{item.title}}</text>
+            <text wx:if="{{item.badge}}" class="hot-rank-badge badge-{{item.badgeType}}">{{item.badge}}</text>
+          </view>
+          <text class="hot-rank-heat">{{item.heatText}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 4. 状态三：搜索结果态（小红书双列瀑布流 + 标题关键词高亮 + 上拉刷新） -->
+  <view wx:else class="results-body">
+    <view wx:if="{{searching && leftResults.length === 0 && rightResults.length === 0}}" class="xhs-masonry">
+      <view class="xhs-col">
+        <view class="xhs-card"><view class="sk-media aspect-tall"></view><view class="sk-lines"><view class="sk-l w-80"></view></view></view>
+      </view>
+      <view class="xhs-col">
+        <view class="xhs-card"><view class="sk-media aspect-medium"></view><view class="sk-lines"><view class="sk-l w-70"></view></view></view>
+      </view>
+    </view>
+
+    <view wx:elif="{{leftResults.length === 0 && rightResults.length === 0}}" class="empty-result-wrap">
+      <view class="glass-card empty-result-card">
+        <text class="empty-res-title">未找到与 “{{query}}” 相关的笔记</text>
+        <text class="empty-res-desc">换个风格词、甲型或话题试试，比如：</text>
+        <view class="empty-suggest-chips">
+          <view
+            wx:for="{{guessList}}"
+            wx:key="keyword"
+            class="history-chip"
+            data-keyword="{{item.keyword}}"
+            bindtap="tapHotKeyword"
+          >
+            <text class="history-chip-txt">{{item.keyword}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:else>
+      <view class="xhs-masonry">
+        <!-- 左列 -->
+        <view class="xhs-col">
+          <view
+            wx:for="{{leftResults}}"
+            wx:key="id"
+            class="xhs-card xhs-card-enter"
+            style="animation-delay: {{item.enterDelayMs}}ms;"
+            hover-class="xhs-card-hover"
+            hover-start-time="20"
+            hover-stay-time="120"
+            data-id="{{item.id}}"
+            bindtap="openPostDetail"
+          >
+            <view class="xhs-cover-wrap aspect-{{item.aspectClass}}">
+              <image class="xhs-cover-img" src="{{item.cover}}" mode="aspectFill" lazy-load="true" />
+              <view wx:if="{{item.imageCount > 1}}" class="xhs-multi-dot">
+                <image class="xhs-multi-ico" src="{{icons.gallery}}" mode="aspectFit" />
+              </view>
+            </view>
+
+            <view class="xhs-card-body">
+              <view class="xhs-title">
+                <text
+                  wx:for="{{item.titleParts}}"
+                  wx:for-item="seg"
+                  wx:key="index"
+                  class="{{seg.hit ? 'title-hit' : ''}}"
+                >{{seg.text}}</text>
+              </view>
+              <view class="xhs-footer">
+                <view class="xhs-author">
+                  <image class="xhs-av" src="{{item.avatar}}" mode="aspectFill" lazy-load="true" />
+                  <text class="xhs-uname">{{item.author}}</text>
+                </view>
+                <view class="xhs-like-btn" data-id="{{item.id}}" catchtap="toggleLikePost">
+                  <view class="xhs-heart-wrap">
+                    <view wx:if="{{item.justLiked}}" class="xhs-heart-ring"></view>
+                    <image
+                      class="xhs-heart-ico {{item.justLiked ? 'xhs-heart-pop' : ''}}"
+                      src="{{item.liked ? icons.heartFilled : icons.heartOutline}}"
+                      mode="aspectFit"
+                    />
+                  </view>
+                  <text class="xhs-like-num {{item.liked ? 'xhs-like-num-active' : ''}}">{{item.likesText}}</text>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 右列 -->
+        <view class="xhs-col">
+          <view
+            wx:for="{{rightResults}}"
+            wx:key="id"
+            class="xhs-card xhs-card-enter"
+            style="animation-delay: {{item.enterDelayMs}}ms;"
+            hover-class="xhs-card-hover"
+            hover-start-time="20"
+            hover-stay-time="120"
+            data-id="{{item.id}}"
+            bindtap="openPostDetail"
+          >
+            <view class="xhs-cover-wrap aspect-{{item.aspectClass}}">
+              <image class="xhs-cover-img" src="{{item.cover}}" mode="aspectFill" lazy-load="true" />
+              <view wx:if="{{item.imageCount > 1}}" class="xhs-multi-dot">
+                <image class="xhs-multi-ico" src="{{icons.gallery}}" mode="aspectFit" />
+              </view>
+            </view>
+
+            <view class="xhs-card-body">
+              <view class="xhs-title">
+                <text
+                  wx:for="{{item.titleParts}}"
+                  wx:for-item="seg"
+                  wx:key="index"
+                  class="{{seg.hit ? 'title-hit' : ''}}"
+                >{{seg.text}}</text>
+              </view>
+              <view class="xhs-footer">
+                <view class="xhs-author">
+                  <image class="xhs-av" src="{{item.avatar}}" mode="aspectFill" lazy-load="true" />
+                  <text class="xhs-uname">{{item.author}}</text>
+                </view>
+                <view class="xhs-like-btn" data-id="{{item.id}}" catchtap="toggleLikePost">
+                  <view class="xhs-heart-wrap">
+                    <view wx:if="{{item.justLiked}}" class="xhs-heart-ring"></view>
+                    <image
+                      class="xhs-heart-ico {{item.justLiked ? 'xhs-heart-pop' : ''}}"
+                      src="{{item.liked ? icons.heartFilled : icons.heartOutline}}"
+                      mode="aspectFit"
+                    />
+                  </view>
+                  <text class="xhs-like-num {{item.liked ? 'xhs-like-num-active' : ''}}">{{item.likesText}}</text>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="search-footer-tip">
+        <text>{{refreshingResults ? '正在刷新搜索结果...' : '— 已展示全部匹配结果 · 上拉可刷新 —'}}</text>
+      </view>
+    </view>
+  </view>
+</view>

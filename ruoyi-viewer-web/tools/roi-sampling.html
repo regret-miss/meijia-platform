@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="UTF-8"><title>本机真实 ROI 采样审查</title>
+<style>body{font:16px system-ui;margin:32px;background:#f5f3ef;color:#252525}button{padding:12px}canvas{max-width:600px;display:block;margin:16px 0}pre{white-space:pre-wrap}</style>
+<h1>本机真实 ROI 采样审查</h1>
+<p>复用现有裁剪函数；IMAGE 静态照片采样不作为 VIDEO 实时追踪成绩。绿色为已有 COCO 真值，蓝框为指尖输入，橙框为恢复输入。未检出手不生成空标签。</p>
+<button id="run">开始采样并保存本机索引</button><p id="status">待开始</p><canvas id="review"></canvas><pre id="summary"></pre>
+<script type="module">
+import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';
+import { toTrackedHands } from '../src/tryon/trackers/mediaPipeTracker';
+import { fingerPoints, FINGERS, hasFingerLandmarks } from '../src/tryon/fingers';
+import { fingerCrop, fingerRecoveryCrop } from '../src/tryon/maskPose';
+const api = 'http://127.0.0.1:5695';
+const status = document.querySelector('#status'), summary = document.querySelector('#summary');
+const canvas = document.querySelector('#review'), context = canvas.getContext('2d');
+document.querySelector('#run').onclick = async event => {
+  event.target.disabled = true;
+  let model;
+  try {
+    const manifest = await (await fetch(`${api}/manifest`)).json();
+    model = await HandLandmarker.createFromOptions(await FilesetResolver.forVisionTasks('/models/mediapipe-wasm'), {
+      baseOptions: { delegate: 'CPU', modelAssetPath: '/models/mediapipe/hand_landmarker.task' },
+      runningMode: 'IMAGE', numHands: 1,
+    });
+    const records = [];
+    for (const item of manifest.items) {
+      const image = new Image(); image.crossOrigin = 'anonymous'; image.src = api + item.url; await image.decode();
+      if (image.naturalWidth !== item.width || image.naturalHeight !== item.height) throw Error('源图尺寸不一致');
+      const hands = toTrackedHands(model.detect(image));
+      const record = { image_id: item.image_id, split: item.split, hands, rois: [], rejected: [] };
+      hands.forEach((hand, handIndex) => {
+        for (const finger of FINGERS) {
+          if (!hasFingerLandmarks(hand.keypoints, finger)) { record.rejected.push({ finger, reason: 'missing_joint' }); continue; }
+          const p = fingerPoints(hand.keypoints, finger);
+          if (Math.hypot((p.tip.x-p.dip.x)*item.width, (p.tip.y-p.dip.y)*item.height) < 1) {
+            record.rejected.push({ finger, reason: 'degenerate_distal' }); continue;
+          }
+          const crops = { distal: fingerCrop(p.mcp, p.tip, item.width, item.height, undefined, p.dip),
+            recovery: fingerRecoveryCrop([p.mcp,p.pip,p.dip,p.tip], item.width, item.height) };
+          for (const [kind,crop] of Object.entries(crops)) {
+            if (crop.width <= 0 || crop.height <= 0 || crop.x < 0 || crop.y < 0 || crop.x+crop.width > item.width || crop.y+crop.height > item.height) {
+              record.rejected.push({ finger, kind, crop, reason: 'out_of_frame' }); continue;
+            }
+            record.rois.push({ hand:handIndex, finger, kind, crop });
+          }
+        }
+      });
+      if (!hands.length) record.rejected.push({ reason: 'no_hand_detected' });
+      records.push(record);
+      canvas.width = item.width; canvas.height = item.height; context.drawImage(image,0,0);
+      context.fillStyle = '#00d97070';
+      for (const ann of item.annotations) for (const polygon of ann.segmentation) {
+        context.beginPath(); for (let i=0;i<polygon.length;i+=2) i ? context.lineTo(polygon[i],polygon[i+1]) : context.moveTo(polygon[i],polygon[i+1]); context.closePath(); context.fill();
+      }
+      for (const roi of record.rois) { context.strokeStyle = roi.kind==='distal'?'#1479ff':'#ff9300'; context.lineWidth=2; const c=roi.crop; context.strokeRect(c.x,c.y,c.width,c.height); }
+      status.textContent = `${records.length}/${manifest.items.length} · ${item.split} · 检出 ${hands.length} 手 · ROI ${record.rois.length}`;
+      // Image decoding already yields between inputs; avoid background rAF throttling the offline audit.
+    }
+    const response = await fetch(`${api}/result`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({version:1, mode:'IMAGE', viewer_sources:manifest.viewer_sources, records}) });
+    const result = await response.json(); if (!response.ok) throw Error(result.error);
+    summary.textContent=JSON.stringify(result,null,2); status.textContent='采样已保存；待检查真值叠图与训练/验证隔离';
+  } catch (error) { status.textContent=`采样失败：${error.message}`; }
+  finally { model?.close(); }
+};
+</script></html>

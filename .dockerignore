@@ -1,0 +1,16 @@
+# Docker 构建上下文白名单（本文件只影响以仓库根为 context 的构建，即 ruoyi-viewer-web/deploy/Dockerfile）。
+# viewer-web 依赖 file:../packages/nail-viewer，context 必须是仓库根，所以用白名单裁掉其余一切。
+**
+!ruoyi-viewer-web
+!ruoyi-viewer-web/**
+!packages
+!packages/nail-viewer
+!packages/nail-viewer/**
+# 本地依赖与构建产物不进镜像（容器内重新安装/构建）
+ruoyi-viewer-web/node_modules
+ruoyi-viewer-web/dist
+packages/nail-viewer/node_modules
+# 运行时权重由容器内 scripts/copy-*.mjs 从 node_modules 重新拷贝
+ruoyi-viewer-web/public/models
+# 本地验证夹具不入镜像
+ruoyi-viewer-web/public/test

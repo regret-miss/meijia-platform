@@ -1,0 +1,788 @@
+/* Shared product styling for the nail studio workspace. */
+/*
+ * 设计令牌按云控制台口径重建（阿里 Clarity 4px 网格 + 腾讯 TDesign token）：
+ * 层级靠「页面灰底 → 白容器 → 1px 描边/分割线」建立，不靠大圆角、大内边距与阴影。
+ * 阴影只留给浮层（下拉/气泡/弹窗），面板一律走描边。
+ */
+:root {
+  /*
+   * 页面底：Vben 默认是冷蓝灰（216 20% 95.5%），与玫瑰强调色并置会显脏。
+   * 收敛成同明度的暖中性灰，让「灰底 + 白容器」的分层不带色偏。
+   */
+  --background-deep: 330 8% 96.5%;
+  /* 品牌强调色：全站唯一彩色，只出现在主按钮、选中态与关键链接上。 */
+  --nail-accent: #a24663;
+  --nail-accent-strong: #8c3451;
+  --nail-accent-soft: #fbf1f4;
+  --nail-accent-line: #e6cdd6;
+
+  /* 三层灰阶：页面底 / 容器 / 容器内沉底区（表头、代码块、只读区）。 */
+  --nail-canvas: #f7f5f6;
+  --nail-surface: #ffffff;
+  --nail-surface-raised: #ffffff;
+  --nail-surface-sunken: #faf8f9;
+
+  /* 线与描边是两个强度：描边画轮廓，分割线切内容，混用会让界面显脏。 */
+  --nail-border: #dcd7da;
+  --nail-split: #ece8ea;
+
+  /* 文本四级：主 / 次 / 辅助 / 禁用。控制台靠四级透明度拉开层级，不靠字号狂涨。 */
+  --nail-text: #262227;
+  --nail-text-secondary: #5d575d;
+  --nail-text-muted: #8b848b;
+  --nail-text-disabled: #c2bcc1;
+
+  /* 间距：4px 基数，8px 为主步进。 */
+  --nail-space-1: 4px;
+  --nail-space-2: 8px;
+  --nail-space-3: 12px;
+  --nail-space-4: 16px;
+  --nail-space-6: 24px;
+  --nail-space-8: 32px;
+
+  /* 字号阶梯：micro/sm 给元数据与控件，base 给正文与表格，md/lg/xl 给标题。 */
+  --nail-font-micro: 11px;
+  --nail-font-sm: 12px;
+  --nail-font-base: 13px;
+  --nail-font-md: 14px;
+  --nail-font-lg: 16px;
+  --nail-font-xl: 20px;
+
+  --nail-leading-tight: 1.35;
+  --nail-leading-base: 1.55;
+  --nail-leading-loose: 1.7;
+
+  --nail-weight-medium: 500;
+  --nail-weight-strong: 600;
+
+  /* 圆角按控制台收敛到 3/4/6，超过 6 会立刻回到「卡片式后台」的气质。 */
+  --nail-radius-sm: 3px;
+  --nail-radius-md: 4px;
+  --nail-radius-lg: 6px;
+
+  --nail-shadow: none;
+  --nail-shadow-overlay:
+    0 6px 16px rgba(38, 34, 39, 0.08), 0 2px 4px rgba(38, 34, 39, 0.04);
+
+  --nail-ok: #15803d;
+  --nail-warn: #b45309;
+  --nail-danger: #b91c1c;
+  --nail-outbound-bg: #f9edf1;
+  --nail-outbound-border: #ecd2db;
+  --nail-outbound-text: #4a2433;
+  --nail-inbound-bg: var(--nail-surface);
+}
+
+html.dark {
+  --background-deep: 320 6% 8%;
+  --nail-accent: #d07d97;
+  --nail-accent-strong: #e2a1b6;
+  --nail-accent-soft: #321f27;
+  --nail-accent-line: #4a2c36;
+  --nail-canvas: #141315;
+  --nail-surface: #1d1b1e;
+  --nail-surface-raised: #1d1b1e;
+  --nail-surface-sunken: #232125;
+  --nail-border: #3a3539;
+  --nail-split: #2e2a2e;
+  --nail-text: #f1edf0;
+  --nail-text-secondary: #c4bcc2;
+  --nail-text-muted: #9c949a;
+  --nail-text-disabled: #6b646a;
+  --nail-shadow: none;
+  --nail-shadow-overlay: 0 8px 20px rgba(0, 0, 0, 0.45);
+  --nail-ok: #4ade80;
+  --nail-warn: #fbbf24;
+  --nail-danger: #f87171;
+  --nail-outbound-bg: #3a252e;
+  --nail-outbound-border: #4d3039;
+  --nail-outbound-text: #f4dfe7;
+}
+
+body {
+  font-family:
+    'Segoe UI Variable Text', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+::selection {
+  color: var(--nail-text);
+  background: color-mix(in srgb, var(--nail-accent) 22%, transparent);
+}
+
+* {
+  scrollbar-color: color-mix(in srgb, var(--nail-text-muted) 42%, transparent)
+    transparent;
+  scrollbar-width: thin;
+}
+
+/*
+ * 页面外壳：栅格与页头布局的唯一事实来源。
+ * 页面级 <style scoped> 不应再重复声明 display / gap / header / h1 / p。
+ */
+.nail-list-page,
+.asset-page,
+.reception-page,
+.dashboard-shell {
+  --nail-page-gap: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nail-page-gap);
+  color: var(--nail-text);
+  /* 表格数字默认等宽：刷新或翻页时列宽不再跳动。 */
+  font-variant-numeric: tabular-nums;
+}
+
+.nail-list-page > header,
+.asset-page > header,
+.reception-page > header {
+  display: flex;
+  min-height: 0;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--nail-space-4);
+  padding: 0;
+}
+
+.nail-list-page > header h1,
+.asset-page > header h1,
+.reception-page > header h1 {
+  margin: 0;
+  color: var(--nail-text);
+  font-size: var(--nail-font-xl);
+  font-weight: var(--nail-weight-strong);
+  letter-spacing: 0;
+  line-height: var(--nail-leading-tight);
+}
+
+.nail-list-page > header p,
+.asset-page > header p,
+.reception-page > header p {
+  /* 汉字宽约 1em，44em 即每行 44 字；按 ch 计宽只有约 32 字，会让 35 字左右的说明折出孤行。 */
+  max-width: 44em;
+  margin: var(--nail-space-1) 0 0;
+  color: var(--nail-text-muted);
+  font-size: var(--nail-font-sm);
+  line-height: var(--nail-leading-base);
+  /* 确实需要折行时均分两行，避免末行只剩一两个字。 */
+  text-wrap: pretty;
+}
+
+/*
+ * 筛选区：与列表区同一灰底层级，控件等宽等高。
+ * 控制台惯例是「查询为唯一主按钮，重置用次按钮并贴最右」。
+ */
+.nail-list-page > .ant-form-inline,
+.asset-page > .ant-form-inline,
+.reception-page .ant-tabs-tabpane > .ant-form-inline,
+.nail-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0 var(--nail-space-4);
+  padding: var(--nail-space-3) var(--nail-space-4) 0;
+  border: 1px solid var(--nail-border);
+  border-radius: var(--nail-radius-md);
+  background: var(--nail-surface);
+}
+
+.nail-list-page > .ant-form-inline .ant-form-item,
+.asset-page > .ant-form-inline .ant-form-item,
+.reception-page .ant-tabs-tabpane > .ant-form-inline .ant-form-item,
+.nail-filter-bar .ant-form-item {
+  margin-bottom: var(--nail-space-3);
+}
+
+.nail-list-page > .ant-form-inline .ant-form-item-label > label,
+.asset-page > .ant-form-inline .ant-form-item-label > label,
+.reception-page
+  .ant-tabs-tabpane
+  > .ant-form-inline
+  .ant-form-item-label
+  > label,
+.nail-filter-bar .ant-form-item-label > label {
+  color: var(--nail-text-secondary);
+  font-size: var(--nail-font-sm);
+  font-weight: var(--nail-weight-medium);
+}
+
+/* 同类筛选控件统一宽度，避免一眼看去长短参差。 */
+.nail-filter-bar .ant-select,
+.nail-list-page > .ant-form-inline .ant-select,
+.asset-page > .ant-form-inline .ant-select {
+  min-width: 160px;
+}
+
+/* 标签页 / 分栏内的列表堆叠：与页面外壳保持同一套表单与表格卡片外观。 */
+.nail-panel-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nail-page-gap);
+  padding-top: 0;
+}
+
+.nail-list-page > .ant-table-wrapper,
+.reception-page .ant-tabs-tabpane > .ant-table-wrapper,
+.nail-panel-stack > .ant-table-wrapper {
+  overflow: hidden;
+  border: 1px solid var(--nail-border);
+  border-radius: var(--nail-radius-md);
+  background: var(--nail-surface-raised);
+  box-shadow: var(--nail-shadow);
+}
+
+.nail-list-page > .ant-table-wrapper .ant-table-container,
+.reception-page .ant-tabs-tabpane > .ant-table-wrapper .ant-table-container,
+.nail-panel-stack > .ant-table-wrapper .ant-table-container {
+  border-radius: var(--nail-radius-md);
+}
+
+/* 表头：40px 行高 + 沉底色，字号压到 12px 但字重提到 600，靠对比而非体量取胜。 */
+.nail-list-page .ant-table-thead > tr > th,
+.reception-page .ant-table-thead > tr > th {
+  height: 40px;
+  padding: var(--nail-space-2) var(--nail-space-3);
+  border-bottom: 1px solid var(--nail-split);
+  background: var(--nail-surface-sunken);
+  color: var(--nail-text-secondary);
+  font-size: var(--nail-font-sm);
+  font-weight: var(--nail-weight-strong);
+}
+
+.nail-list-page .ant-table-thead > tr > th::before,
+.reception-page .ant-table-thead > tr > th::before {
+  display: none;
+}
+
+/* 数据行：40px，单元格 8×12，数字列交给页面声明 align。 */
+.nail-list-page .ant-table-tbody > tr > td,
+.reception-page .ant-table-tbody > tr > td {
+  height: 40px;
+  padding: var(--nail-space-2) var(--nail-space-3);
+  border-bottom: 1px solid var(--nail-split);
+  color: var(--nail-text);
+  font-size: var(--nail-font-base);
+}
+
+.nail-list-page .ant-table-tbody > tr:last-child > td,
+.reception-page .ant-table-tbody > tr:last-child > td {
+  border-bottom: none;
+}
+
+.nail-list-page .ant-table-tbody > tr.ant-table-row:hover > td,
+.reception-page .ant-table-tbody > tr.ant-table-row:hover > td {
+  background: var(--nail-surface-sunken);
+}
+
+.nail-list-page .ant-table-tbody > tr.ant-table-row-selected > td,
+.reception-page .ant-table-tbody > tr.ant-table-row-selected > td {
+  background: var(--nail-accent-soft);
+}
+
+.nail-list-page .ant-pagination,
+.asset-page > .asset-panel > .ant-pagination,
+.reception-page .ant-pagination {
+  margin: var(--nail-space-3) var(--nail-space-4);
+}
+
+.nail-list-page .ant-btn:not(.ant-btn-link),
+.asset-page .ant-btn:not(.ant-btn-link),
+.reception-page .ant-btn:not(.ant-btn-link),
+.dashboard-shell .ant-btn:not(.ant-btn-link) {
+  box-shadow: none;
+  transition:
+    color 160ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease,
+    transform 120ms ease;
+}
+
+.nail-list-page .ant-btn:not(.ant-btn-link):active,
+.asset-page .ant-btn:not(.ant-btn-link):active,
+.reception-page .ant-btn:not(.ant-btn-link):active,
+.dashboard-shell .ant-btn:not(.ant-btn-link):active {
+  transform: translateY(1px);
+}
+
+/* 行内文字按钮：控制台用它承载「查看 / 编辑」，不给每行发一个实体按钮。 */
+.nail-list-page .ant-btn-link,
+.reception-page .ant-btn-link {
+  height: 28px;
+  padding-inline: var(--nail-space-1);
+  font-size: var(--nail-font-base);
+  font-weight: var(--nail-weight-medium);
+}
+
+/* 状态标签：收敛成描边小签，避免整列色块把表格打成马赛克。 */
+.nail-list-page .ant-tag,
+.asset-page .ant-tag,
+.reception-page .ant-tag,
+.dashboard-shell .ant-tag {
+  margin-inline-end: 0;
+  padding-inline: 6px;
+  border-radius: var(--nail-radius-sm);
+  font-size: var(--nail-font-micro);
+  font-weight: var(--nail-weight-strong);
+  line-height: 18px;
+}
+
+.nail-list-page .ant-empty,
+.asset-page .ant-empty,
+.reception-page .ant-empty {
+  padding: var(--nail-space-8) var(--nail-space-6);
+}
+
+.nail-list-page .ant-empty-description,
+.asset-page .ant-empty-description,
+.reception-page .ant-empty-description {
+  color: var(--nail-text-muted);
+  font-size: var(--nail-font-sm);
+}
+
+/* 浮层才允许出现阴影：面板一律走描边。 */
+.ant-modal .ant-modal-content,
+.ant-drawer .ant-drawer-content {
+  border: 1px solid var(--nail-border);
+  background: var(--nail-surface-raised);
+  box-shadow: var(--nail-shadow-overlay);
+}
+
+.ant-modal .ant-modal-header,
+.ant-drawer .ant-drawer-header {
+  margin-bottom: var(--nail-space-4);
+  border-bottom-color: var(--nail-split);
+  background: transparent;
+}
+
+.ant-modal .ant-modal-body {
+  max-height: calc(100dvh - 210px);
+  overflow-y: auto;
+  padding-right: var(--nail-space-1);
+}
+
+.ant-modal .ant-modal-footer {
+  margin-top: var(--nail-space-5);
+  padding-top: var(--nail-space-4);
+  border-top: 1px solid var(--nail-split);
+}
+
+.ant-modal .ant-modal-footer .ant-btn {
+  min-width: 76px;
+}
+
+.ant-modal .ant-modal-title,
+.ant-drawer .ant-drawer-title {
+  color: var(--nail-text);
+  font-size: var(--nail-font-lg);
+  font-weight: var(--nail-weight-strong);
+}
+
+.ant-form-vertical .ant-form-item-label > label {
+  color: var(--nail-text-secondary);
+  font-size: var(--nail-font-sm);
+  font-weight: var(--nail-weight-medium);
+}
+
+.ant-form-item-explain-error {
+  margin-top: 2px;
+  font-size: var(--nail-font-sm);
+}
+
+.ant-select-dropdown .ant-select-item-option-selected:not(
+    .ant-select-item-option-disabled
+  ) {
+  color: var(--nail-accent-strong);
+  background: var(--nail-accent-soft);
+  font-weight: var(--nail-weight-strong);
+}
+
+.ant-input::placeholder,
+.ant-input-number-input::placeholder,
+.ant-select-selection-placeholder,
+.ant-picker-input > input::placeholder {
+  color: color-mix(in srgb, var(--nail-text-muted) 78%, transparent) !important;
+}
+
+.ant-segmented {
+  padding: 2px;
+  border: 1px solid var(--nail-border);
+  background: var(--nail-surface-sunken);
+}
+
+.ant-segmented .ant-segmented-item-selected {
+  box-shadow: none;
+}
+
+/* 款式资产是卡片网格页，没有表格 wrapper 兜底，需要自带一个面板容器，
+   否则空态与分页会直接落在页面灰底上，与其它页的卡片范式断裂。 */
+.asset-page > .asset-panel {
+  overflow: hidden;
+  border: 1px solid var(--nail-border);
+  border-radius: var(--nail-radius-md);
+  background: var(--nail-surface-raised);
+  box-shadow: var(--nail-shadow);
+}
+
+.asset-page > .asset-panel .asset-grid {
+  padding: var(--nail-space-4);
+}
+
+/* 网格卡片不做位移抬升：控制台里 hover 只改描边与底色，位移会让整屏在抖动。 */
+.asset-page .asset-grid .ant-card {
+  border-color: var(--nail-border);
+  background: var(--nail-surface-raised);
+  box-shadow: none;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+.asset-page .asset-grid .ant-card:hover {
+  border-color: var(--nail-accent-line);
+  background: var(--nail-surface-sunken);
+}
+
+/*
+ * 全站卡片收敛：antd Card 默认带 8px 圆角和投影，会在控制台界面里显成另一套语言。
+ * 统一成「描边 + 4px 圆角 + 无阴影」，与表格/分区容器保持同一层级表达。
+ */
+.nail-list-page .ant-card,
+.asset-page .ant-card,
+.reception-page .ant-card,
+.dashboard-shell .ant-card {
+  border-color: var(--nail-border);
+  border-radius: var(--nail-radius-md);
+  box-shadow: none;
+}
+
+.nail-list-page .ant-card-head,
+.asset-page .ant-card-head,
+.reception-page .ant-card-head,
+.dashboard-shell .ant-card-head {
+  min-height: 0;
+  padding: 0 var(--nail-space-4);
+  border-bottom-color: var(--nail-split);
+}
+
+.nail-list-page .ant-card-head-title,
+.asset-page .ant-card-head-title,
+.reception-page .ant-card-head-title,
+.dashboard-shell .ant-card-head-title {
+  padding: var(--nail-space-3) 0;
+  font-size: var(--nail-font-md);
+  font-weight: var(--nail-weight-strong);
+}
+
+.nail-list-page .ant-card-body,
+.asset-page .ant-card-body,
+.reception-page .ant-card-body,
+.dashboard-shell .ant-card-body {
+  padding: var(--nail-space-4);
+}
+
+/* 接待时间线：客户/门店消息的统一视觉。出站气泡使用玫瑰系浅底，随主题自适应。 */
+.reception-page .timeline {
+  display: flex;
+  max-height: 500px;
+  flex-direction: column;
+  gap: var(--nail-space-3);
+  overflow-y: auto;
+  padding: var(--nail-space-4) var(--nail-space-2);
+}
+
+/* 自然日分隔条：长会话靠它分段，两侧细线把日期夹在中间。 */
+.reception-page .timeline-date {
+  display: flex;
+  align-items: center;
+  gap: var(--nail-space-3);
+  color: var(--nail-text-muted);
+  font-size: var(--nail-font-micro);
+  font-weight: var(--nail-weight-medium);
+}
+
+.reception-page .timeline-date::before,
+.reception-page .timeline-date::after {
+  height: 1px;
+  flex: 1;
+  background: var(--nail-split);
+  content: '';
+}
+
+.reception-page .message {
+  display: flex;
+  max-width: 82%;
+  align-items: flex-start;
+  gap: var(--nail-space-2);
+}
+
+.reception-page .message-avatar {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--nail-border);
+  border-radius: 50%;
+  background: var(--nail-surface-sunken);
+  color: var(--nail-text-secondary);
+  font-size: var(--nail-font-micro);
+  font-weight: var(--nail-weight-strong);
+}
+
+.reception-page .message-body {
+  min-width: 0;
+}
+
+.reception-page .message-bubble {
+  padding: var(--nail-space-2) var(--nail-space-3);
+  border: 1px solid var(--nail-split);
+  border-radius: var(--nail-radius-md);
+  background: var(--nail-inbound-bg);
+  font-size: var(--nail-font-base);
+  line-height: var(--nail-leading-base);
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+.reception-page .message footer {
+  display: flex;
+  align-items: center;
+  gap: var(--nail-space-2);
+  margin-top: var(--nail-space-1);
+  color: var(--nail-text-muted);
+  font-size: var(--nail-font-micro);
+}
+
+.reception-page .message footer span:first-child {
+  color: var(--nail-text-secondary);
+  font-weight: var(--nail-weight-strong);
+}
+
+.reception-page .message.outbound {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.reception-page .message.outbound .message-avatar {
+  border-color: var(--nail-outbound-border);
+  background: var(--nail-outbound-bg);
+  color: var(--nail-accent-strong);
+}
+
+.reception-page .message.outbound .message-bubble {
+  border-color: var(--nail-outbound-border);
+  background: var(--nail-outbound-bg);
+  color: var(--nail-outbound-text);
+}
+
+.reception-page .message.outbound footer {
+  justify-content: flex-end;
+}
+
+/* 经营数字统一等宽数字：多卡对齐、刷新时不跳动。 */
+.dashboard-shell .ant-statistic-content,
+.reception-page .ant-statistic-content {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 详情分区：抽屉内把只读信息、明细、快照拆成独立分组，避免与写操作混排。 */
+.nail-detail-section {
+  padding: var(--nail-space-4);
+  border: 1px solid var(--nail-border);
+  border-radius: var(--nail-radius-md);
+  background: var(--nail-surface);
+}
+
+/* 标题上方留白必须大于下方，否则分组会读成「下面内容的附属」。 */
+.nail-detail-section + .nail-detail-section {
+  margin-top: var(--nail-space-4);
+}
+
+.nail-detail-section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nail-space-3);
+  margin-bottom: var(--nail-space-3);
+  padding-bottom: var(--nail-space-2);
+  border-bottom: 1px solid var(--nail-split);
+}
+
+.nail-detail-section__title {
+  margin: 0;
+  color: var(--nail-text);
+  font-size: var(--nail-font-md);
+  font-weight: var(--nail-weight-strong);
+  line-height: var(--nail-leading-tight);
+}
+
+.nail-detail-section pre {
+  max-height: 240px;
+  margin: 0;
+  overflow: auto;
+  color: var(--nail-text-muted);
+  font-size: var(--nail-font-sm);
+  line-height: var(--nail-leading-loose);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/*
+ * 分区内的指标磁贴：外层分区已经带边框，磁贴自身不再画边框，
+ * 只用稀疏的列间分隔线表达并列关系，避免双层边框噪音。
+ * 磁贴数量固定为 10，5 列 / 2 列 / 1 列都能整除，不会留下空白格。
+ */
+.nail-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--nail-space-4) 0;
+}
+
+.nail-metric-tile {
+  min-width: 0;
+  padding: 0 var(--nail-space-4);
+  border-left: 1px solid var(--nail-split);
+}
+
+.nail-metric-tile:nth-child(5n + 1) {
+  padding-left: 0;
+  border-left: none;
+}
+
+.nail-metric-tile__label {
+  color: var(--nail-text-muted);
+  font-size: var(--nail-font-sm);
+  font-weight: var(--nail-weight-medium);
+}
+
+/* 指标值收敛到 18/600：控制台里数字是「读得快」，不是「喊得响」。 */
+.nail-metric-tile__value {
+  margin-top: var(--nail-space-1);
+  color: var(--nail-text);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--nail-weight-strong);
+  line-height: var(--nail-leading-tight);
+}
+
+/* 导出快照的分组：外层分区已带边框，分组之间改用分隔线，不再嵌套卡片。 */
+.nail-export-collection {
+  margin-top: var(--nail-space-4);
+  padding-top: var(--nail-space-3);
+  border-top: 1px solid var(--nail-split);
+}
+
+.nail-export-collection:first-of-type {
+  margin-top: var(--nail-space-2);
+  padding-top: 0;
+  border-top: none;
+}
+
+/* 口径说明：长段文字收敛为问号图标 + 气泡，避免挤压数据展示区。 */
+.nail-help-hint {
+  color: var(--nail-text-muted);
+  cursor: help;
+  font-size: var(--nail-font-sm);
+}
+
+/* 表格数字列右对齐：不右对齐时位数变化会让整列左边缘参差。 */
+.nail-num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+@media (max-width: 760px) {
+  .nail-list-page,
+  .asset-page,
+  .reception-page,
+  .dashboard-shell {
+    --nail-page-gap: 12px;
+  }
+
+  .nail-list-page > header,
+  .asset-page > header,
+  .reception-page > header {
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 0;
+  }
+
+  .nail-list-page > header > .ant-space,
+  .asset-page > header > .ant-space,
+  .reception-page > header > .ant-space {
+    width: 100%;
+  }
+
+  .nail-list-page > .ant-form-inline,
+  .asset-page > .ant-form-inline,
+  .reception-page .ant-tabs-tabpane > .ant-form-inline,
+  .nail-filter-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--nail-space-3);
+    gap: var(--nail-space-2);
+  }
+
+  .nail-list-page > .ant-form-inline .ant-form-item,
+  .asset-page > .ant-form-inline .ant-form-item,
+  .reception-page .ant-tabs-tabpane > .ant-form-inline .ant-form-item,
+  .nail-filter-bar .ant-form-item {
+    width: 100%;
+    margin: 0;
+  }
+
+  .nail-list-page > .ant-form-inline .ant-form-item-control,
+  .nail-list-page > .ant-form-inline .ant-form-item-control-input,
+  .nail-list-page > .ant-form-inline .ant-form-item-control-input-content,
+  .asset-page > .ant-form-inline .ant-form-item-control,
+  .asset-page > .ant-form-inline .ant-form-item-control-input,
+  .asset-page > .ant-form-inline .ant-form-item-control-input-content,
+  .reception-page .ant-form-inline .ant-form-item-control,
+  .reception-page .ant-form-inline .ant-form-item-control-input,
+  .reception-page .ant-form-inline .ant-form-item-control-input-content,
+  .nail-list-page > .ant-form-inline .ant-input,
+  .nail-list-page > .ant-form-inline .ant-select,
+  .asset-page > .ant-form-inline .ant-input,
+  .asset-page > .ant-form-inline .ant-select,
+  .reception-page .ant-form-inline .ant-input,
+  .reception-page .ant-form-inline .ant-select,
+  .nail-filter-bar .ant-form-item-control,
+  .nail-filter-bar .ant-form-item-control-input,
+  .nail-filter-bar .ant-form-item-control-input-content,
+  .nail-filter-bar .ant-input,
+  .nail-filter-bar .ant-select {
+    width: 100% !important;
+    min-width: 0;
+  }
+
+  /* 筛选卡片里的日期与数字控件同样铺满，避免窄屏横向溢出。 */
+  .nail-filter-bar .ant-picker,
+  .nail-filter-bar .ant-input-number {
+    width: 100%;
+  }
+
+  /* 指标磁贴收成两列：先复位 5 列的分隔线，再按 2 列重新指定。 */
+  .nail-metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .nail-metric-tile,
+  .nail-metric-tile:nth-child(5n + 1) {
+    padding-inline: var(--nail-space-3);
+    border-left: 1px solid var(--nail-split);
+  }
+
+  .nail-metric-tile:nth-child(2n + 1) {
+    padding-left: 0;
+    border-left: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .asset-page .asset-grid .ant-card,
+  .nail-list-page .ant-btn,
+  .asset-page .ant-btn,
+  .reception-page .ant-btn,
+  .dashboard-shell .ant-btn {
+    transition: none !important;
+  }
+}

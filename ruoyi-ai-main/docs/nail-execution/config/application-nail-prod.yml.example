@@ -1,0 +1,109 @@
+# Merge the required values into the active RuoYi profile. Never commit real credentials.
+# 与 ruoyi-admin/src/main/resources/application-prod.yml 的 nail: 段保持一致：
+# 默认值均为生产安全值（接待规则优先、支付走 WECHAT、消费者端关闭），运维只需注入凭据类环境变量。
+demo:
+  enabled: false
+
+sa-token:
+  jwt-secret-key: ${RUOYI_JWT_SECRET}
+
+nail:
+  reception:
+    enabled: ${NAIL_RECEPTION_ENABLED:true}
+    # 生产不得暴露 dev 专用的免签名 MOCK 渠道回调入口
+    mock-enabled: ${NAIL_RECEPTION_MOCK_ENABLED:false}
+    # 规则优先：模型能力全部关闭，避免未评估就产生模型费用与不可控回复
+    rules-only: ${NAIL_RECEPTION_RULES_ONLY:true}
+    model-enabled: ${NAIL_RECEPTION_MODEL_ENABLED:false}
+    intent-model-enabled: ${NAIL_RECEPTION_INTENT_MODEL_ENABLED:false}
+    # agent-loop 开启时必须同时置 agent-loop-budget-confirmed=true，否则拒绝启动
+    agent-loop-enabled: ${NAIL_RECEPTION_AGENT_LOOP_ENABLED:false}
+    agent-loop-budget-confirmed: ${NAIL_RECEPTION_AGENT_LOOP_BUDGET_CONFIRMED:false}
+    auto-appointment-enabled: ${NAIL_RECEPTION_AUTO_APPOINTMENT_ENABLED:false}
+    outreach-enabled: ${NAIL_RECEPTION_OUTREACH_ENABLED:false}
+  # AI 创作：生产默认关闭，开启前须先配置 provider/模型与密钥
+  creation:
+    enabled: ${NAIL_CREATION_ENABLED:false}
+    provider: ${NAIL_CREATION_PROVIDER:volcengine}
+    # 开启创作前必须由环境变量提供模型名（如 deepseek-flash 之外的图像模型）
+    model: ${NAIL_CREATION_MODEL:}
+    worker-concurrency-per-tenant: ${NAIL_CREATION_TENANT_CONCURRENCY:2}
+    queue-max-per-tenant: ${NAIL_CREATION_TENANT_QUEUE_MAX:10}
+    task-timeout: ${NAIL_CREATION_TASK_TIMEOUT:5m}
+    retry-max: ${NAIL_CREATION_RETRY_MAX:1}
+    recovery-interval: ${NAIL_CREATION_RECOVERY_INTERVAL:1m}
+    prompt-template-version: ${NAIL_PROMPT_TEMPLATE_VERSION:nail-designer-v3}
+    model-providers:
+      volcengine:
+        # 火山方舟 API Key 只走环境变量或密钥管理，不得写入本文件
+        api-key: ${VOLCENGINE_ARK_API_KEY:}
+        base-url: ${VOLCENGINE_ARK_BASE_URL:https://ark.cn-beijing.volces.com/api/v3}
+  # 3D 体验：生产默认关闭；开启需 KTX2 worker 工具链，否则拒绝启动
+  experience3d:
+    enabled: ${NAIL_EXPERIENCE3D_ENABLED:false}
+  payment:
+    # 生产禁止默认 MOCK：prod profile 下 active-provider=MOCK 会拒绝启动，
+    # 本地用 prod profile 联调需显式置 nail.payment.allow-mock-in-prod=true
+    active-provider: ${NAIL_PAYMENT_ACTIVE_PROVIDER:WECHAT}
+    # 消费者 H5 的 MOCK 成功回调入口：生产必须保持 false
+    mock-checkout-enabled: ${NAIL_PAYMENT_MOCK_CHECKOUT_ENABLED:false}
+    # 对账与退款补偿调度器维持开启：查单优先收敛，崩溃窗口/传输异常自愈
+    reconcile-enabled: ${NAIL_PAYMENT_RECONCILE_ENABLED:true}
+    refund-recovery-enabled: ${NAIL_REFUND_RECOVERY_ENABLED:true}
+    refund-recovery-delay: ${NAIL_REFUND_RECOVERY_DELAY:PT60S}
+    refund-recovery-batch-size: ${NAIL_REFUND_RECOVERY_BATCH_SIZE:20}
+    refund-max-attempts: ${NAIL_REFUND_MAX_ATTEMPTS:5}
+    refund-backoff-base-seconds: ${NAIL_REFUND_BACKOFF_BASE_SECONDS:60}
+    wechat:
+      # 微信支付渠道：开启前必须配置 wechat.routes 凭据；商户号/证书私钥/api-v3-key 不得入库明文
+      enabled: ${NAIL_PAYMENT_WECHAT_ENABLED:false}
+      routes:
+        main:
+          tenant-id: ${NAIL_PILOT_TENANT_ID:}
+          mch-id: ${NAIL_WECHAT_PAY_MCH_ID:}
+          merchant-serial-no: ${NAIL_WECHAT_PAY_MCH_SERIAL_NO:}
+          # 商户 API 证书私钥全文（PKCS#8 PEM，含 BEGIN/END 行），来自密钥管理而非 Git
+          private-key: ${NAIL_WECHAT_PAY_PRIVATE_KEY:}
+          api-v3-key: ${NAIL_WECHAT_PAY_API_V3_KEY:}
+          app-id: ${NAIL_WECHAT_PAY_APP_ID:}
+          # 回调地址：https://<域名>/nail/payments/wechat/main/notify
+          notify-url: ${NAIL_WECHAT_PAY_NOTIFY_URL:}
+  notification:
+    channels:
+      # 生产不发短信/订阅消息：通知凭据与模板配置完成后按渠道逐个开启
+      sms:
+        enabled: ${NAIL_NOTIFY_SMS_ENABLED:false}
+        config-id: ${NAIL_NOTIFY_SMS_CONFIG_ID:}
+        template-id: ${NAIL_NOTIFY_SMS_TEMPLATE_ID:}
+        content-field: content
+      wechat-subscribe:
+        enabled: ${NAIL_NOTIFY_SUBSCRIBE_ENABLED:false}
+        template-id: ${NAIL_NOTIFY_SUBSCRIBE_TEMPLATE_ID:}
+        page: pages/order/index/index
+        miniprogram-state: formal
+        order-field: character_string1
+        status-field: thing2
+  # 消费者身份模块（H5/小程序）：生产默认关闭，开启后 /open/nail/** 才不再是 404。
+  # 上线前必须由环境变量提供 NAIL_CONSUMER_ENCRYPTION_KEY / NAIL_CONSUMER_INDEX_KEY
+  # （两个互不相同、base64 编码的 32 字节密钥，禁止写入本文件或入库明文），
+  # 并同时补齐下方 sites 站点租户映射与 SMS4J 模板配置；短信通道禁止使用 DEV（会回显验证码）。
+  consumer:
+    enabled: ${NAIL_CONSUMER_ENABLED:false}
+    encryption-key: ${NAIL_CONSUMER_ENCRYPTION_KEY:}
+    index-key: ${NAIL_CONSUMER_INDEX_KEY:}
+    # 允许范围 300..86400
+    session-seconds: ${NAIL_CONSUMER_SESSION_SECONDS:7200}
+    privacy-export-hours: ${NAIL_CONSUMER_PRIVACY_EXPORT_HOURS:24}
+    sms-config-id: ${NAIL_CONSUMER_SMS_CONFIG_ID:}
+    sms-template-id: ${NAIL_CONSUMER_SMS_TEMPLATE_ID:}
+    sms:
+      provider: ${NAIL_CONSUMER_SMS_PROVIDER:SMS4J}
+      dev-echo-code: ${NAIL_CONSUMER_SMS_DEV_ECHO_CODE:false}
+    sites:
+      h5:
+        tenant-id: ${NAIL_PILOT_TENANT_ID:}
+      wechat-mini:
+        tenant-id: ${NAIL_PILOT_TENANT_ID:}
+        app-id: ${NAIL_WECHAT_MINI_APP_ID:}
+        app-secret: ${NAIL_WECHAT_MINI_APP_SECRET:}
+        open-platform-id: ${NAIL_WECHAT_OPEN_PLATFORM_ID:}

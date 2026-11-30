@@ -1,0 +1,153 @@
+openapi: 3.0.3
+info:
+  title: Nail Creation Internal API
+  version: 1.0.0
+  description: Private API between RuoYi nail platform and nail-creation only.
+servers:
+  - url: http://nail-creation:8080/internal/v1/creation
+paths:
+  /tasks:
+    post:
+      operationId: createTask
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/Timestamp'
+        - $ref: '#/components/parameters/Nonce'
+        - $ref: '#/components/parameters/KeyId'
+        - $ref: '#/components/parameters/Signature'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTaskRequest'
+      responses:
+        '202':
+          description: Task accepted or idempotently returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '409': { description: Request ID payload conflict or replayed nonce }
+  /tasks/{taskId}:
+    get:
+      operationId: getTask
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+        - $ref: '#/components/parameters/TenantId'
+        - $ref: '#/components/parameters/Timestamp'
+        - $ref: '#/components/parameters/Nonce'
+        - $ref: '#/components/parameters/KeyId'
+        - $ref: '#/components/parameters/Signature'
+      responses:
+        '200':
+          description: Task state for the asserted tenant.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '404': { description: Task absent or belongs to another tenant }
+  /tasks/{taskId}/results/{resultId}/content:
+    get:
+      operationId: readResultContent
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+        - $ref: '#/components/parameters/ResultId'
+        - $ref: '#/components/parameters/TenantId'
+        - $ref: '#/components/parameters/Timestamp'
+        - $ref: '#/components/parameters/Nonce'
+        - $ref: '#/components/parameters/KeyId'
+        - $ref: '#/components/parameters/Signature'
+      responses:
+        '200': { description: Original result bytes }
+        '404': { description: Result absent or outside tenant boundary }
+  /tasks/{taskId}/results/{resultId}/adoption:
+    post:
+      operationId: confirmAdoption
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+        - $ref: '#/components/parameters/ResultId'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/Timestamp'
+        - $ref: '#/components/parameters/Nonce'
+        - $ref: '#/components/parameters/KeyId'
+        - $ref: '#/components/parameters/Signature'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tenantId, operatorId, ruoyiAssetId]
+              properties:
+                tenantId: { type: string, maxLength: 20 }
+                operatorId: { type: string, description: RuoYi user ID serialized as string }
+                ruoyiAssetId: { type: string }
+      responses:
+        '200': { description: Adoption reference saved }
+components:
+  parameters:
+    TaskId: { name: taskId, in: path, required: true, schema: { type: string } }
+    ResultId: { name: resultId, in: path, required: true, schema: { type: string } }
+    TenantId: { name: X-Tenant-Id, in: header, required: true, schema: { type: string } }
+    RequestId: { name: X-Request-Id, in: header, required: true, schema: { type: string, minLength: 16, maxLength: 64 } }
+    Timestamp: { name: X-Creation-Timestamp, in: header, required: true, schema: { type: integer } }
+    Nonce: { name: X-Creation-Nonce, in: header, required: true, schema: { type: string, minLength: 16, maxLength: 128 } }
+    KeyId: { name: X-Creation-Key-Id, in: header, required: true, schema: { type: string } }
+    Signature: { name: X-Creation-Signature, in: header, required: true, schema: { type: string } }
+  schemas:
+    CreateTaskRequest:
+      type: object
+      required: [tenantId, operatorId, requestId, prompt, taskType, outputCount]
+      properties:
+        tenantId: { type: string, maxLength: 20 }
+        operatorId: { type: string }
+        requestId: { type: string, maxLength: 64 }
+        prompt: { type: string, minLength: 2, maxLength: 1000 }
+        taskType: { type: string, enum: [TEXT_TO_IMAGE, IMAGE_TO_IMAGE] }
+        aspectRatio: { type: string, default: '1:1' }
+        resolution: { type: string, default: 2K }
+        outputCount: { type: integer, minimum: 1, maximum: 2 }
+        model: { type: string }
+        seed: { type: integer, format: int64 }
+        creativeMode: { type: string, enum: [DESIGN_BOARD, ON_HAND] }
+        nailShape: { type: string }
+        finish: { type: string }
+        designStyle: { type: string }
+        layoutStyle: { type: string }
+        trendPreset: { type: string }
+        referenceStrategy: { type: string }
+        colorPalette: { type: string }
+        referenceAsset: { $ref: '#/components/schemas/ReferenceAsset' }
+    ReferenceAsset:
+      type: object
+      required: [assetId, downloadUrl, sha256, mimeType]
+      properties:
+        assetId: { type: string }
+        downloadUrl: { type: string, format: uri }
+        sha256: { type: string }
+        mimeType: { type: string }
+    Task:
+      type: object
+      required: [taskId, tenantId, requestId, status, createdAt, results]
+      properties:
+        taskId: { type: string }
+        tenantId: { type: string }
+        requestId: { type: string }
+        status: { type: string, enum: [QUEUED, RUNNING, SUCCEEDED, PARTIAL_SUCCEEDED, FAILED, CANCELLED] }
+        errorCode: { type: string }
+        errorMessage: { type: string }
+        createdAt: { type: string, format: date-time }
+        completedAt: { type: string, format: date-time }
+        results:
+          type: array
+          items:
+            type: object
+            required: [resultId, mimeType, reviewStatus]
+            properties:
+              resultId: { type: string }
+              mimeType: { type: string }
+              width: { type: integer }
+              height: { type: integer }
+              reviewStatus: { type: string, enum: [PENDING, ADOPTED, REJECTED] }
+              score: { type: number }

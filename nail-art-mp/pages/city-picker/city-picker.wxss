@@ -1,0 +1,455 @@
+.page-city {
+  position: relative;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #F7F6F3;
+  overflow: hidden;
+}
+
+.city-ambient-a {
+  position: fixed;
+  top: -110rpx;
+  right: -90rpx;
+  width: 500rpx;
+  height: 500rpx;
+  border-radius: 999rpx;
+  background: radial-gradient(circle, rgba(242, 218, 198, 0.56) 0%, rgba(242, 218, 198, 0) 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.city-ambient-b {
+  position: fixed;
+  top: 220rpx;
+  left: -140rpx;
+  width: 460rpx;
+  height: 460rpx;
+  border-radius: 999rpx;
+  background: radial-gradient(circle, rgba(245, 214, 222, 0.44) 0%, rgba(245, 214, 222, 0) 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 1. 吸顶半透明磨砂玻璃头 */
+.city-glass-header {
+  position: relative;
+  z-index: 30;
+  flex-shrink: 0;
+  background-color: rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border-bottom: 1rpx solid rgba(255, 255, 255, 0.88);
+  box-shadow: 0 8rpx 28rpx rgba(24, 22, 18, 0.035);
+}
+
+.city-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 16rpx;
+  padding-right: 16rpx;
+  padding-bottom: 10rpx;
+  box-sizing: content-box;
+}
+
+.city-back-btn {
+  width: 68rpx;
+  height: 64rpx;
+  border-radius: 999rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.city-back-btn:active {
+  background-color: rgba(24, 24, 24, 0.06);
+}
+
+.city-back-ico {
+  width: 38rpx;
+  height: 38rpx;
+  display: block;
+}
+
+.city-nav-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--ink-primary);
+  letter-spacing: 0.8rpx;
+}
+
+.city-nav-spacer {
+  width: 68rpx;
+}
+
+.city-search-row {
+  padding: 6rpx 24rpx 18rpx;
+}
+
+.city-search-glass {
+  height: 74rpx;
+  border-radius: 999rpx;
+  padding: 0 18rpx 0 26rpx;
+  background-color: rgba(255, 255, 255, 0.82);
+  border: 1rpx solid rgba(24, 24, 24, 0.08);
+  box-shadow: 0 6rpx 20rpx rgba(24, 22, 18, 0.035), inset 0 1rpx 0 rgba(255, 255, 255, 0.95);
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.city-search-ico {
+  width: 30rpx;
+  height: 30rpx;
+  flex-shrink: 0;
+  display: block;
+}
+
+.city-search-input {
+  flex: 1;
+  height: 70rpx;
+  font-size: 26rpx;
+  color: var(--ink-primary);
+}
+
+.city-placeholder {
+  color: var(--ink-muted);
+  font-size: 25rpx;
+}
+
+.city-clear-btn {
+  width: 42rpx;
+  height: 42rpx;
+  border-radius: 999rpx;
+  background-color: rgba(24, 24, 24, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.city-clear-ico {
+  width: 20rpx;
+  height: 20rpx;
+  display: block;
+}
+
+/* 2. 主滚动区 */
+.city-scroll {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  height: 0;
+}
+
+.city-content-pad {
+  padding: 24rpx 52rpx 80rpx 24rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 32rpx;
+}
+
+.glass-card {
+  background-color: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1rpx solid rgba(255, 255, 255, 0.94);
+  box-shadow: 0 12rpx 34rpx rgba(24, 22, 18, 0.045);
+  border-radius: 26rpx;
+}
+
+/* 当前定位高奢大卡 */
+.gps-hero-card {
+  padding: 28rpx 26rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18rpx;
+}
+
+.gps-hero-left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.gps-badge-ring {
+  width: 78rpx;
+  height: 78rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, rgba(255, 36, 66, 0.13), rgba(230, 154, 100, 0.16));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.gps-pin-ico {
+  width: 38rpx;
+  height: 38rpx;
+  display: block;
+}
+
+.gps-info-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.gps-city-line {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.gps-city-name {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: var(--ink-primary);
+  line-height: 1.2;
+}
+
+.gps-prov-pill {
+  padding: 3rpx 12rpx;
+  border-radius: 999rpx;
+  background-color: rgba(24, 24, 24, 0.055);
+  font-size: 22rpx;
+  color: #6E6C67;
+  font-weight: 500;
+}
+
+.gps-status-txt {
+  font-size: 22rpx;
+  color: #8C8A85;
+  line-height: 1.4;
+  white-space: normal;
+  word-break: break-all;
+}
+
+.gps-relocate-btn {
+  flex-shrink: 0;
+  height: 64rpx;
+  padding: 0 22rpx;
+  border-radius: 999rpx;
+  background-color: var(--ink-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  box-shadow: 0 8rpx 20rpx rgba(24, 24, 24, 0.14);
+}
+
+.gps-relocate-btn:active {
+  opacity: 0.86;
+  transform: scale(0.97);
+}
+
+.gps-relocate-busy {
+  opacity: 0.7;
+}
+
+.gps-locate-ico {
+  width: 26rpx;
+  height: 26rpx;
+  display: block;
+}
+
+.gps-relocate-txt {
+  font-size: 23rpx;
+  font-weight: 600;
+  color: var(--ink-on-dark);
+}
+
+/* 章节与三列磨砂瓦片 */
+.city-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.city-sec-title {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: var(--ink-primary);
+  letter-spacing: 0.4rpx;
+  padding-left: 4rpx;
+}
+
+.city-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14rpx;
+}
+
+.city-tile {
+  height: 76rpx;
+  border-radius: 18rpx;
+  background-color: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1rpx solid rgba(255, 255, 255, 0.94);
+  box-shadow: 0 6rpx 16rpx rgba(24, 22, 18, 0.035);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  padding: 0 12rpx;
+}
+
+.city-tile:active {
+  background-color: rgba(255, 255, 255, 0.96);
+}
+
+.city-tile-active {
+  background-color: var(--ink-primary);
+  border-color: var(--ink-primary);
+  box-shadow: 0 10rpx 24rpx rgba(24, 24, 24, 0.16);
+}
+
+.tile-active-dot {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 999rpx;
+  background-color: var(--accent-crimson);
+  flex-shrink: 0;
+}
+
+.city-tile-txt {
+  font-size: 26rpx;
+  font-weight: 500;
+  color: #242320;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.city-tile-active .city-tile-txt {
+  color: var(--ink-on-dark);
+  font-weight: 600;
+}
+
+/* A-Z 分组列表 */
+.alpha-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+  margin-bottom: 14rpx;
+}
+
+.alpha-header {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #8C8A85;
+  padding-left: 8rpx;
+  letter-spacing: 1rpx;
+}
+
+.city-list-card {
+  overflow: hidden;
+}
+
+.city-list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx 28rpx;
+  border-bottom: 1rpx solid rgba(24, 24, 24, 0.045);
+}
+
+.city-list-row:last-child {
+  border-bottom: none;
+}
+
+.city-list-row:active {
+  background-color: rgba(24, 24, 24, 0.03);
+}
+
+.city-row-main {
+  display: flex;
+  align-items: baseline;
+  gap: 14rpx;
+}
+
+.city-row-name {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #1F1E1C;
+}
+
+.city-row-active {
+  color: var(--accent-crimson);
+  font-weight: 700;
+}
+
+.city-row-prov {
+  font-size: 22rpx;
+  color: var(--ink-muted);
+}
+
+.city-current-mark {
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  background-color: rgba(255, 36, 66, 0.10);
+  color: var(--accent-crimson);
+  font-size: 22rpx;
+  font-weight: 600;
+}
+
+.city-empty-card {
+  padding: 64rpx 32rpx;
+  text-align: center;
+}
+
+.city-empty-title {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.city-empty-desc {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 23rpx;
+  color: #8C8A85;
+}
+
+/* 右侧悬浮磨砂字母索引栏 */
+.alpha-rail {
+  position: fixed;
+  right: 8rpx;
+  top: 56%;
+  transform: translateY(-50%);
+  z-index: 20;
+  padding: 12rpx 4rpx;
+  border-radius: 999rpx;
+  background-color: rgba(255, 255, 255, 0.66);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1rpx solid rgba(255, 255, 255, 0.86);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rpx;
+}
+
+.alpha-rail-item {
+  width: 32rpx;
+  height: 30rpx;
+  border-radius: 999rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #7D7B76;
+}
+
+.alpha-rail-active {
+  background-color: var(--ink-primary);
+  color: var(--ink-on-dark);
+}

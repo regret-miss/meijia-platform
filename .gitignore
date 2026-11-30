@@ -1,0 +1,49 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# builds
+dist/
+dist-ssr/
+build/
+out/
+target/
+unpackage/
+.turbo/
+.vite/
+coverage/
+
+# logs
+logs/
+runtime-logs/
+*.log
+
+# local env and secrets
+.env
+.env.*
+!.env.example
+
+# local tools / data / generated assets
+.tools/
+.audit/
+.minio-data/
+nail-gen-output/
+docx-render-qc/
+.trae/
+.claude/
+.impeccable/
+.vscode/
+.idea/
+.husky/_/
+
+# model weights and large binaries
+*.onnx
+*.pt
+*.pth
+*.safetensors
+*.gguf
+*.bin
+
+# OS
+.DS_Store
+Thumbs.db

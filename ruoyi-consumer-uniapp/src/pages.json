@@ -1,0 +1,100 @@
+{
+  "pages": [
+    {
+      "path": "pages/home/index",
+      "style": { "navigationBarTitleText": "湖湘非遗定制穿戴甲" }
+    },
+    {
+      "path": "pages/login/index",
+      "style": { "navigationBarTitleText": "登录" }
+    },
+    {
+      "path": "pages/agreements/index",
+      "style": { "navigationBarTitleText": "协议确认" }
+    },
+    {
+      "path": "pages/profile/index",
+      "style": { "navigationBarTitleText": "我的" }
+    },
+    {
+      "path": "pages/address/index",
+      "style": { "navigationBarTitleText": "收货地址" }
+    },
+    {
+      "path": "pages/privacy/index",
+      "style": { "navigationBarTitleText": "隐私与数据" }
+    },
+    {
+      "path": "pages/hand-profile/index",
+      "style": { "navigationBarTitleText": "手部建档" }
+    },
+    {
+      "path": "pages/hand-profile/wizard",
+      "style": { "navigationBarTitleText": "手部建档向导" }
+    },
+    {
+      "path": "pages/design/index",
+      "style": { "navigationBarTitleText": "AI 设计" }
+    },
+    {
+      "path": "pages/product/index",
+      "style": { "navigationBarTitleText": "商品目录" }
+    },
+    {
+      "path": "pages/product/detail",
+      "style": { "navigationBarTitleText": "商品详情" }
+    },
+    {
+      "path": "pages/order/index",
+      "style": { "navigationBarTitleText": "我的订单" }
+    },
+    {
+      "path": "pages/notification/index",
+      "style": { "navigationBarTitleText": "消息通知" }
+    },
+    {
+      "path": "pages/aftersale/index",
+      "style": { "navigationBarTitleText": "售后" }
+    },
+    {
+      "path": "pages/cart/index",
+      "style": { "navigationBarTitleText": "购物车" }
+    },
+    {
+      "path": "pages/forum/index",
+      "style": { "navigationBarTitleText": "美甲墙" }
+    }
+  ],
+  "subPackages": [
+    {
+      "root": "pages-sub",
+      "pages": [
+        { "path": "identity/index", "style": { "navigationBarTitleText": "账号绑定" } },
+        { "path": "merge/index", "style": { "navigationBarTitleText": "账号合并" } },
+        { "path": "address/edit", "style": { "navigationBarTitleText": "编辑地址" } },
+        { "path": "hand-profile/version", "style": { "navigationBarTitleText": "版本确认" } },
+        { "path": "design/session", "style": { "navigationBarTitleText": "设计会话" } },
+        { "path": "order/create", "style": { "navigationBarTitleText": "确认下单" } },
+        { "path": "order/detail", "style": { "navigationBarTitleText": "订单详情" } },
+        { "path": "chat/index", "style": { "navigationBarTitleText": "24h AI 智能客服" } },
+        { "path": "payment/index", "style": { "navigationBarTitleText": "支付" } },
+        { "path": "aftersale/apply", "style": { "navigationBarTitleText": "申请售后" } },
+        { "path": "aftersale/detail", "style": { "navigationBarTitleText": "售后详情" } },
+        { "path": "experience/index", "style": { "navigationBarTitleText": "3D 体验" } },
+        { "path": "experience/webview", "style": { "navigationBarTitleText": "3D 预览" } },
+        { "path": "forum/detail", "style": { "navigationBarTitleText": "美甲笔记详情" } },
+        { "path": "forum/publish", "style": { "navigationBarTitleText": "发布美甲笔记" } },
+        { "path": "favorites/index", "style": { "navigationBarTitleText": "我的收藏" } },
+        { "path": "history/index", "style": { "navigationBarTitleText": "试戴与浏览历史" } },
+        { "path": "profile/edit", "style": { "navigationBarTitleText": "编辑个人资料" } },
+        { "path": "ai-works/index", "style": { "navigationBarTitleText": "我的 AI 作品" } }
+      ]
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "湖湘非遗定制穿戴甲",
+    "navigationBarBackgroundColor": "#ffffff",
+    "backgroundColor": "#f6f6f6"
+  }
+}

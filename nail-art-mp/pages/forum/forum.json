@@ -1,0 +1,9 @@
+{
+  "navigationStyle": "custom",
+  "enablePullDownRefresh": true,
+  "onReachBottomDistance": 80,
+  "backgroundTextStyle": "dark",
+  "usingComponents": {
+    "lumi-loader": "/components/lumi-loader/index"
+  }
+}

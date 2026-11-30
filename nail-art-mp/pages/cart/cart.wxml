@@ -1,0 +1,210 @@
+<view class="page-cart">
+  <!-- 暖瓷香槟氛围柔光 -->
+  <view class="bag-ambient-a"></view>
+  <view class="bag-ambient-b"></view>
+
+  <!-- 1. 顶部磨砂琉璃导航栏（与微信胶囊精确对齐） -->
+  <view class="bag-sticky-header" style="padding-top: {{navPaddingTop}}px;">
+    <view class="bag-nav-row" style="height: {{navBarHeight}}px;">
+      <view class="bag-back-btn" hover-class="bag-press-sm" hover-stay-time="80" aria-role="button" aria-label="返回上一页" bindtap="goBack">
+        <image class="bag-back-ico" src="{{icons.back}}" mode="aspectFit" />
+      </view>
+      <view class="bag-title-group">
+        <text class="bag-title">购物袋</text>
+        <text wx:if="{{totalCount > 0}}" class="bag-count-pill">{{totalCount}}</text>
+      </view>
+    </view>
+
+    <!-- 二级精品眉标与清空操作 -->
+    <view class="bag-sub-bar">
+      <view class="bag-eyebrow-wrap">
+        <view class="bag-gold-dot"></view>
+        <text class="bag-eyebrow">LUMI ATELIER · 私人定制清单</text>
+      </view>
+      <view
+        wx:if="{{cartItems.length > 0}}"
+        class="bag-clear-pill"
+        hover-class="bag-press-sm"
+        aria-role="button"
+        aria-label="清空购物袋"
+        bindtap="clearCart"
+      >
+        <image class="bag-clear-ico" src="{{icons.trash}}" mode="aspectFit" />
+        <text class="bag-clear-txt">清空</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 2. 高定履约、收件档案与手寸卡片 -->
+  <view class="px-28 mt-18 bag-section-z">
+    <view class="concierge-card">
+      <!-- 2.1 工坊履约承诺 -->
+      <view class="conc-row conc-border" hover-class="conc-row-press" aria-role="button" bindtap="showDeliveryInfo">
+        <view class="conc-ico-well">
+          <image class="conc-ico" src="{{icons.spark}}" mode="aspectFit" />
+        </view>
+        <view class="conc-body">
+          <text class="conc-main">长沙非遗工坊 · 48h 精雕发出</text>
+          <text class="conc-sub">顺丰防震礼盒包邮 · 附赠果冻胶工具包</text>
+        </view>
+        <text class="conc-arrow">›</text>
+      </view>
+
+      <!-- 2.2 收件人地址 -->
+      <view class="conc-row conc-border" hover-class="conc-row-press" aria-role="button" bindtap="openAddressBook">
+        <view class="conc-ico-well">
+          <image class="conc-ico" src="{{icons.pin}}" mode="aspectFit" />
+        </view>
+        <view class="conc-body">
+          <text wx:if="{{userAddress}}" class="conc-main">{{recipient || '收件人'}}{{phone ? ' · ' + phone : ''}}</text>
+          <text wx:else class="conc-main conc-warn">完善收件地址与联系方式</text>
+          <text class="conc-sub conc-ellipsis">{{userAddress || '点击进入高奢地址簿选择或新增地址'}}</text>
+        </view>
+        <view class="conc-wx-pill" hover-class="bag-press-sm" catchtap="openAddressBook">选择地址</view>
+      </view>
+
+      <!-- 2.3 手寸定制档案 -->
+      <view class="conc-row" hover-class="conc-row-press" aria-role="button" bindtap="goEditAddress">
+        <view class="conc-ico-well">
+          <image class="conc-ico" src="{{icons.ruler}}" mode="aspectFit" />
+        </view>
+        <view class="conc-body">
+          <text class="conc-main">手寸定制档案</text>
+          <text class="conc-sub conc-size-val">{{nailSize}}</text>
+        </view>
+        <text class="conc-edit-link">修改 ›</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 3. 购物袋高定单品列表 -->
+  <view class="px-28 mt-22 bag-section-z">
+    <view wx:if="{{loadError && cartItems.length === 0}}" class="bag-empty-card">
+      <text class="bag-empty-title">购物袋加载失败</text>
+      <text class="bag-empty-desc">{{loadError}}</text>
+      <view class="bag-empty-actions">
+        <view class="bag-cta-obsidian" hover-class="bag-press-sm" aria-role="button" bindtap="retryCart">重新加载</view>
+      </view>
+    </view>
+
+    <view wx:elif="{{cartItems.length === 0 && !loading}}" class="bag-empty-card">
+      <view class="bag-empty-ring">
+        <image class="bag-empty-ico" src="{{icons.bag}}" mode="aspectFit" />
+      </view>
+      <text class="bag-empty-title">购物袋尚在留白</text>
+      <text class="bag-empty-desc">甄选当季非遗手工穿戴甲，或前往 AI 工坊定制独一无二的指尖作品</text>
+      <view class="bag-empty-actions">
+        <view class="bag-cta-obsidian" hover-class="bag-press-sm" aria-role="button" bindtap="goShop">探索高定款式</view>
+        <view class="bag-cta-ghost" hover-class="bag-press-sm" aria-role="button" bindtap="goAiStudio">AI 灵感定制</view>
+      </view>
+    </view>
+
+    <view wx:elif="{{cartItems.length > 0}}" class="bag-items-stack">
+      <view
+        wx:for="{{cartItems}}"
+        wx:key="id"
+        class="bag-item-card {{item.checked ? '' : 'bag-item-muted'}}"
+      >
+        <!-- 勾选圆环 -->
+        <view class="bag-check-hit" aria-role="button" aria-label="勾选商品" data-id="{{item.id}}" bindtap="toggleItemCheck">
+          <view class="bag-check-ring {{item.checked ? 'bag-check-on' : ''}}">
+            <image wx:if="{{item.checked}}" class="bag-check-svg" src="{{icons.checkGold}}" mode="aspectFit" />
+          </view>
+        </view>
+
+        <!-- 画廊装裱缩略图 -->
+        <view class="bag-thumb-frame" data-id="{{item.productId}}" bindtap="openProductDetail">
+          <image class="bag-thumb-img" src="{{item.image}}" mode="aspectFill" lazy-load="true" />
+        </view>
+
+        <!-- 商品详情与步进器 -->
+        <view class="bag-item-main">
+          <view class="bag-item-top">
+            <view class="bag-item-titles" data-id="{{item.productId}}" bindtap="openProductDetail">
+              <text class="bag-item-name">{{item.name}}</text>
+              <view class="bag-spec-row">
+                <text class="bag-spec-pill">{{item.spec}}</text>
+                <text class="bag-gift-note">赠礼盒</text>
+              </view>
+            </view>
+            <view
+              class="bag-del-btn"
+              hover-class="bag-press-sm"
+              aria-role="button"
+              aria-label="移出此商品"
+              data-id="{{item.id}}"
+              bindtap="removeSingleItem"
+            >
+              <image class="bag-del-ico" src="{{icons.close}}" mode="aspectFit" />
+            </view>
+          </view>
+
+          <view class="bag-item-bottom">
+            <view class="bag-price-wrap">
+              <text class="bag-p-sym">¥</text>
+              <text class="bag-p-int">{{item.priceInt}}</text>
+              <text class="bag-p-dec">{{item.priceDec}}</text>
+            </view>
+
+            <view class="bag-stepper">
+              <view class="bag-step-btn" hover-class="bag-press-sm" aria-role="button" aria-label="减少数量" data-id="{{item.id}}" bindtap="minusItem">−</view>
+              <text class="bag-step-num">{{item.qty}}</text>
+              <view class="bag-step-btn bag-step-plus" hover-class="bag-press-sm" aria-role="button" aria-label="增加数量" data-id="{{item.id}}" bindtap="plusItem">+</view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 高定礼遇保障条（沉淀页面节奏与仪式感） -->
+    <view wx:if="{{cartItems.length > 0}}" class="atelier-pledge-bar">
+      <view class="pledge-item">
+        <view class="pledge-dot"></view>
+        <text class="pledge-txt">纯手工精雕</text>
+      </view>
+      <view class="pledge-sep"></view>
+      <view class="pledge-item">
+        <view class="pledge-dot"></view>
+        <text class="pledge-txt">一甲一码定制</text>
+      </view>
+      <view class="pledge-sep"></view>
+      <view class="pledge-item">
+        <view class="pledge-dot"></view>
+        <text class="pledge-txt">7日无忧微调</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 4. 底部磨砂琉璃结算坞 -->
+  <view class="bag-checkout-dock">
+    <view class="dock-summary-row">
+      <view class="dock-select-all" aria-role="button" bindtap="toggleAllCheck">
+        <view class="bag-check-ring {{allChecked && cartItems.length > 0 ? 'bag-check-on' : ''}}">
+          <image wx:if="{{allChecked && cartItems.length > 0}}" class="bag-check-svg" src="{{icons.checkGold}}" mode="aspectFit" />
+        </view>
+        <text class="dock-all-txt">全选</text>
+        <text wx:if="{{checkedCount > 0}}" class="dock-sel-sub">已选 {{checkedCount}} 件</text>
+      </view>
+
+      <view class="dock-total-col">
+        <view class="dock-total-line">
+          <text class="dock-total-lbl">合计</text>
+          <text class="dock-total-sym">¥</text>
+          <text class="dock-total-int">{{totalInt}}</text>
+          <text class="dock-total-dec">{{totalDec}}</text>
+        </view>
+        <text class="dock-ship-tip">已享顺丰礼盒包邮</text>
+      </view>
+    </view>
+
+    <view
+      class="dock-submit-btn {{checkedCount === 0 ? 'dock-submit-disabled' : ''}}"
+      hover-class="bag-press-btn"
+      hover-stay-time="90"
+      aria-role="button"
+      bindtap="handleCheckout"
+    >
+      <text class="dock-submit-txt">{{submitting ? '正在提交高定订单...' : (checkedCount > 0 ? '确认手寸并去结算' : '请先勾选定制款式')}}</text>
+    </view>
+  </view>
+</view>

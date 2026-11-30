@@ -1,0 +1,30 @@
+{
+  "name": "湖湘非遗AI定制穿戴甲",
+  "appid": "",
+  "description": "消费者端（微信小程序 + H5）",
+  "versionName": "0.1.0",
+  "versionCode": "100",
+  "transformPx": false,
+  "vueVersion": "3",
+  "app-plus": {
+    "usingComponents": true,
+    "nvueStyleCompiler": "uni-app",
+    "compilerVersion": 3
+  },
+  "quickapp": {},
+  "mp-weixin": {
+    "appid": "",
+    "setting": {
+      "urlCheck": false,
+      "es6": true,
+      "minified": true
+    },
+    "usingComponents": true
+  },
+  "h5": {
+    "title": "湖湘非遗AI定制穿戴甲",
+    "router": {
+      "mode": "hash"
+    }
+  }
+}

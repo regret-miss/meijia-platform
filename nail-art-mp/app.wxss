@@ -1,0 +1,175 @@
+/* LUMI NAIL 统一高定暖瓷设计令牌体系 (Warm Porcelain Design System) */
+page {
+  /* 表面与画布 */
+  --bg-canvas: #F7F6F2;
+  --surface-card: #FFFFFF;
+  --surface-subtle: #F4F5F3;
+  --surface-muted: #EFECE4;
+
+  /* 墨色与字色层级 */
+  --ink-primary: #181C19;
+  --ink-strong: #1E2328;
+  --ink-secondary: #5B6460;
+  --ink-muted: #7A827D;
+  --ink-on-dark: #FFFFFF;
+
+  /* 品牌强调与语义色 */
+  --accent-obsidian: #171513;
+  --accent-gold: #B38E52;
+  --accent-gold-soft: #F5EFE3;
+  --accent-jade: #237A3E;
+  --accent-jade-soft: #EAF7E8;
+  --accent-terracotta: #E06336;
+  --accent-crimson: #FF2442;
+  --accent-danger: #E04F4F;
+
+  /* 边框、圆角、阴影 */
+  --border-hairline: rgba(24, 28, 25, 0.06);
+  --border-control: #D5DCE2;
+  --shadow-card: 0 8rpx 24rpx rgba(20, 26, 22, 0.04);
+  --shadow-float: 0 12rpx 36rpx rgba(20, 26, 22, 0.09);
+  --radius-sm: 16rpx;
+  --radius-md: 24rpx;
+  --radius-lg: 32rpx;
+  --radius-pill: 999rpx;
+
+  /* 字阶（严格遵守移动端中文可读底线 >= 22rpx） */
+  --text-xs: 22rpx;
+  --text-sm: 24rpx;
+  --text-base: 26rpx;
+  --text-md: 28rpx;
+  --text-lg: 34rpx;
+  --text-xl: 42rpx;
+
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  font-size: var(--text-base);
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+}
+
+view,
+text,
+scroll-view,
+input,
+textarea,
+button,
+image {
+  box-sizing: border-box;
+}
+
+button::after {
+  border: none;
+}
+
+.px-28 {
+  padding-left: 28rpx;
+  padding-right: 28rpx;
+}
+.mt-4 { margin-top: 4rpx; }
+.mt-12 { margin-top: 12rpx; }
+.mt-14 { margin-top: 14rpx; }
+.mt-18 { margin-top: 18rpx; }
+.mt-22 { margin-top: 22rpx; }
+.mt-24 { margin-top: 24rpx; }
+.mt-28 { margin-top: 28rpx; }
+
+/* 统一按压微反馈 */
+.pressable-hover {
+  opacity: 0.86;
+  transform: scale(0.985);
+}
+
+/* 共享空态 / 错误重试卡片 */
+.state-card {
+  text-align: center;
+  padding: 76rpx 36rpx;
+  background-color: var(--surface-card);
+  border-radius: var(--radius-lg);
+  border: 1rpx solid var(--border-hairline);
+  box-shadow: var(--shadow-card);
+}
+
+.state-title {
+  display: block;
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.state-desc {
+  display: block;
+  margin-top: 12rpx;
+  font-size: var(--text-xs);
+  line-height: 1.55;
+  color: var(--ink-muted);
+}
+
+.state-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 28rpx;
+  min-height: 76rpx;
+  padding: 0 44rpx;
+  border-radius: var(--radius-pill);
+  background-color: var(--accent-obsidian);
+  color: var(--ink-on-dark);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+/* 共享双列骨架占位 */
+.skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20rpx;
+}
+
+.skeleton-card {
+  background-color: var(--surface-card);
+  border-radius: var(--radius-md);
+  padding: 16rpx 16rpx 22rpx;
+  border: 1rpx solid var(--border-hairline);
+}
+
+.skeleton-media {
+  width: 100%;
+  height: 230rpx;
+  border-radius: 20rpx;
+  background: linear-gradient(90deg, #EFECE4 25%, #F7F5EF 50%, #EFECE4 75%);
+  background-size: 200% 100%;
+  animation: lumi-shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton-line {
+  height: 26rpx;
+  margin-top: 16rpx;
+  border-radius: 12rpx;
+  background: linear-gradient(90deg, #EFECE4 25%, #F7F5EF 50%, #EFECE4 75%);
+  background-size: 200% 100%;
+  animation: lumi-shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton-line-sm {
+  width: 65%;
+  height: 22rpx;
+  margin-top: 10rpx;
+}
+
+@keyframes lumi-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* 尊重系统减弱动效偏好 */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-media,
+  .skeleton-line {
+    animation: none !important;
+  }
+  .pressable-hover {
+    transform: none !important;
+  }
+}

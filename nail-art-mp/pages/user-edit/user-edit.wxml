@@ -1,0 +1,209 @@
+<view class="page-user-edit">
+  <!-- 1. 极简吸顶磨砂导航栏（与微信胶囊水平齐平） -->
+  <view class="edit-header" style="padding-top: {{navPaddingTop}}px;">
+    <view class="nav-row" style="height: {{navBarHeight}}px;">
+      <view class="back-btn" bindtap="goBack">
+        <image class="back-ico" src="{{svg.chevronLeftBlack}}" mode="aspectFit" />
+      </view>
+      <text class="nav-title">个人档案</text>
+      <view class="nav-placeholder"></view>
+    </view>
+  </view>
+
+  <!-- 2. 极简高奢头像区（无遮挡贴纸、细描边预设圆章） -->
+  <view class="px-32 mt-20">
+    <view class="lux-card avatar-card">
+      <view class="av-wrap" bindtap="chooseLocalAvatar">
+        <image class="av-main" src="{{form.avatar}}" mode="aspectFill" lazy-load="true" />
+      </view>
+
+      <view class="av-right-col">
+        <view class="av-head-line">
+          <text class="av-title">头像形象</text>
+          <view style="display:flex;align-items:center;gap:16rpx;">
+            <button
+              style="margin:0;padding:0;background:transparent;border:none;line-height:1.2;font-size:24rpx;color:#1E6B3A;font-weight:600;"
+              open-type="chooseAvatar"
+              bindchooseavatar="onChooseWeChatAvatar"
+            >微信头像</button>
+            <text class="av-upload-link" bindtap="chooseLocalAvatar">相册上传 ›</text>
+          </view>
+        </view>
+        <view class="preset-av-row">
+          <view
+            wx:for="{{presetAvatars}}"
+            wx:key="*this"
+            class="preset-av-item {{form.avatar === item ? 'preset-av-active' : ''}}"
+            data-url="{{item}}"
+            bindtap="selectPresetAvatar"
+          >
+            <image class="preset-av-img" src="{{item}}" mode="aspectFill" lazy-load="true" />
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 3. 基础资料（细线分隔、零视觉噪音） -->
+  <view class="px-32 mt-22">
+    <view class="lux-card">
+      <view class="card-sec-head">
+        <text class="card-section-title">基础资料</text>
+        <text class="card-sec-hint">同步至订单收货信息</text>
+      </view>
+
+      <view class="field-row">
+        <text class="field-label">昵称</text>
+        <input
+          class="field-input"
+          type="nickname"
+          maxlength="20"
+          value="{{form.nickname}}"
+          placeholder="点击填入微信昵称或手动输入"
+          placeholder-class="field-placeholder"
+          bindinput="onNicknameInput"
+          bindblur="onNicknameInput"
+        />
+      </view>
+
+      <view class="field-row">
+        <text class="field-label">性别</text>
+        <view class="pill-group">
+          <view
+            wx:for="{{genderOptions}}"
+            wx:key="*this"
+            class="lux-pill {{form.gender === item ? 'lux-pill-active' : ''}}"
+            data-val="{{item}}"
+            bindtap="selectGender"
+          >
+            {{item}}
+          </view>
+        </view>
+      </view>
+
+      <view class="field-row">
+        <text class="field-label">联系电话</text>
+        <input
+          class="field-input"
+          type="number"
+          maxlength="11"
+          value="{{form.phone}}"
+          placeholder="11位手机号（接收发货通知）"
+          placeholder-class="field-placeholder"
+          bindinput="onPhoneInput"
+        />
+      </view>
+
+      <view class="field-row">
+        <text class="field-label">收货地址</text>
+        <input
+          class="field-input"
+          type="text"
+          maxlength="120"
+          value="{{form.address}}"
+          placeholder="点击右侧导入微信地址或手动填写"
+          placeholder-class="field-placeholder"
+          bindinput="onAddressInput"
+        />
+        <text class="wx-addr-link" bindtap="importWeChatAddress">微信导入</text>
+      </view>
+
+      <view class="field-row no-border">
+        <text class="field-label">个性签名</text>
+        <input
+          class="field-input"
+          type="text"
+          maxlength="60"
+          value="{{form.bio}}"
+          placeholder="写一句指尖美学宣言"
+          placeholder-class="field-placeholder"
+          bindinput="onBioInput"
+        />
+      </view>
+    </view>
+  </view>
+
+  <!-- 4. 手寸与美学档案（支持 1 分钟测量指南 + 自定义五指毫米） -->
+  <view class="px-32 mt-22">
+    <view class="lux-card">
+      <view class="card-sec-head">
+        <text class="card-section-title">手寸与美学档案</text>
+        <text class="measure-guide-link" bindtap="openMeasureGuide">1分钟测量指南 ›</text>
+      </view>
+
+      <view class="block-field">
+        <view class="block-label-row">
+          <text class="block-label">穿戴甲尺码（拇指至小指）</text>
+          <text class="custom-toggle-link" bindtap="enableCustomSize">{{customSizeMode ? '已启用自定义' : '+ 自定义五指'}}</text>
+        </view>
+        <view class="size-grid">
+          <view
+            wx:for="{{sizeOptions}}"
+            wx:key="value"
+            class="size-chip {{!customSizeMode && form.nailSize === item.value ? 'size-chip-active' : ''}}"
+            data-val="{{item.value}}"
+            bindtap="selectSize"
+          >
+            <text class="size-code">{{item.code}}</text>
+            <text class="size-mm">{{item.mm}}</text>
+          </view>
+        </view>
+
+        <view wx:if="{{customSizeMode}}" class="custom-mm-box">
+          <text class="custom-mm-hint">输入五指最宽处毫米数（6~22 mm），工坊按实测精确配片：</text>
+          <view class="custom-mm-grid">
+            <view wx:for="{{fingerLabels}}" wx:key="*this" class="mm-cell">
+              <text class="mm-lbl">{{item}}</text>
+              <input
+                class="mm-inp"
+                type="digit"
+                maxlength="4"
+                value="{{customMm[index]}}"
+                data-idx="{{index}}"
+                bindinput="onCustomMmInput"
+              />
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="block-field">
+        <text class="block-label">偏好甲型</text>
+        <view class="option-grid-5">
+          <view
+            wx:for="{{shapeOptions}}"
+            wx:key="*this"
+            class="lux-option {{form.preferredShape === item ? 'lux-option-active' : ''}}"
+            data-val="{{item}}"
+            bindtap="selectShape"
+          >
+            {{item}}
+          </view>
+        </view>
+      </view>
+
+      <view class="block-field">
+        <text class="block-label">手部肤色（AI 显白推荐参考）</text>
+        <view class="option-grid-4">
+          <view
+            wx:for="{{skinOptions}}"
+            wx:key="*this"
+            class="lux-option {{form.skinTone === item ? 'lux-option-active' : ''}}"
+            data-val="{{item}}"
+            bindtap="selectSkin"
+          >
+            {{item}}
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 5. 唯一视觉焦点：底部曜石黑极简保存钮 -->
+  <view class="bottom-save-bar">
+    <view class="save-lux-btn" bindtap="saveProfile">保存档案</view>
+    <view wx:if="{{wechatAuthorized}}" style="margin-top:20rpx;text-align:center;">
+      <text style="font-size:24rpx;color:#8E8579;padding:8rpx 24rpx;" bindtap="handleLogout">退出当前微信登录</text>
+    </view>
+  </view>
+</view>

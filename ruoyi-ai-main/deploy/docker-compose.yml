@@ -1,0 +1,92 @@
+# P0 单机部署编排：MySQL 8 + Redis + 应用 + Prometheus + Grafana
+# 用法：
+#   1. 准备 ./config/application-prod.yml（从可运行环境的 prod 配置复制，改数据库/Redis 指向下方服务名；
+#      并确保 spring.boot.admin.client.username/password 已配置——actuator 走 HTTP Basic）
+#   2. 创建 Prometheus 抓取密码文件：echo -n '你的monitor密码' > deploy/prometheus/monitor.password
+#   3. docker compose up -d --build
+#   4. 首次启动前先对空库执行 docs/script/sql 全量迁移（V001 至最新）
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: nail-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change-me}
+      TZ: Asia/Shanghai
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_general_ci
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD:-change-me}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis/redis-stack-server:7.4.0-v1
+    container_name: nail-redis
+    command: redis-stack-server --appendonly yes --requirepass ${REDIS_PASSWORD:-change-me}
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+
+  app:
+    build:
+      context: ../ruoyi-admin
+      dockerfile: Dockerfile
+    container_name: nail-app
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      # Dockerfile 默认 SERVER_PORT=8080，这里显式对齐 6039（compose 端口映射与 Prometheus 抓取都按 6039）
+      SERVER_PORT: 6039
+      # 让 Spring 读取挂载进来的外部配置（默认 config location 不含根目录挂载文件）
+      SPRING_CONFIG_ADDITIONAL_LOCATION: file:/application-prod.yml
+      # 安全密钥（无默认值：缺失时容器启动即失败，避免弱密钥上线）
+      MONITOR_USERNAME: ${MONITOR_USERNAME}
+      MONITOR_PASSWORD: ${MONITOR_PASSWORD}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JAVA_OPTS: -Xms1g -Xmx2g
+      TZ: Asia/Shanghai
+    ports:
+      - "6039:6039"
+    volumes:
+      - ./config/application-prod.yml:/application-prod.yml:ro
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    container_name: nail-prometheus
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - ./prometheus/monitor.password:/etc/prometheus/monitor.password:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.1.0
+    container_name: nail-grafana
+    depends_on:
+      - prometheus
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-change-me}
+    volumes:
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3000:3000"
+    restart: unless-stopped
+
+volumes:
+  mysql-data:
+  redis-data:
+  prometheus-data:
+  grafana-data:

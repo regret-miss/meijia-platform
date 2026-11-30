@@ -1,0 +1,111 @@
+<view class="page-messages">
+  <!-- 1. 极简磨砂吸顶导航栏（与微信胶囊严格齐平，标题绝对居中，状态栏文字清晰可读） -->
+  <view class="msg-sticky-header" style="padding-top: {{navPaddingTop}}px;">
+    <view class="msg-nav-row" style="height: {{navBarHeight}}px;">
+      <view class="nav-back-btn" hover-class="pressable-hover" aria-role="button" aria-label="返回上一页" bindtap="goBack">
+        <image class="nav-back-ico" src="{{icons.back}}" mode="aspectFit" />
+      </view>
+      <text class="nav-title">消息中心</text>
+      <view class="nav-spacer"></view>
+    </view>
+
+    <!-- 极细下划线分类栏 + 仅在有未读时呈现「全部已读」 -->
+    <view class="msg-subbar">
+      <view class="msg-tabs">
+        <view
+          wx:for="{{tabs}}"
+          wx:key="key"
+          class="msg-tab {{activeTab === item.key ? 'msg-tab-active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="selectTab"
+        >
+          <text class="msg-tab-txt">{{item.label}}</text>
+          <view wx:if="{{activeTab === item.key}}" class="msg-tab-line"></view>
+        </view>
+      </view>
+
+      <view
+        wx:if="{{unreadCount > 0}}"
+        class="read-all-action"
+        hover-class="pressable-hover"
+        aria-role="button"
+        bindtap="markAllRead"
+      >
+        <image class="read-all-ico" src="{{icons.checkAll}}" mode="aspectFit" />
+        <text class="read-all-txt">全部已读</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 2. 消息主体区 -->
+  <view class="msg-container">
+    <!-- 未读摘要细条 -->
+    <view wx:if="{{unreadCount > 0 && !loading}}" class="unread-summary-strip">
+      <view class="us-dot"></view>
+      <text class="us-txt">你有 {{unreadCount}} 条未读工坊动态</text>
+    </view>
+
+    <!-- 骨架屏 -->
+    <view wx:if="{{loading}}" class="msg-skeleton-list">
+      <view class="msg-skeleton-card" wx:for="{{[1, 2, 3]}}" wx:key="*this">
+        <view class="sk-row">
+          <view class="sk-pill"></view>
+          <view class="sk-time"></view>
+        </view>
+        <view class="sk-line w-70"></view>
+        <view class="sk-line w-92"></view>
+      </view>
+    </view>
+
+    <!-- 异常重试态 -->
+    <view wx:elif="{{loadError}}" class="msg-state-card">
+      <image class="state-emblem" src="{{icons.emptyBell}}" mode="aspectFit" />
+      <text class="msg-state-title">消息同步受阻</text>
+      <text class="msg-state-desc">{{loadError}}</text>
+      <view class="msg-state-actions">
+        <view class="btn-obsidian" hover-class="pressable-hover" bindtap="retryLoad">重新加载</view>
+      </view>
+    </view>
+
+    <!-- 高奢安静空态 -->
+    <view wx:elif="{{filteredMessages.length === 0}}" class="msg-state-card">
+      <view class="state-emblem-ring">
+        <image class="state-emblem" src="{{icons.emptyBell}}" mode="aspectFit" />
+      </view>
+      <text class="msg-state-title">{{activeTab === 'all' ? '暂无工坊消息' : '该分类暂无动态'}}</text>
+      <text class="msg-state-desc">你的高定订单制作进度、顺丰发货追踪、售后审核结果与当季新款上新，都将在此第一时间同步。</text>
+      <view class="msg-state-actions">
+        <view class="btn-hairline" hover-class="pressable-hover" bindtap="goOrders">查看我的订单</view>
+        <view class="btn-obsidian" hover-class="pressable-hover" bindtap="goShop">逛逛高定展厅</view>
+      </view>
+    </view>
+
+    <!-- 真实消息卡片列表 -->
+    <view wx:else class="msg-list">
+      <view
+        wx:for="{{filteredMessages}}"
+        wx:key="id"
+        class="msg-card {{item.unread ? 'msg-card-unread' : ''}}"
+        hover-class="pressable-hover"
+        data-id="{{item.id}}"
+        bindtap="tapMessage"
+      >
+        <view class="msg-card-head">
+          <view class="msg-head-left">
+            <view wx:if="{{item.unread}}" class="msg-unread-dot"></view>
+            <text class="msg-type-tag tag-{{item.filterKey}}">{{item.typeLabel}}</text>
+          </view>
+          <text class="msg-time">{{item.time}}</text>
+        </view>
+
+        <text class="msg-title">{{item.title}}</text>
+        <text class="msg-content">{{item.content}}</text>
+
+        <view wx:if="{{item.ctaLabel}}" class="msg-card-foot">
+          <text class="msg-cta-txt">{{item.ctaLabel}}</text>
+          <image class="msg-cta-ico" src="{{icons.chevron}}" mode="aspectFit" />
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

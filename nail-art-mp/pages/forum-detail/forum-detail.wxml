@@ -1,0 +1,396 @@
+<view class="page-xhs-detail" wx:if="{{post}}">
+  <!-- 顶部留白，动态避开系统状态栏与右上角小程序胶囊 -->
+  <view class="header-top-spacer" style="height: {{headerTopPx}}px;"></view>
+
+  <!-- 1. 笔记顶部固定作者栏 -->
+  <view class="xhs-author-navbar">
+    <view class="nav-left-group">
+      <view class="back-tap-area" hover-class="btn-press-scale" hover-stay-time="100" aria-role="button" aria-label="返回上一页" bindtap="goBack">
+        <image class="nav-back-ico" src="{{svg.chevronLeftBlack}}" mode="aspectFit" />
+      </view>
+      <image class="author-nav-avatar" src="{{post.avatar}}" mode="aspectFill" lazy-load="true" />
+      <text class="author-nav-name">{{post.author}}</text>
+    </view>
+
+    <view class="nav-right-group">
+      <view
+        class="follow-outline-pill {{isFollowed ? 'followed-state' : ''}} {{followBurst ? 'btn-pop-anim' : ''}}"
+        hover-class="btn-press-scale"
+        hover-stay-time="100"
+        bindtap="toggleFollow"
+      >
+        <text class="follow-pill-txt">{{isFollowed ? '已关注' : '+ 关注'}}</text>
+      </view>
+      <button class="share-tap-area share-reset-btn" hover-class="btn-press-scale" open-type="share">
+        <image class="nav-share-ico" src="{{svg.xhsShareArrow}}" mode="aspectFit" />
+      </button>
+    </view>
+  </view>
+
+  <!-- 2. 笔记大图轮播展板 + 下方小红书红灰双圆点指示器 -->
+  <view class="media-carousel-section">
+    <swiper
+      class="xhs-swiper"
+      current="{{currentSlide}}"
+      bindchange="onSwiperChange"
+      circular="true"
+    >
+      <swiper-item wx:for="{{slides}}" wx:key="*this">
+        <image class="slide-poster-img" src="{{item}}" mode="aspectFill" data-url="{{item}}" bindtap="previewSlide" lazy-load="true" />
+      </swiper-item>
+    </swiper>
+
+    <view wx:if="{{slides.length > 1}}" class="xhs-dots-row">
+      <view
+        wx:for="{{slides}}"
+        wx:key="*this"
+        class="xhs-dot {{currentSlide === index ? 'xhs-dot-active' : ''}}"
+      ></view>
+    </view>
+  </view>
+
+  <!-- 3. 笔记正文区 -->
+  <view class="note-article-body">
+    <text class="note-main-h1">{{post.title}}</text>
+    <text class="note-p">{{post.content}}</text>
+
+    <!-- 关联心仪商品快捷跳转卡 -->
+    <view wx:if="{{post.linkedProductId}}" class="linked-goods-mini-card" hover-class="card-press-soft" hover-stay-time="100" bindtap="openLinkedProduct">
+      <image class="lg-thumb" src="{{post.linkedProductThumb}}" mode="aspectFill" lazy-load="true" />
+      <view class="lg-info">
+        <text class="lg-tag">笔记同款心仪商品</text>
+        <text class="lg-title">{{post.linkedProductName}}</text>
+      </view>
+      <view class="lg-right">
+        <text class="lg-price">¥{{post.linkedProductPrice}}</text>
+        <text class="lg-btn">看商品 ›</text>
+      </view>
+    </view>
+
+    <!-- 一键用本篇帖子图当参考图去 AI 改款定制 -->
+    <view class="post-to-ai-card" hover-class="pressable-hover" aria-role="button" bindtap="usePostAsAiRef">
+      <view class="p2a-left">
+        <text class="p2a-badge">AI 改款</text>
+        <text class="p2a-txt">喜欢这组款式？用此图当参考图生成你的专属穿戴甲</text>
+      </view>
+      <text class="p2a-go">去改款 ›</text>
+    </view>
+
+    <!-- 蓝色 # 话题标签群 -->
+    <view class="hashtags-wrap">
+      <text
+        wx:for="{{hashtags}}"
+        wx:key="*this"
+        class="blue-hashtag"
+        data-topic="{{item}}"
+        bindtap="goSearchTopic"
+      >{{item}}</text>
+    </view>
+
+    <!-- 「猜你想搜」灰底圆角胶囊 -->
+    <view
+      class="guess-search-pill"
+      hover-class="btn-press-scale"
+      hover-stay-time="100"
+      data-keyword="{{post.linkedProductName || post.topicTag || '手工高定穿戴甲'}}"
+      bindtap="goSearchTopic"
+    >
+      <image class="gs-mag-ico" src="{{svg.searchGray}}" mode="aspectFit" />
+      <text class="gs-label">猜你想搜</text>
+      <text class="gs-keyword">{{post.linkedProductName || post.topicTag || '手工高定穿戴甲'}}</text>
+    </view>
+
+    <!-- 发布时间 & 不喜欢按钮 -->
+    <view class="meta-dislike-row">
+      <text class="edit-time-loc">发布于 {{post.time || '刚刚'}}</text>
+      <view class="dislike-pill-btn" hover-class="btn-press-scale" hover-stay-time="100" bindtap="handleDislike">
+        <image class="dislike-face-ico" src="{{svg.dislikeFaceGray}}" mode="aspectFit" />
+        <text class="dislike-txt">不喜欢</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 4. 精修小红书评论区（严格居中对齐，零换行空洞，点击输入统一唤起吸键盘弹层） -->
+  <view id="comment-section" class="comment-area-section">
+    <!-- 4.1 评论区头部：左侧总评论数（含回复） + 右侧丝滑分段「最热 | 最新」 -->
+    <view class="comment-header-bar">
+      <text class="comment-total-title">共 {{totalCommentCount}} 条评论</text>
+      <view wx:if="{{post.comments && post.comments.length > 0}}" class="sort-switch-pill">
+        <view
+          class="sort-opt {{commentSort === 'hot' ? 'sort-opt-active' : ''}}"
+          hover-class="btn-press-soft"
+          data-sort="hot"
+          bindtap="switchCommentSort"
+        >
+          <text class="sort-opt-txt">最热</text>
+        </view>
+        <view
+          class="sort-opt {{commentSort === 'latest' ? 'sort-opt-active' : ''}}"
+          hover-class="btn-press-soft"
+          data-sort="latest"
+          bindtap="switchCommentSort"
+        >
+          <text class="sort-opt-txt">最新</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 4.2 评论区顶部轻量触发条（点击自动弹出键盘输入弹层，不再双输入框打架） -->
+    <view class="inline-comment-composer">
+      <view class="inline-comment-bar">
+        <image class="my-mini-avatar" src="{{myAvatar}}" mode="aspectFill" lazy-load="true" />
+        <view class="gray-idea-capsule" hover-class="btn-press-soft" hover-stay-time="80" bindtap="openComposer">
+          <text class="idea-placeholder {{commentText ? 'idea-has-text' : ''}}">{{commentText || (replyTargetName ? '回复 @' + replyTargetName + '：' : '爱评论的人运气都不会差~')}}</text>
+          <view class="inline-quick-pill" hover-class="btn-press-scale" catchtap="pickQuickComment">
+            <text class="inline-quick-txt">快捷评</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 快捷肤色/尺码标签条（单行垂直居中，点击选中/再次点击取消） -->
+      <scroll-view class="skin-tags-scroll" scroll-x="true" show-scrollbar="false">
+        <view class="skin-tags-row">
+          <text class="skin-tag-prefix">带标签：</text>
+          <view
+            wx:for="{{skinTags}}"
+            wx:key="*this"
+            class="skin-tag-chip {{selectedSkinTag === item ? 'skin-tag-active' : ''}}"
+            hover-class="btn-press-scale"
+            hover-stay-time="80"
+            data-tag="{{item}}"
+            bindtap="selectSkinTag"
+          >
+            <text class="skin-tag-txt">{{item}}</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 4.3 空状态 -->
+    <view wx:if="{{!post.comments || post.comments.length === 0}}" class="empty-comment-stage">
+      <image class="empty-cloud-svg" src="{{svg.emptyCommentCloud}}" mode="aspectFit" />
+      <text class="empty-hint-txt">还没有评论哦，来留下第一句灵感吧</text>
+      <view class="first-comment-pill" hover-class="btn-press-scale" hover-stay-time="100" bindtap="openComposer">
+        <text>抢首评</text>
+      </view>
+    </view>
+
+    <!-- 4.4 精致树状评论列表 -->
+    <view wx:else class="xhs-comment-feed">
+      <view
+        wx:for="{{post.comments}}"
+        wx:key="id"
+        class="xhs-comment-item {{item.isNew ? 'comment-just-added' : ''}}"
+      >
+        <image class="xc-avatar" src="{{item.avatar}}" mode="aspectFill" lazy-load="true" />
+
+        <view class="xc-main">
+          <!-- 用户名 + 身份标签 -->
+          <view class="xc-user-row">
+            <text class="xc-username">{{item.author}}</text>
+            <view wx:if="{{item.isAuthor}}" class="xc-author-pill"><text class="xc-author-txt">作者</text></view>
+            <view wx:if="{{item.roleTag}}" class="xc-role-badge"><text class="xc-role-txt">{{item.roleTag}}</text></view>
+          </view>
+
+          <!-- 评论正文（点击直接回复该评论并弹键盘） -->
+          <text
+            class="xc-content"
+            data-root-id="{{item.id}}"
+            data-author="{{item.author}}"
+            data-is-sub="0"
+            bindtap="replyToComment"
+          >{{item.content}}</text>
+
+          <!-- 时间 + 属地 + 回复按钮 -->
+          <view class="xc-meta-row">
+            <text class="xc-time-loc">{{item.time}} · {{item.location || '湖南'}}</text>
+            <view
+              class="xc-reply-btn"
+              hover-class="btn-press-scale"
+              data-root-id="{{item.id}}"
+              data-author="{{item.author}}"
+              data-is-sub="0"
+              bindtap="replyToComment"
+            >
+              <text class="xc-reply-txt">回复</text>
+            </view>
+          </view>
+
+          <!-- 二级嵌套回复块 -->
+          <view wx:if="{{item.replies && item.replies.length > 0}}" class="xc-sub-replies">
+            <view
+              wx:for="{{item.replies}}"
+              wx:for-item="rep"
+              wx:key="id"
+              class="xc-sub-row {{rep.isNew ? 'comment-just-added' : ''}}"
+            >
+              <image class="xc-sub-avatar" src="{{rep.avatar}}" mode="aspectFill" lazy-load="true" />
+              <view class="xc-sub-body">
+                <view class="xc-user-row">
+                  <text class="xc-username">{{rep.author}}</text>
+                  <view wx:if="{{rep.isAuthor}}" class="xc-author-pill"><text class="xc-author-txt">作者</text></view>
+                </view>
+                <text
+                  class="xc-sub-content"
+                  data-root-id="{{item.id}}"
+                  data-author="{{rep.author}}"
+                  data-is-sub="1"
+                  bindtap="replyToComment"
+                >{{rep.content}}</text>
+                <view class="xc-meta-row xc-sub-meta">
+                  <text class="xc-time-loc">{{rep.time}} · {{rep.location || '湖南'}}</text>
+                  <view
+                    class="xc-reply-btn"
+                    hover-class="btn-press-scale"
+                    data-root-id="{{item.id}}"
+                    data-author="{{rep.author}}"
+                    data-is-sub="1"
+                    bindtap="replyToComment"
+                  >
+                    <text class="xc-reply-txt">回复</text>
+                  </view>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 右侧评论点赞区（带心跳微弹与光晕特效） -->
+        <view
+          class="xc-like-col"
+          hover-class="btn-press-scale"
+          data-id="{{item.id}}"
+          catchtap="toggleCommentLike"
+        >
+          <view class="fx-icon-wrap">
+            <view wx:if="{{item.justLiked}}" class="fx-ring fx-ring-red"></view>
+            <image
+              class="xc-heart-ico {{item.justLiked ? 'fx-pop' : ''}}"
+              src="{{item.liked ? svg.detailHeartFilled : svg.heartGray}}"
+              mode="aspectFit"
+            />
+          </view>
+          <text class="xc-like-num {{item.liked ? 'xc-like-active' : ''}}">{{item.likes > 0 ? item.likes : '赞'}}</text>
+        </view>
+      </view>
+
+      <!-- 底部收尾 -->
+      <view class="comment-end-divider">
+        <view class="end-line"></view>
+        <text class="end-txt">THE END</text>
+        <view class="end-line"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 5. 底部固定交互栏（重构紧凑安全边距，右端不再裁切，所有按钮带微特效） -->
+  <view class="xhs-bottom-fixed-bar">
+    <view class="bottom-say-pill" hover-class="btn-press-soft" hover-stay-time="80" bindtap="openComposer">
+      <image class="pencil-ico" src="{{svg.editPencilGray}}" mode="aspectFit" />
+      <text class="say-placeholder">{{commentText || '说点什么...'}}</text>
+    </view>
+
+    <view class="bottom-metrics-group">
+      <view class="metric-item" hover-class="btn-press-scale" hover-stay-time="80" bindtap="toggleLike">
+        <view class="fx-metric-wrap">
+          <view wx:if="{{likeBurst}}" class="fx-ring fx-ring-red"></view>
+          <image
+            class="metric-ico {{likeBurst ? 'fx-pop' : ''}}"
+            src="{{isLiked ? svg.detailHeartFilled : svg.detailHeartOutline}}"
+            mode="aspectFit"
+          />
+        </view>
+        <text class="metric-num {{isLiked ? 'metric-num-liked' : ''}}">{{likeCount}}</text>
+      </view>
+
+      <view class="metric-item" hover-class="btn-press-scale" hover-stay-time="80" bindtap="toggleStar">
+        <view class="fx-metric-wrap">
+          <view wx:if="{{starBurst}}" class="fx-ring fx-ring-gold"></view>
+          <image
+            class="metric-ico {{starBurst ? 'fx-star-pop' : ''}}"
+            src="{{isStarred ? svg.starFilledGold : svg.starOutlineBlack}}"
+            mode="aspectFit"
+          />
+        </view>
+        <text class="metric-num {{isStarred ? 'metric-num-starred' : ''}}">{{starCount}}</text>
+      </view>
+
+      <view class="metric-item" hover-class="btn-press-scale" hover-stay-time="80" bindtap="tapBottomComment">
+        <image class="metric-ico" src="{{svg.chatDotsBlack}}" mode="aspectFit" />
+        <text class="metric-num">{{totalCommentCount || '评论'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 6. 高奢透明吸键盘评论输入弹层（点击任意评论/回复/输入框，自动聚焦弹起系统键盘） -->
+  <view wx:if="{{composerVisible}}" class="composer-mask" bindtap="closeComposer">
+    <view
+      class="composer-sheet"
+      style="bottom: {{keyboardHeight}}px;"
+      catchtap="noop"
+    >
+      <!-- 回复提示栏（回复他人时清晰展示，可一键取消改发主评） -->
+      <view wx:if="{{replyTargetName}}" class="composer-reply-bar">
+        <text class="composer-reply-label">正在回复 @{{replyTargetName}}</text>
+        <view class="composer-cancel-reply" hover-class="btn-press-scale" bindtap="cancelReplyTarget">
+          <text>取消回复 ×</text>
+        </view>
+      </view>
+
+      <!-- 主输入行（真实自动聚焦 input + 发送按钮特效） -->
+      <view class="composer-input-row">
+        <view class="composer-input-box">
+          <input
+            class="composer-real-input"
+            value="{{commentText}}"
+            focus="{{composerFocus}}"
+            adjust-position="{{false}}"
+            hold-keyboard="{{true}}"
+            cursor-spacing="18"
+            confirm-type="send"
+            confirm-hold="{{false}}"
+            maxlength="500"
+            placeholder="{{replyTargetName ? '回复 @' + replyTargetName + '：' : '说点好听的，爱评论的人运气都不会差~'}}"
+            placeholder-class="composer-placeholder"
+            bindinput="onCommentInput"
+            bindfocus="onComposerFocus"
+            bindblur="onComposerBlur"
+            bindkeyboardheightchange="onKeyboardHeightChange"
+            bindconfirm="submitComment"
+          />
+        </view>
+
+        <view
+          class="composer-send-btn {{commentTextTrimmed ? 'composer-send-ready' : ''}} {{submittingComment ? 'composer-send-busy' : ''}}"
+          hover-class="btn-press-scale"
+          hover-stay-time="90"
+          bindtap="submitComment"
+        >
+          <text class="composer-send-txt">{{submittingComment ? '发送中' : '发送'}}</text>
+        </view>
+      </view>
+
+      <!-- 底部辅助行：快捷评 + 身份标签切换 -->
+      <view class="composer-tools-row">
+        <view class="composer-quick-btn" hover-class="btn-press-scale" bindtap="pickQuickComment">
+          <text class="composer-quick-txt">✨ 快捷评</text>
+        </view>
+
+        <scroll-view class="composer-tags-scroll" scroll-x="true" show-scrollbar="false">
+          <view class="composer-tags-inner">
+            <view
+              wx:for="{{skinTags}}"
+              wx:key="*this"
+              class="skin-tag-chip {{selectedSkinTag === item ? 'skin-tag-active' : ''}}"
+              hover-class="btn-press-scale"
+              data-tag="{{item}}"
+              bindtap="selectSkinTag"
+            >
+              <text class="skin-tag-txt">{{item}}</text>
+            </view>
+          </view>
+        </scroll-view>
+      </view>
+    </view>
+  </view>
+</view>

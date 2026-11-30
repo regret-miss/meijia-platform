@@ -1,0 +1,727 @@
+.page-report {
+  position: relative;
+  min-height: 100vh;
+  background-color: #EEF5FB;
+  overflow-x: hidden;
+  padding-bottom: 80rpx;
+}
+
+/* 1:1 复刻图二顶部浅天蓝 + 冰紫梦幻渐变氛围底 */
+.report-bg-glow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 760rpx;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 18% 8%, rgba(164, 240, 250, 0.85) 0%, rgba(164, 240, 250, 0) 56%),
+    radial-gradient(circle at 88% 12%, rgba(203, 214, 255, 0.82) 0%, rgba(203, 214, 255, 0) 54%),
+    linear-gradient(180deg, #DCF6FC 0%, #E7F1FC 48%, #EEF5FB 100%);
+}
+
+.report-inner {
+  position: relative;
+  z-index: 2;
+  padding: 0 28rpx;
+}
+
+.header-top-spacer {
+  width: 100%;
+  height: 184rpx;
+}
+
+/* 1. 顶部返回 + (i) + 分享 */
+.report-topbar {
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14rpx;
+}
+
+.tb-back {
+  width: 56rpx;
+  height: 56rpx;
+  display: flex;
+  align-items: center;
+}
+
+.tb-back-ico {
+  width: 40rpx;
+  height: 40rpx;
+}
+
+.tb-right-acts {
+  display: flex;
+  align-items: center;
+  gap: 28rpx;
+}
+
+.tb-act-btn {
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tb-act-ico {
+  width: 42rpx;
+  height: 42rpx;
+}
+
+/* 2. 粗体英文 + 中文日期标题 */
+.report-hero-head {
+  margin-top: 8rpx;
+}
+
+.hero-en-title {
+  display: block;
+  font-size: 56rpx;
+  font-weight: 900;
+  color: #0E1318;
+  letter-spacing: -1rpx;
+  line-height: 1.08;
+}
+
+.hero-cn-row {
+  margin-top: 8rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hero-cn-title {
+  font-size: 36rpx;
+  font-weight: 800;
+  color: #0E1318;
+}
+
+.period-switch-btn {
+  font-size: 24rpx;
+  color: #2B343D;
+  font-weight: 500;
+  padding: 8rpx 4rpx;
+}
+
+/* 3. 用户档案条 */
+.report-user-bar {
+  margin-top: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ru-left {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+}
+
+.ru-avatar {
+  width: 78rpx;
+  height: 78rpx;
+  border-radius: 999rpx;
+  border: 3rpx solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 4rpx 14rpx rgba(20, 40, 60, 0.08);
+}
+
+.ru-name {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.ru-tag {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: #7D8994;
+}
+
+.ru-stats {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+}
+
+.ru-stat-col {
+  min-width: 106rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ru-val-row {
+  display: flex;
+  align-items: baseline;
+}
+
+.ru-num {
+  font-size: 30rpx;
+  font-weight: 800;
+  color: var(--ink-primary);
+}
+
+.ru-unit {
+  font-size: 22rpx;
+  color: var(--ink-primary);
+  margin-left: 3rpx;
+}
+
+.ru-label {
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: #6B7782;
+}
+
+.ru-divider {
+  width: 2rpx;
+  height: 44rpx;
+  background-color: rgba(17, 22, 26, 0.12);
+}
+
+/* 4. 2x2 纯白卡片网格 */
+.bento-row-2 {
+  margin-top: 28rpx;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20rpx;
+}
+
+.mt-20 {
+  margin-top: 20rpx;
+}
+
+.ml-10 {
+  margin-left: 10rpx;
+}
+
+.bento-card {
+  background-color: var(--surface-card);
+  border-radius: 34rpx;
+  padding: 26rpx 26rpx 24rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 10rpx 28rpx rgba(28, 60, 96, 0.045);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.bento-short {
+  min-height: 158rpx;
+}
+
+.bento-tall {
+  min-height: 336rpx;
+}
+
+.bc-head-row {
+  height: 36rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bc-label {
+  font-size: 24rpx;
+  color: #88939E;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.bc-delta-mint {
+  font-size: 23rpx;
+  font-weight: 700;
+  color: #36C69C;
+  line-height: 1;
+}
+
+.bc-delta-sky {
+  font-size: 23rpx;
+  font-weight: 700;
+  color: #4BB5FA;
+  line-height: 1;
+}
+
+.bc-val-line {
+  height: 50rpx;
+  margin-top: 14rpx;
+  display: flex;
+  align-items: baseline;
+}
+
+.bc-big-num {
+  font-size: 40rpx;
+  font-weight: 800;
+  color: var(--ink-primary);
+  line-height: 1;
+}
+
+.bc-mood-word {
+  font-size: 30rpx;
+  font-weight: 800;
+  color: var(--ink-primary);
+  margin-left: 6rpx;
+  line-height: 1;
+}
+
+.bc-unit {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin-left: 4rpx;
+  line-height: 1;
+}
+
+/* 迷你折线图区 */
+.mini-chart-box {
+  margin-top: 18rpx;
+}
+
+.mini-chart-svg {
+  width: 100%;
+  display: block;
+}
+
+.mini-ticks-row {
+  margin-top: 14rpx;
+  display: flex;
+  justify-content: space-between;
+}
+
+.mini-tick {
+  font-size: 22rpx;
+  color: #8E99A4;
+  line-height: 1;
+}
+
+/* 风格多样性圆滑 SVG 双圆环 */
+.dual-rings-row {
+  margin-top: 18rpx;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 10rpx;
+}
+
+.ring-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ring-svg-box {
+  position: relative;
+  width: 110rpx;
+  height: 110rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ring-svg-img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 110rpx;
+  height: 110rpx;
+}
+
+.ring-val {
+  position: relative;
+  z-index: 2;
+  font-size: 32rpx;
+  font-weight: 800;
+  color: var(--ink-primary);
+  line-height: 1;
+}
+
+.ring-sub {
+  margin-top: 14rpx;
+  font-size: 22rpx;
+  color: #8E99A4;
+  line-height: 1;
+}
+
+/* 6. 底部美学时刻 · 红心收藏大卡 */
+.moment-card {
+  background-color: var(--surface-card);
+  border-radius: 36rpx;
+  padding: 30rpx 26rpx 28rpx 28rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 10rpx 28rpx rgba(28, 60, 96, 0.045);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18rpx;
+  overflow: hidden;
+}
+
+.moment-left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.moment-eyebrow {
+  font-size: 23rpx;
+  color: #8A95A0;
+}
+
+.moment-headline {
+  margin-top: 10rpx;
+  font-size: 38rpx;
+  font-weight: 900;
+  color: var(--ink-primary);
+  line-height: 1.15;
+}
+
+.moment-sub-line {
+  margin-top: 24rpx;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #20272E;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.moment-desc {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #5C6770;
+  line-height: 1.5;
+}
+
+.moment-date {
+  margin-top: 18rpx;
+  font-size: 22rpx;
+  color: #9AA5B0;
+}
+
+/* 右侧三层错落相片堆叠卡片（替代原蓝色圆盘，层次分明且贴合高定画廊美学） */
+.moment-right-art {
+  position: relative;
+  width: 224rpx;
+  height: 228rpx;
+  flex-shrink: 0;
+}
+
+.moment-stack-card {
+  position: absolute;
+  width: 162rpx;
+  height: 174rpx;
+  border-radius: 22rpx;
+  overflow: hidden;
+  background-color: #F4F1EA;
+  border: 4rpx solid rgba(255, 255, 255, 0.96);
+  box-sizing: border-box;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.moment-stack-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 最底层卡片：向左上方微微展开并柔和压暗 */
+.moment-stack-back-2 {
+  left: 4rpx;
+  top: 16rpx;
+  z-index: 1;
+  transform: rotate(-12deg) scale(0.92);
+  opacity: 0.72;
+  box-shadow: 0 8rpx 18rpx rgba(22, 34, 48, 0.10);
+}
+
+/* 中间层卡片：居中微倾过渡层 */
+.moment-stack-back-1 {
+  left: 24rpx;
+  top: 20rpx;
+  z-index: 2;
+  transform: rotate(-5deg) scale(0.96);
+  opacity: 0.90;
+  box-shadow: 0 10rpx 22rpx rgba(22, 34, 48, 0.13);
+}
+
+/* 最前层主卡片：完整高亮封面 + 立体画廊投影 */
+.moment-stack-front {
+  right: 6rpx;
+  bottom: 12rpx;
+  z-index: 3;
+  transform: rotate(4.5deg);
+  box-shadow:
+    0 14rpx 28rpx rgba(20, 32, 48, 0.18),
+    0 4rpx 10rpx rgba(20, 32, 48, 0.08);
+}
+
+/* 点击卡片时轻微扇形微展反馈 */
+.moment-card-hover .moment-stack-back-2 {
+  transform: rotate(-15deg) translate3d(-4rpx, -2rpx, 0) scale(0.92);
+}
+
+.moment-card-hover .moment-stack-back-1 {
+  transform: rotate(-7deg) translate3d(-2rpx, -1rpx, 0) scale(0.96);
+}
+
+.moment-card-hover .moment-stack-front {
+  transform: rotate(6deg) translate3d(2rpx, -2rpx, 0);
+}
+
+/* 7. 底部行动卡片与查看全部时刻 */
+.report-tip-card {
+  background-color: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(12px);
+  border-radius: 30rpx;
+  padding: 24rpx 26rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 8rpx 24rpx rgba(28, 60, 96, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18rpx;
+}
+
+.rt-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.rt-title {
+  display: block;
+  font-size: 25rpx;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.rt-sub {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #7A8691;
+}
+
+.rt-pill {
+  flex-shrink: 0;
+  padding: 12rpx 24rpx;
+  border-radius: 999rpx;
+  background-color: var(--ink-primary);
+  color: var(--ink-on-dark);
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.report-footer-link {
+  margin-top: 26rpx;
+  text-align: center;
+  font-size: 24rpx;
+  font-weight: 500;
+  color: #6B7782;
+  padding: 10rpx 0;
+}
+
+/* 好友分享快照横幅 */
+.shared-banner {
+  margin-top: 12rpx;
+  margin-bottom: 18rpx;
+  background-color: rgba(255, 255, 255, 0.88);
+  border: 1rpx solid rgba(255, 255, 255, 0.96);
+  border-radius: 24rpx;
+  padding: 18rpx 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  box-shadow: 0 8rpx 22rpx rgba(28, 60, 96, 0.05);
+}
+
+.sb-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.sb-title {
+  display: block;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #161C22;
+}
+
+.sb-sub {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: #7A8692;
+}
+
+.sb-btn {
+  flex-shrink: 0;
+  padding: 10rpx 22rpx;
+  border-radius: 999rpx;
+  background-color: var(--ink-primary);
+  color: var(--ink-on-dark);
+  font-size: 22rpx;
+  font-weight: 600;
+}
+
+/* 离屏高清海报画布 */
+.hidden-poster-canvas {
+  position: fixed;
+  left: -2000px;
+  top: -2000px;
+  width: 750px;
+  height: 1160px;
+  pointer-events: none;
+}
+
+/* 真实分享面板（高奢极简半透抽屉） */
+.share-sheet-mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 999;
+  background-color: rgba(16, 20, 26, 0.52);
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.share-sheet-panel {
+  background-color: #F6F4EF;
+  border-top-left-radius: 36rpx;
+  border-top-right-radius: 36rpx;
+  padding: 28rpx 32rpx calc(32rpx + env(safe-area-inset-bottom));
+}
+
+.ss-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+
+.ss-title {
+  font-size: 29rpx;
+  font-weight: 700;
+  color: var(--ink-primary);
+  letter-spacing: 0.6rpx;
+}
+
+.ss-close {
+  width: 52rpx;
+  height: 52rpx;
+  line-height: 52rpx;
+  text-align: center;
+  font-size: 28rpx;
+  color: #7D776E;
+}
+
+.ss-preview-box {
+  height: 520rpx;
+  background-color: var(--surface-card);
+  border-radius: 26rpx;
+  border: 1rpx solid rgba(28, 26, 24, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 16rpx;
+  box-sizing: border-box;
+}
+
+.ss-poster-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 18rpx;
+}
+
+.ss-poster-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ss-loading-txt {
+  font-size: 23rpx;
+  color: #8E887E;
+}
+
+.ss-actions-grid {
+  margin-top: 26rpx;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16rpx;
+}
+
+.ss-act-btn {
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 10rpx 0 !important;
+  background: transparent;
+  border: none;
+  line-height: normal;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.ss-act-btn::after {
+  border: none;
+}
+
+.ss-act-circle {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 999rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.ss-c-wx {
+  background-color: #07C160;
+  color: var(--ink-on-dark);
+}
+
+.ss-c-poster {
+  background-color: var(--ink-primary);
+  color: var(--ink-on-dark);
+}
+
+.ss-c-save {
+  background-color: var(--surface-card);
+  color: var(--ink-primary);
+  border: 1.5rpx solid #DDD6C9;
+}
+
+.ss-c-copy {
+  background-color: var(--surface-card);
+  color: #5E5850;
+  border: 1.5rpx solid #DDD6C9;
+}
+
+.ss-act-label {
+  font-size: 22rpx;
+  font-weight: 500;
+  color: #36322D;
+}
+
+.ss-foot-note {
+  display: block;
+  margin-top: 18rpx;
+  text-align: center;
+  font-size: 22rpx;
+  color: #9A9389;
+}

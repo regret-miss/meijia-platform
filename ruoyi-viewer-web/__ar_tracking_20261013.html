@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><title>AR 真实追踪对比</title>
+<body><h1>同一真实视频帧的追踪对比</h1><p>端侧处理；软件旋转不是出平面转手。逐帧对比不使用渲染帧率冒充推理速度。</p><button id="micro">运行 micro-handpose</button><button id="mp">运行 MediaPipe CPU</button><button id="gpu">运行 MediaPipe GPU</button><select id="rotation"><option value="0">原始方向</option><option value="90">旋转90°</option></select><pre id="out">待运行</pre><canvas id="frame" style="max-height:600px;max-width:90vw"></canvas>
+<button id="worker">运行 MediaPipe Worker</button><select id="model"><option value="full">官方 Full</option><option value="lite">官方 Lite 地标 + 原掌部检测器（实验）</option></select><script type="module">
+import {createMicroHandposeTracker} from '/src/tryon/trackers/microHandposeTracker.ts';
+import {createMediaPipeTracker} from '/src/tryon/trackers/mediaPipeTracker.ts';
+import {createMediaPipeWorkerTracker} from '/src/tryon/trackers/mediaPipeWorkerTracker.ts';
+import {FilesetResolver,HandLandmarker} from '@mediapipe/tasks-vision';
+const out=document.querySelector('#out'),canvas=document.querySelector('#frame'),ctx=canvas.getContext('2d');
+const video=document.createElement('video');video.muted=true;video.playsInline=true;video.src='/test/hand-clip-VP80.webm';video.preload='auto';
+await new Promise((resolve,reject)=>{video.onloadeddata=resolve;video.onerror=reject});
+async function run(kind){
+document.querySelectorAll('button').forEach(b=>b.disabled=true);let tracker;
+try{
+out.textContent='初始化 '+kind;
+if(kind==='worker') tracker=await createMediaPipeWorkerTracker({maxHands:1,modelPath:new URL(document.querySelector('#model').value==='lite'?'/__ar_tracking_lite_metadata_20261013.task':'/models/mediapipe/hand_landmarker.task',location.href).href,wasmPath:new URL('/models/mediapipe-wasm',location.href).href});
+else if(kind==='gpu'){
+const files=await FilesetResolver.forVisionTasks('/models/mediapipe-wasm');
+const landmarker=await HandLandmarker.createFromOptions(files,{baseOptions:{delegate:'GPU',modelAssetPath:'/__ar_tracking_hand_20261013.task'},numHands:1,runningMode:'VIDEO'});
+tracker={detect:async source=>landmarker.detectForVideo(source,performance.now()).landmarks.map(points=>({landmarks:points,keypoints:{index_tip:points[8],index_dip:points[7]}})),dispose:()=>landmarker.close()};
+}else tracker=kind==='micro'?await createMicroHandposeTracker('/models/handpose'):await createMediaPipeTracker({maxHands:1,modelPath:'/__ar_tracking_hand_20261013.task',wasmPath:'/models/mediapipe-wasm'});
+const rotation=Number(document.querySelector('#rotation').value),records=[];
+canvas.width=rotation?video.videoHeight:video.videoWidth;canvas.height=rotation?video.videoWidth:video.videoHeight;
+for(let i=0;i<40;i++){
+const time=i*.2;if(video.currentTime!==time){await new Promise(resolve=>{video.addEventListener('seeked',resolve,{once:true});video.currentTime=time})}
+ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);if(rotation){ctx.translate(canvas.width,0);ctx.rotate(Math.PI/2)}ctx.drawImage(video,0,0);ctx.setTransform(1,0,0,1,0,0);
+const started=performance.now(),hands=await tracker.detect(canvas),ms=performance.now()-started;
+const hand=hands[0];records.push({time,ms,found:!!hand,score:hand?.score,tip:hand?.keypoints.index_tip,dip:hand?.keypoints.index_dip});
+if(hand){ctx.fillStyle='#00ff55';for(const p of hand.landmarks){ctx.beginPath();ctx.arc(p.x*canvas.width,p.y*canvas.height,4,0,Math.PI*2);ctx.fill()}}
+out.textContent=JSON.stringify({kind,model:document.querySelector('#model').value,rotation,processed:i+1,records},null,2);
+}
+}catch(e){out.textContent+='\nERROR '+e.stack}finally{tracker?.dispose();document.querySelectorAll('button').forEach(b=>b.disabled=false)}
+}
+document.querySelector('#micro').onclick=()=>run('micro');document.querySelector('#mp').onclick=()=>run('mp');document.querySelector('#gpu').onclick=()=>run('gpu');
+document.querySelector('#worker').onclick=()=>run('worker');
+</script></body></html>

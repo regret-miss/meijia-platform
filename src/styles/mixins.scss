@@ -1,0 +1,36 @@
+// =============================================================
+// SCSS mixins —— 断点等工具(纯函数,无输出)
+// 用法:组件内 @use '@/styles/mixins.scss' as *; 后 @include mq-down(md)
+// =============================================================
+
+$bp-md: 768px; // 平板
+$bp-lg: 1024px; // 桌面
+$bp-xl: 1440px; // 大屏
+
+// ≤ 断点(移动端向下)
+@mixin mq-down($w: md) {
+  $map: (sm: 576px, md: $bp-md, lg: $bp-lg, xl: $bp-xl);
+  @media (max-width: map-get($map, $w)) {
+    @content;
+  }
+}
+
+// ≥ 断点(桌面向上)
+@mixin mq-up($w: lg) {
+  $map: (sm: 576px, md: $bp-md, lg: $bp-lg, xl: $bp-xl);
+  @media (min-width: map-get($map, $w) + 0.02px) {
+    @content;
+  }
+}
+
+// 卡片 hover 上浮
+@mixin card-hover {
+  transition:
+    transform var(--dur-mid) var(--ease-out),
+    box-shadow var(--dur-mid) var(--ease-out);
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-hover);
+  }
+}

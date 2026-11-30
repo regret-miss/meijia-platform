@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>穿戴甲 3D 预览</title>
+    <style>
+      /* JS 就绪前的首屏骨架（§11.7 E 玩美守则：WebView 预加载 + H5 骨架屏）。
+         内联样式保证零依赖首绘；Vue 挂载后 #app 内容被整体替换，骨架自然消失。 */
+      .boot-skeleton {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        align-items: center;
+        justify-content: center;
+        color: #9aa0a6;
+        background: #14161a;
+        font: 13px/1.5 system-ui, sans-serif;
+      }
+      .boot-skeleton .ring {
+        width: 28px;
+        height: 28px;
+        border: 2px solid rgb(255 255 255 / 15%);
+        border-top-color: #d7c4a3;
+        border-radius: 50%;
+        animation: boot-spin 0.9s linear infinite;
+      }
+      .boot-skeleton p {
+        margin: 0;
+      }
+      @keyframes boot-spin {
+        to {
+          transform: rotate(1turn);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div class="boot-skeleton">
+        <div class="ring"></div>
+        <p>正在进入穿戴甲预览…</p>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

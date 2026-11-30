@@ -1,0 +1,786 @@
+/* LUMI ATELIER 高奢购物袋（暖瓷画布 + 磨砂琉璃 + 香槟金发丝线 + 曜石黑金 CTA） */
+.page-cart {
+  position: relative;
+  min-height: 100vh;
+  background-color: #F6F4EF;
+  padding-bottom: calc(272rpx + env(safe-area-inset-bottom));
+  overflow-x: hidden;
+}
+
+.bag-ambient-a {
+  position: fixed;
+  top: -120rpx;
+  right: -80rpx;
+  width: 440rpx;
+  height: 440rpx;
+  border-radius: 999rpx;
+  background: radial-gradient(circle, rgba(214, 184, 130, 0.22) 0%, rgba(214, 184, 130, 0) 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bag-ambient-b {
+  position: fixed;
+  top: 420rpx;
+  left: -140rpx;
+  width: 380rpx;
+  height: 380rpx;
+  border-radius: 999rpx;
+  background: radial-gradient(circle, rgba(185, 198, 186, 0.16) 0%, rgba(185, 198, 186, 0) 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bag-section-z {
+  position: relative;
+  z-index: 2;
+}
+
+.mt-18 { margin-top: 18rpx; }
+.mt-22 { margin-top: 22rpx; }
+
+/* 1. 顶部磨砂琉璃导航栏 */
+.bag-sticky-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  padding-left: 28rpx;
+  padding-right: 28rpx;
+  padding-bottom: 18rpx;
+  background-color: rgba(246, 244, 239, 0.86);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-bottom: 1rpx solid rgba(179, 142, 82, 0.12);
+}
+
+.bag-nav-row {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.bag-back-btn {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 999rpx;
+  background-color: rgba(255, 255, 255, 0.88);
+  border: 1rpx solid rgba(179, 142, 82, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4rpx 14rpx rgba(23, 21, 19, 0.04);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease;
+}
+
+.bag-back-ico {
+  width: 30rpx;
+  height: 30rpx;
+}
+
+.bag-title-group {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.bag-title {
+  font-size: 36rpx;
+  font-weight: 800;
+  color: #171513;
+  letter-spacing: 1rpx;
+}
+
+.bag-count-pill {
+  min-width: 40rpx;
+  height: 36rpx;
+  padding: 0 12rpx;
+  border-radius: 999rpx;
+  background-color: #EFE8DA;
+  color: #8E6E3E;
+  font-size: 22rpx;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.bag-sub-bar {
+  margin-top: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bag-eyebrow-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.bag-gold-dot {
+  width: 8rpx;
+  height: 8rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #C7A46C 0%, #8E6E3E 100%);
+}
+
+.bag-eyebrow {
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #8C8275;
+  letter-spacing: 1.2rpx;
+}
+
+.bag-clear-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  background-color: rgba(255, 255, 255, 0.72);
+  border: 1rpx solid rgba(23, 21, 19, 0.07);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease;
+}
+
+.bag-clear-ico {
+  width: 24rpx;
+  height: 24rpx;
+}
+
+.bag-clear-txt {
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #7A7268;
+}
+
+/* 2. 高定履约与收件档案卡 */
+.concierge-card {
+  background-color: rgba(255, 255, 255, 0.94);
+  border-radius: 30rpx;
+  padding: 6rpx 26rpx;
+  border: 1rpx solid rgba(179, 142, 82, 0.18);
+  box-shadow: 0 14rpx 36rpx rgba(23, 21, 19, 0.055), 0 2rpx 8rpx rgba(179, 142, 82, 0.06), inset 0 1rpx 0 rgba(255, 255, 255, 0.95);
+  animation: bagCardRise 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.conc-row {
+  padding: 22rpx 0;
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.conc-row-press {
+  opacity: 0.78;
+}
+
+.conc-border {
+  border-bottom: 1rpx solid rgba(179, 142, 82, 0.12);
+}
+
+.conc-ico-well {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 18rpx;
+  background: linear-gradient(145deg, #FAF6EE 0%, #F2EBDC 100%);
+  border: 1rpx solid rgba(179, 142, 82, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.conc-ico {
+  width: 28rpx;
+  height: 28rpx;
+}
+
+.conc-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.conc-main {
+  font-size: 25rpx;
+  font-weight: 700;
+  color: #171513;
+  line-height: 1.35;
+}
+
+.conc-warn {
+  color: #B85233;
+}
+
+.conc-sub {
+  font-size: 22rpx;
+  color: #7E766B;
+  line-height: 1.4;
+}
+
+.conc-ellipsis {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.conc-size-val {
+  color: #8E6E3E;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.conc-arrow {
+  font-size: 30rpx;
+  color: #AEA598;
+  flex-shrink: 0;
+}
+
+.conc-edit-link {
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #8E6E3E;
+  flex-shrink: 0;
+}
+
+.conc-wx-pill {
+  flex-shrink: 0;
+  padding: 8rpx 20rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #FAF5EA 0%, #F0E6D2 100%);
+  border: 1rpx solid rgba(179, 142, 82, 0.34);
+  color: #7D5E2F;
+  font-size: 22rpx;
+  font-weight: 700;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease;
+}
+
+/* 3. 购物袋高奢单品卡片 */
+.bag-items-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.bag-item-card {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  padding: 24rpx 22rpx;
+  border-radius: 30rpx;
+  background-color: rgba(255, 255, 255, 0.96);
+  border: 1rpx solid rgba(179, 142, 82, 0.18);
+  box-shadow: 0 14rpx 34rpx rgba(23, 21, 19, 0.055), 0 2rpx 6rpx rgba(23, 21, 19, 0.025), inset 0 1rpx 0 rgba(255, 255, 255, 0.95);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
+  animation: bagCardRise 0.44s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.bag-item-card:nth-child(2) { animation-delay: 0.06s; }
+.bag-item-card:nth-child(3) { animation-delay: 0.12s; }
+.bag-item-card:nth-child(4) { animation-delay: 0.18s; }
+
+.bag-item-muted {
+  opacity: 0.72;
+}
+
+.bag-check-hit {
+  padding: 12rpx 4rpx;
+  flex-shrink: 0;
+}
+
+.bag-check-ring {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 999rpx;
+  border: 2rpx solid #CFC6B7;
+  background-color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.bag-check-on {
+  background: linear-gradient(135deg, #25211D 0%, #141210 100%);
+  border-color: #B38E52;
+  box-shadow: 0 4rpx 12rpx rgba(23, 21, 19, 0.22);
+}
+
+.bag-check-svg {
+  width: 24rpx;
+  height: 24rpx;
+}
+
+.bag-thumb-frame {
+  width: 158rpx;
+  height: 158rpx;
+  padding: 5rpx;
+  border-radius: 22rpx;
+  background-color: #FAF8F3;
+  border: 1rpx solid rgba(179, 142, 82, 0.18);
+  box-shadow: 0 6rpx 18rpx rgba(23, 21, 19, 0.06);
+  flex-shrink: 0;
+}
+
+.bag-thumb-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 17rpx;
+  display: block;
+}
+
+.bag-item-main {
+  flex: 1;
+  min-width: 0;
+  height: 158rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.bag-item-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10rpx;
+}
+
+.bag-item-titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.bag-item-name {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 800;
+  color: #171513;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bag-spec-row {
+  margin-top: 10rpx;
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  flex-wrap: nowrap;
+}
+
+.bag-spec-pill {
+  padding: 4rpx 14rpx;
+  border-radius: 10rpx;
+  background-color: #F5F2EB;
+  color: #6B6359;
+  font-size: 22rpx;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 240rpx;
+}
+
+.bag-gift-note {
+  font-size: 22rpx;
+  color: #9C7A42;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.bag-del-btn {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 999rpx;
+  background-color: #F6F4EF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease;
+}
+
+.bag-del-ico {
+  width: 22rpx;
+  height: 22rpx;
+}
+
+.bag-item-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bag-price-wrap {
+  display: flex;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+}
+
+.bag-p-sym {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #8E6E3E;
+  margin-right: 3rpx;
+}
+
+.bag-p-int {
+  font-size: 34rpx;
+  font-weight: 900;
+  color: #171513;
+  line-height: 1;
+}
+
+.bag-p-dec {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #5E574E;
+}
+
+.bag-stepper {
+  height: 54rpx;
+  border-radius: 999rpx;
+  background-color: #F6F4EF;
+  border: 1rpx solid rgba(179, 142, 82, 0.22);
+  padding: 0 8rpx;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.bag-step-btn {
+  width: 42rpx;
+  height: 42rpx;
+  border-radius: 999rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #6B6359;
+  line-height: 1;
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.16s ease;
+}
+
+.bag-step-plus {
+  background-color: #FFFFFF;
+  color: #171513;
+  font-weight: 800;
+  box-shadow: 0 2rpx 8rpx rgba(23, 21, 19, 0.07);
+}
+
+.bag-step-num {
+  min-width: 34rpx;
+  text-align: center;
+  font-size: 25rpx;
+  font-weight: 800;
+  color: #171513;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 高定礼遇保障条 */
+.atelier-pledge-bar {
+  margin-top: 24rpx;
+  padding: 20rpx 22rpx;
+  border-radius: 24rpx;
+  background-color: rgba(255, 255, 255, 0.66);
+  border: 1rpx solid rgba(179, 142, 82, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  animation: bagCardRise 0.48s cubic-bezier(0.16, 1, 0.3, 1) 0.12s backwards;
+}
+
+.pledge-item {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.pledge-dot {
+  width: 7rpx;
+  height: 7rpx;
+  border-radius: 999rpx;
+  background-color: #B38E52;
+}
+
+.pledge-txt {
+  font-size: 22rpx;
+  color: #7A7268;
+  font-weight: 500;
+}
+
+.pledge-sep {
+  width: 1rpx;
+  height: 22rpx;
+  background-color: rgba(179, 142, 82, 0.2);
+}
+
+/* 空状态高奢卡片 */
+.bag-empty-card {
+  padding: 68rpx 34rpx 56rpx;
+  border-radius: 32rpx;
+  background-color: rgba(255, 255, 255, 0.92);
+  border: 1rpx solid rgba(179, 142, 82, 0.18);
+  box-shadow: 0 16rpx 40rpx rgba(23, 21, 19, 0.055), inset 0 1rpx 0 rgba(255, 255, 255, 0.95);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: bagCardRise 0.44s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.bag-empty-ring {
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(145deg, #FAF6EE 0%, #EFE6D5 100%);
+  border: 1rpx solid rgba(179, 142, 82, 0.24);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bag-empty-ico {
+  width: 52rpx;
+  height: 52rpx;
+}
+
+.bag-empty-title {
+  margin-top: 24rpx;
+  font-size: 30rpx;
+  font-weight: 800;
+  color: #171513;
+  letter-spacing: 0.6rpx;
+}
+
+.bag-empty-desc {
+  margin-top: 12rpx;
+  font-size: 23rpx;
+  line-height: 1.6;
+  color: #877E73;
+  max-width: 500rpx;
+}
+
+.bag-empty-actions {
+  margin-top: 34rpx;
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+}
+
+.bag-cta-obsidian {
+  height: 78rpx;
+  padding: 0 36rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #221F1C 0%, #141210 100%);
+  color: #F5DFAF;
+  font-size: 25rpx;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10rpx 24rpx rgba(23, 21, 19, 0.2);
+}
+
+.bag-cta-ghost {
+  height: 78rpx;
+  padding: 0 32rpx;
+  border-radius: 999rpx;
+  background-color: #FAF6EE;
+  border: 1rpx solid rgba(179, 142, 82, 0.36);
+  color: #7D5E2F;
+  font-size: 25rpx;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 4. 底部磨砂琉璃高奢结算坞 */
+.bag-checkout-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 95;
+  background-color: rgba(255, 253, 249, 0.92);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-top: 1rpx solid rgba(179, 142, 82, 0.2);
+  border-radius: 34rpx 34rpx 0 0;
+  padding: 24rpx 28rpx calc(26rpx + env(safe-area-inset-bottom));
+  box-shadow: 0 -12rpx 36rpx rgba(23, 21, 19, 0.065);
+}
+
+.dock-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22rpx;
+}
+
+.dock-select-all {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.dock-all-txt {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #171513;
+}
+
+.dock-sel-sub {
+  font-size: 22rpx;
+  color: #8C8275;
+  font-variant-numeric: tabular-nums;
+}
+
+.dock-total-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.dock-total-line {
+  display: flex;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+}
+
+.dock-total-lbl {
+  font-size: 23rpx;
+  color: #7A7268;
+  margin-right: 8rpx;
+}
+
+.dock-total-sym {
+  font-size: 24rpx;
+  font-weight: 800;
+  color: #8E6E3E;
+  margin-right: 2rpx;
+}
+
+.dock-total-int {
+  font-size: 42rpx;
+  font-weight: 900;
+  color: #171513;
+  line-height: 1;
+}
+
+.dock-total-dec {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #5E574E;
+}
+
+.dock-ship-tip {
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: #9C7A42;
+  font-weight: 500;
+}
+
+.dock-submit-btn {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 92rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #24201C 0%, #12100E 100%);
+  border: 1rpx solid rgba(245, 223, 175, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12rpx 28rpx rgba(23, 21, 19, 0.26);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease;
+}
+
+.dock-submit-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 34%;
+  height: 100%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(245, 223, 175, 0.24) 50%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+  animation: bagSheenSweep 6.4s ease-in-out infinite;
+}
+
+.dock-submit-disabled {
+  opacity: 0.48;
+  box-shadow: none;
+}
+
+.dock-submit-disabled::after {
+  animation: none;
+}
+
+.dock-submit-txt {
+  position: relative;
+  z-index: 2;
+  color: #F5DFAF;
+  font-size: 29rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+}
+
+/* 触控反馈与 GPU 动效 */
+.bag-press-sm {
+  transform: scale(0.94);
+  opacity: 0.84;
+}
+
+.bag-press-btn {
+  transform: scale(0.978);
+  opacity: 0.92;
+}
+
+@keyframes bagCardRise {
+  0% {
+    opacity: 0;
+    transform: translateY(16rpx) scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes bagSheenSweep {
+  0%, 72% {
+    transform: translateX(-140%) skewX(-18deg);
+    opacity: 0;
+  }
+  78% {
+    opacity: 0.55;
+  }
+  94% {
+    transform: translateX(250%) skewX(-18deg);
+    opacity: 0.15;
+  }
+  100% {
+    transform: translateX(250%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .concierge-card,
+  .bag-item-card,
+  .atelier-pledge-bar,
+  .bag-empty-card,
+  .dock-submit-btn::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

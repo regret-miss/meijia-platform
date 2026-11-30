@@ -1,0 +1,68 @@
+<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><title>真实ROI候选同帧审查</title>
+<style>body{font:16px system-ui;margin:24px;background:#f5f3ef;color:#222}.views{display:flex;flex-wrap:wrap;gap:12px}figure{margin:0}pre{white-space:pre-wrap;max-height:260px;overflow:auto}button,select{padding:10px;margin:8px 0}canvas{max-width:100%}</style>
+<h1>真实 ROI 微调 · 同帧对比</h1><p>候选未上线。使用已有录制视频及人工灰块遮挡；绿色为预测甲面。逐帧标注只用于离线建立真值，不能以本页推断真机贴合通过。</p>
+<button id="run">运行旧模型与 ROI 候选</button><button id="download" disabled>下载结构化追踪 JSON</button><p id="summary">待运行</p><label>检查帧 <select id="case"></select></label><label>人工结论 <select id="review-label"><option value="unknown">待确认</option><option value="correct">正确贴合</option><option value="false-positive">误贴/皮肤</option><option value="missed">漏检</option></select></label><input id="review-note" maxlength="500" placeholder="备注（可选，最多500字）"><button id="save-review" disabled>保存当前帧标注</button>
+<div class="views"><figure><figcaption>同一输入</figcaption><canvas id="input" width="256" height="256"></canvas></figure><figure><figcaption>旧模型</figcaption><canvas id="old" width="256" height="256"></canvas></figure><figure><figcaption>ROI 候选</figcaption><canvas id="new" width="256" height="256"></canvas></figure></div><pre id="out">待运行</pre>
+<script type="module">
+import { NailSegmenter } from '../src/tryon/segmenter';
+import { nearestComponent, maskPose, maskTouchesBorder } from '../src/tryon/maskPose';
+import { normalizeTraceReview } from '../src/tryon/traceReview';
+const out=document.querySelector('#out'),summary=document.querySelector('#summary'),selection=document.querySelector('#case'),download=document.querySelector('#download'),reviewLabel=document.querySelector('#review-label'),reviewNote=document.querySelector('#review-note'),saveReview=document.querySelector('#save-review');
+const displays=['input','old','new'].map(id=>document.querySelector('#'+id).getContext('2d'));
+let images=[];
+let report;
+function show(){const index=Number(selection.value),saved=images[index],record=report?.records[index];if(saved)saved.forEach((image,index)=>displays[index].putImageData(image,0,0));const review=record?.review??{label:'unknown',note:''};reviewLabel.value=review.label;reviewNote.value=review.note;saveReview.disabled=!record;}
+selection.onchange=show;
+document.querySelector('#save-review').onclick=()=>{const index=Number(selection.value),record=report?.records[index];if(!record)return;record.review=normalizeTraceReview(reviewLabel.value,reviewNote.value);out.textContent=JSON.stringify(report,null,2);summary.textContent=`已保存 ${record.time.toFixed(2)} 秒帧标注：${record.review.label}`;};
+document.querySelector('#run').onclick=async event=>{
+  event.target.disabled=true;images=[];selection.innerHTML='';
+  let oldModel,newModel;
+  report={traceVersion:1,reviewVersion:1,candidate:'unet_review_corrections_20261014/candidate_empty_weight2',completed:false,records:[]};
+  try {
+    const cases=await(await fetch('/__roi_cases_20261013.json')).json();
+    const video=document.createElement('video');video.muted=true;video.preload='auto';video.src='/__ar_tracking_occlusion_20261013.webm';
+    await new Promise((resolve,reject)=>{video.onloadeddata=resolve;video.onerror=reject;});
+    const source=document.createElement('canvas');source.width=video.videoWidth;source.height=video.videoHeight;const context=source.getContext('2d');
+    summary.textContent='初始化新旧分割会话';
+    oldModel=await NailSegmenter.create('/models/unet/nail_unet.onnx',{provider:'webgpu'});
+    newModel=await NailSegmenter.create('/__roi_candidate_20261013.onnx',{provider:'webgpu'});
+    for(const item of cases){
+      await new Promise(resolve=>{video.addEventListener('seeked',resolve,{once:true});video.currentTime=item.time;});
+      context.drawImage(video,0,0);
+      const crop=item.crop;displays[0].drawImage(source,crop.x,crop.y,crop.width,crop.height,0,0,256,256);
+      const saved=[displays[0].getImageData(0,0,256,256)];
+      const row={time:item.time,crop,target:item.target,review:{label:'unknown',note:''},models:[]};
+      for(const[index,model]of[oldModel,newModel].entries()){
+        const started=performance.now(),result=await model.segment(source,crop);
+        const component=nearestComponent(result.mask,result.size,...item.target),pixels=component.reduce((sum,value)=>sum+value,0);
+        const pose=maskPose(component,result.size,crop,video.videoWidth,video.videoHeight);
+        const targetFrame={
+          x: crop.x + item.target[0] / result.size * crop.width,
+          y: crop.y + item.target[1] / result.size * crop.height,
+        };
+        row.models.push({
+          ms:result.milliseconds,
+          totalMs:performance.now()-started,
+          pixels,
+          coverage:pixels/65536,
+          border:maskTouchesBorder(component,256),
+          center:pose ? {x:pose.x*video.videoWidth,y:pose.y*video.videoHeight} : null,
+          targetCenter:targetFrame,
+          pose:pose ? {x:pose.x,y:pose.y,width:pose.width,length:pose.length,axisAngle:pose.axisAngle,coverage:pose.coverage} : null,
+        });
+        const painted=new ImageData(new Uint8ClampedArray(saved[0].data),256,256);
+        for(let i=0;i<component.length;i++)if(component[i]){painted.data[i*4]*=.5;painted.data[i*4+1]=painted.data[i*4+1]*.5+127;painted.data[i*4+2]*=.5;}
+        saved.push(painted);displays[index+1].putImageData(painted,0,0);
+      }
+      images.push(saved);report.records.push(row);
+      const option=document.createElement('option');option.value=String(images.length-1);option.textContent=`${item.time.toFixed(2)} 秒`;selection.append(option);
+      summary.textContent=`已比较 ${report.records.length}/${cases.length} 帧`;out.textContent=JSON.stringify(report,null,2);
+    }
+    report.completed=true;summary.textContent='对比完成；须审查误分与恢复，未发布候选';out.textContent=JSON.stringify(report,null,2);download.disabled=false;download.onclick=()=>{
+      const blob=new Blob([JSON.stringify(report,null,2)],{type:'application/json'});
+      const url=URL.createObjectURL(blob);const anchor=document.createElement('a');anchor.href=url;anchor.download='roi-quality-trace.json';anchor.click();URL.revokeObjectURL(url);
+    };show();
+  }catch(error){report.error=String(error);summary.textContent='对比失败';out.textContent=JSON.stringify(report,null,2);}
+  finally{await oldModel?.dispose();await newModel?.dispose();event.target.disabled=false;}
+};
+</script></html>

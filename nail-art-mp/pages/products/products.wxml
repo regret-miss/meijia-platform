@@ -1,0 +1,217 @@
+<view class="page-products">
+  <!-- 1. 顶部极简导航头：淡绿氛围背景图 + 底部渐隐过渡 (同款论坛页头部渐隐效果) -->
+  <view class="top-white-header">
+    <!-- 背景图层：图二淡绿空气感纹理，铺满整个头部 -->
+    <image class="header-bg-img" src="/static/images/products-header-bg.jpg" mode="aspectFill" />
+    <!-- 渐隐遮罩：背景图底部柔和过渡到页面底色 -->
+    <view class="header-bg-fade"></view>
+
+    <view class="header-content">
+    <!-- 顶部留白占位：动态避开系统状态栏与微信胶囊 -->
+    <view class="header-top-spacer" style="height: {{headerTopPx}}px;"></view>
+
+    <!-- 品牌 Logo + 定位 + 右侧铃铛 -->
+    <view class="brand-loc-row">
+      <view class="brand-left">
+        <view class="logo-block">
+          <view class="logo-cn-row">
+            <text class="logo-cn">LUMI</text>
+            <view class="logo-leaf"></view>
+          </view>
+          <text class="logo-en">NAIL DAILY</text>
+        </view>
+
+        <view class="loc-pill" hover-class="pressable-hover" aria-role="button" aria-label="工坊直发说明" bindtap="showWorkshopTrust">
+          <image class="loc-pin-ico" src="{{svg.pinWhite}}" mode="aspectFit" />
+          <text class="loc-name">长沙非遗工坊直发</text>
+          <text class="loc-down">›</text>
+        </view>
+      </view>
+
+      <!-- 右上角铃铛消息入口 -->
+      <view class="header-right-actions" hover-class="pressable-hover" aria-role="button" aria-label="消息通知" bindtap="goMessagesPage">
+        <image class="bell-dot-ico" src="{{svg.bellOutlineDotWhite}}" mode="aspectFit" />
+        <view wx:if="{{unreadCount > 0}}" class="bell-unread-badge">
+          {{unreadCount > 99 ? '99+' : unreadCount}}
+        </view>
+      </view>
+    </view>
+
+    <!-- 搜索胶囊框 + 清除按钮 + 搜索按钮 -->
+    <view class="search-capsule">
+      <image class="s-mag-ico" src="{{svg.searchGray}}" mode="aspectFit" />
+      <input
+        value="{{searchQuery}}"
+        focus="{{searchFocus}}"
+        bindinput="onSearchInput"
+        class="s-input"
+        type="text"
+        maxlength="40"
+        placeholder="搜款式、工艺或甲型（如：湘绣、杏仁甲）"
+        confirm-type="search"
+        bindconfirm="doSearch"
+      />
+      <view wx:if="{{searchQuery}}" class="s-clear-btn" aria-role="button" aria-label="清空搜索" bindtap="clearSearchQuery">×</view>
+      <view class="s-green-btn" hover-class="pressable-hover" bindtap="doSearch">搜索</view>
+    </view>
+    </view>
+  </view>
+
+  <!-- 2. 主推横幅轮播图 (自动轮播，点击进对应商品详情) -->
+  <view class="px-28 mt-18">
+    <swiper
+      class="promo-swiper"
+      autoplay
+      circular
+      interval="4000"
+      duration="500"
+      indicator-dots
+      indicator-color="rgba(26, 51, 30, 0.18)"
+      indicator-active-color="#1E2328"
+    >
+      <swiper-item wx:for="{{promoBanners}}" wx:key="bannerKey">
+        <view class="hero-promo-card" data-id="{{item.id}}" data-link="{{item.linkUrl}}" bindtap="onTapBanner">
+          <image class="promo-bg-img" src="{{item.img}}" mode="aspectFill" lazy-load="true" />
+          <view class="promo-grad-mask"></view>
+          <view class="promo-content">
+            <text class="promo-title">{{item.title}}</text>
+            <text class="promo-sub">{{item.sub}}</text>
+            <view class="promo-cta-pill">
+              <text>{{item.cta}} ›</text>
+            </view>
+          </view>
+        </view>
+      </swiper-item>
+    </swiper>
+  </view>
+
+  <!-- 3. 五个竖向白色圆角卡片分类区 (1:1 复刻图二首页五宫格图标卡片效果) -->
+  <view class="px-28 mt-22 five-cards-row">
+    <view
+      wx:for="{{iconCategories}}"
+      wx:key="key"
+      class="entry-card {{activeCat === item.key ? 'entry-card-active' : ''}}"
+      data-key="{{item.key}}"
+      bindtap="selectCat"
+    >
+      <image class="entry-svg" src="{{item.icon}}" mode="aspectFit" />
+      <text class="entry-title">{{item.label}}</text>
+      <text class="entry-sub">{{item.sub}}</text>
+    </view>
+  </view>
+
+  <!-- 4. 今日特选 + 查看更多 › + 双列商品卡片 (左上角橙色「当季」角标、橙红价格+规格、右下角亮绿圆形 '+' 加购按钮) -->
+  <view class="px-28 mt-28">
+    <view class="section-bar">
+      <text class="section-heading">今日特选</text>
+      <text class="section-more" bindtap="resetCat">查看更多 ›</text>
+    </view>
+
+    <view wx:if="{{loading}}" class="skeleton-grid">
+      <view class="skeleton-card" wx:for="{{[1, 2, 3, 4]}}" wx:key="*this">
+        <view class="skeleton-media"></view>
+        <view class="skeleton-line"></view>
+        <view class="skeleton-line skeleton-line-sm"></view>
+      </view>
+    </view>
+
+    <view wx:elif="{{loadError}}" class="state-card">
+      <text class="state-title">商品展厅暂时无法连接</text>
+      <text class="state-desc">{{loadError}}</text>
+      <view class="state-btn" hover-class="pressable-hover" aria-role="button" bindtap="retryLoad">重新加载</view>
+    </view>
+
+    <view wx:elif="{{filteredList.length === 0}}" class="state-card">
+      <text class="state-title">未找到匹配的穿戴甲款式</text>
+      <text class="state-desc">试试更换关键词或清空当前风格筛选查看全部新款</text>
+      <view class="state-btn" hover-class="pressable-hover" aria-role="button" bindtap="resetCat">查看全部款式</view>
+    </view>
+
+    <view wx:else class="product-two-cols">
+      <view
+        wx:for="{{filteredList}}"
+        wx:key="id"
+        class="goods-card"
+        hover-class="pressable-hover"
+        data-id="{{item.id}}"
+        bindtap="openProductDetail"
+      >
+        <view class="goods-img-wrap">
+          <image class="goods-img" src="{{item.image}}" mode="aspectFill" lazy-load="true" />
+          <!-- 左上角橙色「当季」胶囊角标 -->
+          <text wx:if="{{item.showSeasonTag}}" class="season-orange-badge">当季</text>
+        </view>
+
+        <view class="goods-body">
+          <text class="goods-title">{{item.shortName}}</text>
+          <text class="goods-subtitle">{{item.shortDesc}} · {{item.shape}}</text>
+
+          <view class="goods-bottom-row">
+            <view class="price-unit-wrap">
+              <text class="price-symbol">¥</text>
+              <text class="price-num">{{item.priceStr}}</text>
+              <text class="unit-txt"> / {{item.unitLabel}}</text>
+            </view>
+
+            <!-- 右下角圆形 '+' 加购按钮 -->
+            <view
+              class="add-green-circle"
+              hover-class="pressable-hover"
+              aria-role="button"
+              aria-label="加入购物车"
+              data-id="{{item.id}}"
+              catchtap="quickAddToCart"
+            >
+              <text class="add-plus-char">+</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 右下角悬浮购物车圆钮（带橙色数量角标，打开底抽屉时自动避让隐藏） -->
+  <view wx:if="{{!skuSheetOpen}}" class="floating-cart-fab" hover-class="pressable-hover" aria-role="button" aria-label="打开购物车" bindtap="goCartPage">
+    <image class="fab-cart-ico" src="{{svg.cartWhite}}" mode="aspectFit" />
+    <text class="fab-cart-badge">{{cartCount}}</text>
+  </view>
+
+  <!-- 快捷加购 SKU / 手寸确认底抽屉 -->
+  <view wx:if="{{skuSheetOpen}}" class="sku-sheet-mask" bindtap="closeSkuSheet">
+    <view class="sku-sheet-body" catchtap="noop">
+      <view class="sku-sheet-head" wx:if="{{skuSheetProduct}}">
+        <image class="ss-thumb" src="{{skuSheetProduct.image}}" mode="aspectFill" lazy-load="true" />
+        <view class="ss-meta">
+          <text class="ss-name">{{skuSheetProduct.name}}</text>
+          <text class="ss-size">当前手寸档案：{{userNailSize}}</text>
+        </view>
+        <text class="ss-close" bindtap="closeSkuSheet">✕</text>
+      </view>
+
+      <view class="ss-label-row">
+        <text class="ss-label">选择款式规格</text>
+        <view class="ss-links">
+          <text class="ss-link" bindtap="openMeasureGuide">测量指南</text>
+          <text class="ss-link" bindtap="goEditHandSize">改手寸 ›</text>
+        </view>
+      </view>
+
+      <view wx:if="{{skuSheetLoading}}" class="ss-loading">正在加载规格与库存...</view>
+      <view wx:else class="ss-chips">
+        <view
+          wx:for="{{skuSheetOptions}}"
+          wx:key="skuIdStr"
+          class="ss-chip {{skuSheetSelectedId === item.skuIdStr ? 'ss-chip-active' : ''}}"
+          data-id="{{item.skuIdStr}}"
+          bindtap="selectSheetSku"
+        >
+          {{item.name}} · ¥{{item.priceStr}}（余{{item.stockQuantity}}）
+        </view>
+      </view>
+
+      <view class="ss-confirm-btn" hover-class="pressable-hover" aria-role="button" bindtap="confirmSheetAddCart">
+        确认按档案手寸加入购物车
+      </view>
+    </view>
+  </view>
+</view>

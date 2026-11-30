@@ -1,0 +1,146 @@
+<view class="page-favorites">
+  <!-- 顶部留白避开系统状态栏与微信胶囊 -->
+  <view class="header-top-spacer" style="height: {{headerTopPx}}px;"></view>
+
+  <!-- 1. 顶部导航栏：< 我的收藏（真实数量） -->
+  <view class="subpage-navbar">
+    <view class="nav-back-wrap" hover-class="pressable-hover" aria-role="button" aria-label="返回上一页" bindtap="goBack">
+      <image class="back-ico" src="{{svg.chevronLeftBlack}}" mode="aspectFit" />
+      <text class="nav-title">我的收藏</text>
+      <text class="nav-count-badge">{{favoriteGoods.length + favoriteNotes.length}}</text>
+    </view>
+  </view>
+
+  <!-- 2. 分类胶囊切换栏：穿戴甲款式 | 美甲墙笔记 | 灵感色卡 -->
+  <view class="px-28 mt-18">
+    <view class="tab-pills-bar">
+      <view
+        class="tab-pill {{activeTab === 'goods' ? 'tab-pill-active' : ''}}"
+        data-tab="goods"
+        bindtap="switchTab"
+      >
+        穿戴甲款式 ({{favoriteGoods.length}})
+      </view>
+      <view
+        class="tab-pill {{activeTab === 'notes' ? 'tab-pill-active' : ''}}"
+        data-tab="notes"
+        bindtap="switchTab"
+      >
+        美甲墙笔记 ({{favoriteNotes.length}})
+      </view>
+      <view
+        class="tab-pill {{activeTab === 'colors' ? 'tab-pill-active' : ''}}"
+        data-tab="colors"
+        bindtap="switchTab"
+      >
+        灵感色卡 ({{colorCards.length}})
+      </view>
+    </view>
+  </view>
+
+  <!-- 3. Tab 1：收藏的穿戴甲款式列表 -->
+  <view wx:if="{{activeTab === 'goods'}}" class="px-28 mt-24">
+    <view wx:if="{{favoriteGoods.length === 0}}" class="state-card">
+      <text class="state-title">还没有收藏的穿戴甲</text>
+      <text class="state-desc">去高定商城逛逛，把心仪款式点亮红心吧</text>
+      <view class="state-btn" hover-class="pressable-hover" aria-role="button" bindtap="goShop">去逛商城 ›</view>
+    </view>
+
+    <view wx:else class="fav-goods-grid">
+      <view
+        wx:for="{{favoriteGoods}}"
+        wx:key="id"
+        class="fav-good-card"
+        hover-class="pressable-hover"
+        data-id="{{item.id}}"
+        bindtap="openProduct"
+      >
+        <view class="fg-img-box">
+          <image class="fg-img" src="{{item.image}}" mode="aspectFill" lazy-load="true" />
+          <text class="fg-shape-pill">{{item.shape}}</text>
+          <view class="fg-heart-circle" aria-role="button" aria-label="取消收藏" data-id="{{item.id}}" catchtap="removeFavorite">
+            <image class="fg-heart-ico" src="{{svg.detailHeartFilled}}" mode="aspectFit" />
+          </view>
+        </view>
+
+        <view class="fg-body">
+          <text class="fg-name">{{item.name}}</text>
+          <text class="fg-sub">{{item.lengthLabel}} · {{item.sales}}</text>
+          <view class="fg-foot">
+            <text class="fg-price">¥{{item.price}}</text>
+            <view
+              class="fg-cart-btn"
+              hover-class="pressable-hover"
+              aria-role="button"
+              data-id="{{item.id}}"
+              catchtap="addToCart"
+            >
+              + 加购
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 4. Tab 2：收藏的美甲墙种草笔记 -->
+  <view wx:elif="{{activeTab === 'notes'}}" class="px-28 mt-24 fav-notes-list">
+    <view wx:if="{{favoriteNotes.length === 0}}" class="state-card">
+      <text class="state-title">还没有收藏的美甲墙笔记</text>
+      <text class="state-desc">在美甲墙点亮星标即可收藏穿搭与配色灵感</text>
+      <view class="state-btn" hover-class="pressable-hover" aria-role="button" bindtap="goForum">去逛美甲墙 ›</view>
+    </view>
+
+    <view
+      wx:for="{{favoriteNotes}}"
+      wx:key="id"
+      class="fav-note-card"
+      hover-class="pressable-hover"
+      data-id="{{item.id}}"
+      bindtap="openNote"
+    >
+      <image class="fn-thumb" src="{{item.linkedProductThumb}}" mode="aspectFill" lazy-load="true" />
+      <view class="fn-info">
+        <text class="fn-tag">{{item.topicTag}}</text>
+        <text class="fn-title">{{item.title}}</text>
+        <view class="fn-meta">
+          <view class="fn-user">
+            <image class="fn-av" src="{{item.avatar}}" mode="aspectFill" lazy-load="true" />
+            <text class="fn-uname">{{item.author}}</text>
+          </view>
+          <text class="fn-likes">♥ {{item.likes}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 5. Tab 3：收藏的显白色卡组合（支持点击复制色号 + 一键 AI 生图） -->
+  <view wx:else class="px-28 mt-24 fav-colors-list">
+    <view wx:for="{{colorCards}}" wx:key="id" class="color-palette-card">
+      <view class="cp-head">
+        <text class="cp-title">{{item.name}}</text>
+        <text
+          class="cp-badge"
+          data-prompt="{{item.prompt}}"
+          bindtap="useColorCardInAi"
+        >
+          AI 生图 ›
+        </text>
+      </view>
+      <text class="cp-desc">{{item.desc}}</text>
+      <view class="cp-swatches-row">
+        <view
+          wx:for="{{item.colors}}"
+          wx:for-item="hex"
+          wx:key="*this"
+          class="cp-swatch-item"
+          data-hex="{{hex}}"
+          bindtap="copyColorHex"
+        >
+          <view class="cp-color-block" style="background-color: {{hex}};"></view>
+          <text class="cp-hex">{{hex}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

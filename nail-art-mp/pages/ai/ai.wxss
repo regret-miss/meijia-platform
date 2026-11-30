@@ -1,0 +1,1332 @@
+/* LUMI ATELIER — Quiet Luxury Editorial AI Studio */
+.page-ai {
+  min-height: 100vh;
+  background-color: #F6F4EF;
+  padding-bottom: calc(220rpx + env(safe-area-inset-bottom));
+}
+
+/* 1. 极简画室顶栏（零装饰盒，靠字阶与细线建立秩序） */
+.ai-header {
+  padding: 0 32rpx 18rpx;
+}
+
+.header-top-spacer {
+  width: 100%;
+  height: 176rpx;
+}
+
+.head-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.head-title-group {
+  flex: 1;
+  min-width: 0;
+}
+
+.head-title {
+  display: block;
+  font-size: 44rpx;
+  font-weight: 600;
+  color: #171513;
+  letter-spacing: 1.6rpx;
+  line-height: 1.2;
+}
+
+.head-sub {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 23rpx;
+  color: #7E776D;
+  letter-spacing: 0.4rpx;
+}
+
+.points-pill {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6rpx;
+  padding: 14rpx 26rpx;
+  border-radius: 999rpx;
+  background-color: #171513;
+  border: 1rpx solid rgba(198, 164, 108, 0.35);
+}
+
+.pts-num {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #F2D8A3;
+  font-variant-numeric: tabular-nums;
+}
+
+.pts-label {
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.ai-ledger-row {
+  margin-top: 24rpx;
+  padding-top: 18rpx;
+  border-top: 1rpx solid rgba(23, 21, 19, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.ledger-text {
+  font-size: 22rpx;
+  color: #7D766C;
+  font-variant-numeric: tabular-nums;
+}
+
+.ledger-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4rpx;
+  flex-shrink: 0;
+}
+
+.ledger-link-txt {
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #171513;
+}
+
+.ledger-chevron {
+  width: 24rpx;
+  height: 24rpx;
+  display: block;
+}
+
+/* 2. 主创作画布平面 */
+.studio-body {
+  padding: 6rpx 28rpx 0;
+}
+
+.atelier-surface {
+  background-color: #FFFFFF;
+  border-radius: 32rpx;
+  padding: 12rpx 30rpx 34rpx;
+  border: 1rpx solid rgba(23, 21, 19, 0.06);
+  box-shadow: 0 10rpx 32rpx rgba(23, 21, 19, 0.035);
+}
+
+/* 极细下划线构图切换栏 */
+.mode-tab-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-bottom: 1rpx solid rgba(23, 21, 19, 0.07);
+  margin-bottom: 28rpx;
+}
+
+.mode-tab-item {
+  position: relative;
+  height: 84rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mode-tab-txt {
+  font-size: 26rpx;
+  font-weight: 500;
+  color: #8A8277;
+  letter-spacing: 0.8rpx;
+}
+
+.mode-tab-active .mode-tab-txt {
+  color: #171513;
+  font-weight: 700;
+}
+
+.mode-tab-line {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 56rpx;
+  height: 4rpx;
+  border-radius: 999rpx;
+  background-color: #171513;
+}
+
+/* 区块标题与分隔线 */
+.section-block {
+  padding: 6rpx 0 8rpx;
+}
+
+.section-block-tight {
+  margin-top: 26rpx;
+}
+
+.hairline-sep {
+  width: 100%;
+  height: 1rpx;
+  background-color: rgba(23, 21, 19, 0.06);
+  margin: 28rpx 0 24rpx;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+}
+
+.section-title {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: #171513;
+  letter-spacing: 0.6rpx;
+}
+
+.block-title {
+  display: block;
+  margin-bottom: 14rpx;
+}
+
+.section-meta {
+  font-size: 22rpx;
+  color: #9A9287;
+  font-variant-numeric: tabular-nums;
+}
+
+.section-action-link {
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #9A7843;
+}
+
+/* 灵感描述纸面输入区 */
+.desc-canvas {
+  width: 100%;
+  height: 168rpx;
+  background-color: #F7F5F0;
+  border-radius: 22rpx;
+  padding: 22rpx 24rpx;
+  font-size: 26rpx;
+  line-height: 1.6;
+  color: #171513;
+  border: 1rpx solid rgba(23, 21, 19, 0.05);
+}
+
+.desc-placeholder {
+  color: #A69F95;
+}
+
+.preset-scroll {
+  margin-top: 16rpx;
+  width: 100%;
+  white-space: nowrap;
+}
+
+.preset-row {
+  display: inline-flex;
+  gap: 12rpx;
+}
+
+.preset-plaque {
+  padding: 11rpx 22rpx;
+  border-radius: 999rpx;
+  background-color: #FAF8F4;
+  border: 1rpx solid #E7E0D3;
+  color: #4A443C;
+  font-size: 22rpx;
+  font-weight: 500;
+}
+
+/* 3. 参考灵感图三联精细动作块（无虚线、薄描边 SVG 图标） */
+.ref-action-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14rpx;
+}
+
+.ref-action-tile {
+  min-width: 0;
+  padding: 24rpx 12rpx 22rpx;
+  border-radius: 22rpx;
+  background-color: #FAF8F4;
+  border: 1rpx solid #EAE4D8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.ref-tile-ico {
+  width: 40rpx;
+  height: 40rpx;
+  display: block;
+}
+
+.ref-tile-title {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #171513;
+}
+
+.ref-tile-sub {
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  color: #9A9287;
+}
+
+/* 已载入参考图色板卡 */
+.ref-swatch-card {
+  background-color: #FAF8F4;
+  border: 1rpx solid #E8E1D3;
+  border-radius: 24rpx;
+  padding: 20rpx;
+}
+
+.ref-swatch-top {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.ref-swatch-img {
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 18rpx;
+  border: 1.5rpx solid #D9C398;
+  flex-shrink: 0;
+}
+
+.ref-swatch-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.ref-swatch-name {
+  display: block;
+  font-size: 25rpx;
+  font-weight: 700;
+  color: #171513;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ref-swatch-hint {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #9A7843;
+}
+
+.ref-swatch-links {
+  margin-top: 10rpx;
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.ref-link-btn {
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #171513;
+}
+
+.ref-link-dot {
+  font-size: 22rpx;
+  color: #C4BDB2;
+}
+
+.ref-link-muted {
+  color: #8E877D;
+  font-weight: 500;
+}
+
+.strategy-strip {
+  margin-top: 18rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid rgba(23, 21, 19, 0.06);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.strat-item {
+  padding: 9rpx 20rpx;
+  border-radius: 999rpx;
+  background-color: #FFFFFF;
+  border: 1rpx solid #E5DFD4;
+  font-size: 22rpx;
+  color: #6B645B;
+}
+
+.strat-item-active {
+  background-color: #171513;
+  border-color: #171513;
+  color: #F5DFAF;
+  font-weight: 600;
+}
+
+/* 4. 甲型规格精密双行滑块 */
+.shape-scroll {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.shape-track {
+  display: inline-flex;
+  gap: 14rpx;
+}
+
+.shape-plaque {
+  min-width: 132rpx;
+  padding: 16rpx 22rpx;
+  border-radius: 20rpx;
+  background-color: #FAF8F4;
+  border: 1.5rpx solid #EAE4D8;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6rpx;
+}
+
+.shape-plaque-active {
+  background-color: #171513;
+  border-color: #171513;
+}
+
+.shape-name {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #2A2622;
+}
+
+.shape-mm {
+  font-size: 20rpx;
+  color: #9A9287;
+  font-variant-numeric: tabular-nums;
+}
+
+.shape-plaque-active .shape-name {
+  color: #FFFFFF;
+}
+
+.shape-plaque-active .shape-mm {
+  color: #DFC086;
+}
+
+/* 5. 材质工艺 3×2 瑞士齐边网格 */
+.craft-matrix {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12rpx;
+}
+
+.craft-cell {
+  min-width: 0;
+  height: 70rpx;
+  border-radius: 16rpx;
+  background-color: #FAF8F4;
+  border: 1.5rpx solid #EAE4D8;
+  font-size: 23rpx;
+  font-weight: 500;
+  color: #5C554C;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.craft-cell-active {
+  background-color: #F5EFE3;
+  border-color: #B38E52;
+  color: #171513;
+  font-weight: 700;
+}
+
+/* 6. 个人档案显白调色条（暖香槟取代绿框） */
+.profile-atelier-bar {
+  margin-top: 28rpx;
+  padding: 20rpx 22rpx;
+  border-radius: 22rpx;
+  background-color: #F7F3EA;
+  border: 1rpx solid #E8DEC9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.pa-left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.pa-check {
+  width: 38rpx;
+  height: 38rpx;
+  border-radius: 999rpx;
+  border: 2rpx solid #C8BEA9;
+  background-color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pa-check-on {
+  background-color: #171513;
+  border-color: #171513;
+}
+
+.pa-check-ico {
+  width: 22rpx;
+  height: 22rpx;
+  display: block;
+}
+
+.pa-texts {
+  flex: 1;
+  min-width: 0;
+}
+
+.pa-title {
+  display: block;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #171513;
+}
+
+.pa-sub {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 21rpx;
+  color: #847B6E;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pa-edit {
+  flex-shrink: 0;
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #9A7843;
+}
+
+/* 7. 主生成按钮（丝绒曜石黑） */
+.couture-gen-btn {
+  margin-top: 30rpx;
+  height: 96rpx;
+  padding: 0 32rpx;
+  border-radius: 999rpx;
+  background-color: #171513;
+  border: 1rpx solid rgba(198, 164, 108, 0.35);
+  box-shadow: 0 12rpx 28rpx rgba(23, 21, 19, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+}
+
+.couture-gen-disabled {
+  opacity: 0.72;
+}
+
+.couture-gen-txt {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #FFFFFF;
+  letter-spacing: 1.4rpx;
+}
+
+.couture-gen-cost {
+  padding: 4rpx 16rpx;
+  border-radius: 999rpx;
+  background-color: rgba(242, 216, 163, 0.14);
+  color: #F2D8A3;
+  font-size: 21rpx;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.stage-progress-card {
+  margin-top: 20rpx;
+  padding: 22rpx;
+  border-radius: 20rpx;
+  background-color: #FAF8F4;
+  border: 1rpx solid #EAE4D8;
+  text-align: center;
+}
+
+.stage-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+}
+
+.stage-dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 999rpx;
+  background-color: #DCD6CA;
+}
+
+.stage-dot-on {
+  background-color: #B38E52;
+}
+
+.stage-line {
+  width: 72rpx;
+  height: 3rpx;
+  background-color: #DCD6CA;
+}
+
+.stage-line-on {
+  background-color: #B38E52;
+}
+
+.stage-hint {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 22rpx;
+  color: #6B645B;
+}
+
+/* 8. 2K 成片装裱展框 */
+.art-frame {
+  padding: 16rpx;
+  border-radius: 24rpx;
+  background-color: #FAF8F4;
+  border: 1rpx solid #EAE4D8;
+}
+
+.res-img {
+  width: 100%;
+  height: 520rpx;
+  border-radius: 18rpx;
+  display: block;
+}
+
+.art-frame-caption {
+  margin-top: 14rpx;
+  padding: 0 6rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.art-cap-spec {
+  font-size: 22rpx;
+  color: #5C554C;
+  font-weight: 500;
+}
+
+.art-cap-tag {
+  font-size: 20rpx;
+  color: #9A7843;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+}
+
+.bespoke-order-btn {
+  margin-top: 22rpx;
+  height: 88rpx;
+  border-radius: 999rpx;
+  background-color: #171513;
+  color: #F5DFAF;
+  font-size: 27rpx;
+  font-weight: 600;
+  letter-spacing: 1.2rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.result-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12rpx;
+  margin-top: 14rpx;
+}
+
+.res-btn-outline {
+  height: 76rpx;
+  border-radius: 999rpx;
+  border: 1.5rpx solid #DCD6CA;
+  background-color: #FFFFFF;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #2A2622;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.res-btn-dark {
+  height: 76rpx;
+  border-radius: 999rpx;
+  background-color: #F5EFE3;
+  border: 1.5rpx solid #D5BE92;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #171513;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 9. 相似高定现货 */
+.similar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.similar-card {
+  display: flex;
+  align-items: center;
+  padding: 16rpx;
+  border-radius: 22rpx;
+  background-color: #FAF8F4;
+  border: 1rpx solid #EAE4D8;
+}
+
+.sim-thumb {
+  width: 108rpx;
+  height: 108rpx;
+  border-radius: 16rpx;
+  flex-shrink: 0;
+}
+
+.sim-info {
+  flex: 1;
+  min-width: 0;
+  margin-left: 18rpx;
+}
+
+.sim-name {
+  display: block;
+  font-size: 25rpx;
+  font-weight: 600;
+  color: #171513;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sim-sub {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #8A8277;
+}
+
+.sim-price {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 27rpx;
+  font-weight: 700;
+  color: #171513;
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================================================================
+   高奢 Lookbook 画廊抽屉（独立防滚穿遮罩 + 满出血画报 + 顺滑真可滚）
+   ========================================================================= */
+.ai-modal-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 260;
+  display: flex;
+  align-items: flex-end;
+}
+
+.ai-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(18, 16, 14, 0.58);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.ai-modal-sheet {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  box-sizing: border-box;
+  background-color: #FAF8F4;
+  border-top-left-radius: 40rpx;
+  border-top-right-radius: 40rpx;
+  box-shadow: 0 -16rpx 48rpx rgba(18, 16, 14, 0.22);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.picker-sheet-lux {
+  height: 82vh;
+  max-height: 86vh;
+  background-color: #F8F6F1;
+  border-top-left-radius: 32rpx;
+  border-top-right-radius: 32rpx;
+}
+
+.custom-sheet-lux {
+  max-height: 86vh;
+  padding: 0 30rpx calc(28rpx + env(safe-area-inset-bottom));
+}
+
+.sheet-handle-bar {
+  width: 100%;
+  padding: 18rpx 0 6rpx;
+  display: flex;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sheet-handle-pill {
+  width: 60rpx;
+  height: 6rpx;
+  border-radius: 999rpx;
+  background-color: #D7D0C3;
+}
+
+.picker-head-lux {
+  padding: 12rpx 32rpx 14rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.custom-head-pad {
+  padding: 10rpx 0 20rpx;
+}
+
+.ai-modal-title {
+  font-size: 34rpx;
+  font-weight: 500;
+  color: #141210;
+  letter-spacing: 2.4rpx;
+}
+
+.ai-modal-close-btn {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 999rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.close-svg-ico {
+  width: 30rpx;
+  height: 30rpx;
+  display: block;
+}
+
+/* 建筑级极细下划线三源 Tab */
+.picker-underline-tabs {
+  margin: 0 32rpx;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-bottom: 1rpx solid rgba(20, 18, 16, 0.08);
+  flex-shrink: 0;
+}
+
+.picker-utab {
+  position: relative;
+  height: 76rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+}
+
+.picker-utab-txt {
+  font-size: 26rpx;
+  font-weight: 400;
+  color: #8C8478;
+  letter-spacing: 1.2rpx;
+}
+
+.picker-utab-num {
+  font-size: 20rpx;
+  color: #B4ACA0;
+  font-variant-numeric: tabular-nums;
+}
+
+.picker-utab-active .picker-utab-txt {
+  color: #141210;
+  font-weight: 600;
+}
+
+.picker-utab-active .picker-utab-num {
+  color: #A68249;
+}
+
+.picker-utab-bar {
+  position: absolute;
+  bottom: -1rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 52rpx;
+  height: 3rpx;
+  background-color: #141210;
+}
+
+/* 极简风格筛选条（仅多图时呈现） */
+.picker-filter-scroll {
+  width: 100%;
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 18rpx 0 8rpx;
+}
+
+.picker-filter-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 32rpx;
+  padding: 0 32rpx;
+}
+
+.picker-filter-item {
+  position: relative;
+  padding: 6rpx 2rpx;
+  font-size: 23rpx;
+  font-weight: 400;
+  color: #8C8478;
+  letter-spacing: 0.6rpx;
+  flex-shrink: 0;
+}
+
+.picker-filter-active {
+  color: #141210;
+  font-weight: 600;
+}
+
+.picker-filter-active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -2rpx;
+  transform: translateX(-50%);
+  width: 16rpx;
+  height: 3rpx;
+  background-color: #B08B4F;
+}
+
+/* 绝对定位舞台容器：100% 锁定中间区域，绝不挤压隐藏底栏且所有端真可滚 */
+.picker-scroll-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.picker-grid-scroll {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 24rpx 32rpx 0;
+}
+
+.picker-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 24rpx;
+  row-gap: 34rpx;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 博物馆画册式 Lookbook 单品（纯摄影 + 图下极简留白排版 + 装裱卡纸选中态） */
+.editorial-item {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.editorial-frame {
+  position: relative;
+  width: 100%;
+  height: 386rpx;
+  border-radius: 10rpx;
+  overflow: hidden;
+  background-color: #ECE8DF;
+  border: 1rpx solid rgba(20, 18, 16, 0.06);
+  box-sizing: border-box;
+  transition: padding 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+
+/* 博物馆卡纸装裱选中态（Passe-partout）：无廉价圆圈复选框 */
+.editorial-frame-selected {
+  padding: 8rpx;
+  background-color: #FFFFFF;
+  border: 2.5rpx solid #141210;
+}
+
+.editorial-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 6rpx;
+}
+
+.editorial-seal {
+  position: absolute;
+  right: 16rpx;
+  top: 16rpx;
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 999rpx;
+  background-color: #141210;
+  border: 1.5rpx solid #DFC086;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.editorial-seal-ico {
+  width: 22rpx;
+  height: 22rpx;
+  display: block;
+}
+
+.editorial-meta {
+  padding: 14rpx 4rpx 0;
+  min-width: 0;
+}
+
+.editorial-title {
+  display: block;
+  font-size: 24rpx;
+  font-weight: 500;
+  color: #26231F;
+  letter-spacing: 0.4rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.editorial-title-on {
+  color: #141210;
+  font-weight: 700;
+}
+
+.editorial-sub {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 20rpx;
+  color: #9A9287;
+  letter-spacing: 0.4rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.picker-scroll-end-space {
+  height: 36rpx;
+}
+
+.picker-empty-box {
+  padding: 110rpx 32rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.picker-empty-title {
+  font-size: 27rpx;
+  font-weight: 500;
+  color: #141210;
+  letter-spacing: 1rpx;
+}
+
+.picker-empty-desc {
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  color: #8C8478;
+}
+
+.picker-empty-btn {
+  margin-top: 26rpx;
+  padding: 14rpx 40rpx;
+  border-radius: 8rpx;
+  background-color: #141210;
+  color: #F5E6C8;
+  font-size: 23rpx;
+  font-weight: 500;
+  letter-spacing: 1.6rpx;
+}
+
+/* 底部建筑级固定操作栏（绝不被顶出屏幕） */
+.picker-footer-bar {
+  flex-shrink: 0;
+  background-color: #FFFFFF;
+  border-top: 1rpx solid rgba(20, 18, 16, 0.08);
+  padding: 20rpx 32rpx calc(24rpx + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  box-sizing: border-box;
+}
+
+.picker-selected-preview {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.picker-sel-thumb-wrap {
+  position: relative;
+  width: 78rpx;
+  height: 78rpx;
+  border-radius: 8rpx;
+  overflow: hidden;
+  border: 1.5rpx solid #141210;
+  flex-shrink: 0;
+}
+
+.picker-sel-thumb {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.picker-sel-zoom {
+  position: absolute;
+  right: 4rpx;
+  bottom: 4rpx;
+  width: 28rpx;
+  height: 28rpx;
+  border-radius: 6rpx;
+  background-color: rgba(20, 18, 16, 0.68);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.picker-sel-zoom-ico {
+  width: 18rpx;
+  height: 18rpx;
+  display: block;
+}
+
+.picker-sel-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.picker-sel-title {
+  display: block;
+  font-size: 25rpx;
+  font-weight: 600;
+  color: #141210;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.picker-sel-sub {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 21rpx;
+  color: #A68249;
+}
+
+.picker-album-dock-btn {
+  height: 80rpx;
+  padding: 0 26rpx;
+  border-radius: 8rpx;
+  border: 1rpx solid #DCD5C8;
+  background-color: #FAF8F4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  flex-shrink: 0;
+}
+
+.picker-album-ico {
+  width: 28rpx;
+  height: 28rpx;
+  display: block;
+}
+
+.picker-album-txt {
+  font-size: 24rpx;
+  font-weight: 500;
+  color: #141210;
+  letter-spacing: 0.6rpx;
+}
+
+/* 建筑锋利方圆按钮（Chanel / Aesop 风格） */
+.picker-confirm-btn {
+  flex-shrink: 0;
+  min-width: 216rpx;
+  height: 80rpx;
+  padding: 0 34rpx;
+  border-radius: 8rpx;
+  font-size: 25rpx;
+  font-weight: 500;
+  letter-spacing: 2.4rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.picker-confirm-ready {
+  background-color: #141210;
+  color: #F5E6C8;
+}
+
+.picker-confirm-disabled {
+  background-color: #EFECE5;
+  color: #A49C90;
+}
+
+/* 来图高定定制抽屉 */
+.custom-sheet-scroll {
+  max-height: 58vh;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.custom-preview-row {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  padding: 18rpx;
+  border-radius: 22rpx;
+  background-color: #FFFFFF;
+  border: 1rpx solid rgba(23, 21, 19, 0.06);
+}
+
+.cp-thumb {
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 16rpx;
+  flex-shrink: 0;
+}
+
+.cp-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.cp-title {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #171513;
+}
+
+.cp-sub {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #8A8277;
+}
+
+.custom-size-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14rpx;
+}
+
+.c-size-chip {
+  min-width: 0;
+  padding: 20rpx 16rpx;
+  border-radius: 18rpx;
+  background-color: #FFFFFF;
+  border: 1.5rpx solid #EAE4D8;
+  box-sizing: border-box;
+}
+
+.c-size-active {
+  border-color: #171513;
+  background-color: #F5EFE3;
+}
+
+.c-size-code {
+  display: block;
+  font-size: 25rpx;
+  font-weight: 700;
+  color: #171513;
+}
+
+.c-size-mm {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 21rpx;
+  color: #8A8277;
+  font-variant-numeric: tabular-nums;
+}
+
+.custom-note-input {
+  width: 100%;
+  height: 82rpx;
+  padding: 0 22rpx;
+  border-radius: 18rpx;
+  background-color: #FFFFFF;
+  border: 1rpx solid #EAE4D8;
+  font-size: 24rpx;
+  color: #171513;
+}
+
+.custom-footer-btns {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 26rpx;
+  flex-shrink: 0;
+}
+
+.custom-service-btn {
+  flex: 1;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 86rpx !important;
+  line-height: 86rpx !important;
+  border-radius: 999rpx !important;
+  border: 1.5rpx solid #171513 !important;
+  background-color: #FFFFFF !important;
+  color: #171513 !important;
+  font-size: 25rpx !important;
+  font-weight: 600 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.custom-service-btn::after {
+  border: none;
+}
+
+.custom-cart-btn {
+  flex: 1.3;
+  height: 86rpx;
+  border-radius: 999rpx;
+  background-color: #171513;
+  color: #F5DFAF;
+  font-size: 25rpx;
+  font-weight: 600;
+  letter-spacing: 0.8rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

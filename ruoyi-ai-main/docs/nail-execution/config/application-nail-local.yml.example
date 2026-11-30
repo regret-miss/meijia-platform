@@ -1,0 +1,15 @@
+demo:
+  enabled: false
+
+nail:
+  creation:
+    enabled: true
+    provider: mock
+    model: mock-nail-v1
+    worker-concurrency-per-tenant: 1
+    queue-max-per-tenant: 5
+    task-timeout: 2m
+    retry-max: 1
+    recovery-interval: 30s
+    prompt-template-version: nail-designer-v3
+    mock-mode: SUCCESS

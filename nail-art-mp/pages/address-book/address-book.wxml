@@ -1,0 +1,191 @@
+<view class="page-addr">
+  <!-- 暖瓷香槟柔光 -->
+  <view class="addr-ambient-a"></view>
+  <view class="addr-ambient-b"></view>
+
+  <!-- 1. 顶部磨砂琉璃导航栏 -->
+  <view class="addr-sticky-header" style="padding-top: {{navPaddingTop}}px;">
+    <view class="addr-nav-row" style="height: {{navBarHeight}}px;">
+      <view class="addr-back-btn" hover-class="addr-press-sm" aria-role="button" aria-label="返回" bindtap="goBack">
+        <image class="addr-back-ico" src="{{icons.back}}" mode="aspectFit" />
+      </view>
+      <view class="addr-title-group">
+        <text class="addr-title">{{selectMode ? '选择收件地址' : '收件地址簿'}}</text>
+        <text wx:if="{{addresses.length > 0}}" class="addr-count-pill">{{addresses.length}}</text>
+      </view>
+    </view>
+
+    <view class="addr-sub-bar">
+      <view class="addr-eyebrow-wrap">
+        <view class="addr-gold-dot"></view>
+        <text class="addr-eyebrow">LUMI ATELIER · 顺丰礼盒专送</text>
+      </view>
+      <view class="addr-wx-sync" hover-class="addr-press-sm" aria-role="button" bindtap="importFromWeChat">
+        <image class="addr-wx-ico" src="{{icons.wechat}}" mode="aspectFit" />
+        <text class="addr-wx-txt">微信同步</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 2. 地址列表区 -->
+  <view class="px-28 mt-22 addr-z">
+    <view wx:if="{{loadError && addresses.length === 0}}" class="addr-empty-card">
+      <text class="addr-empty-title">地址簿加载失败</text>
+      <text class="addr-empty-desc">{{loadError}}</text>
+      <view class="addr-empty-btn" hover-class="addr-press-sm" bindtap="loadAddresses">重新加载</view>
+    </view>
+
+    <view wx:elif="{{addresses.length === 0 && !loading}}" class="addr-empty-card">
+      <view class="addr-empty-ring">
+        <image class="addr-empty-pin" src="{{icons.pin}}" mode="aspectFit" />
+      </view>
+      <text class="addr-empty-title">尚未收录收件档案</text>
+      <text class="addr-empty-desc">添加专属收件地址后，高定穿戴甲将由顺丰防震礼盒直达府上</text>
+      <view class="addr-empty-actions">
+        <view class="addr-empty-btn" hover-class="addr-press-sm" bindtap="openAddEditor">新增收件地址</view>
+        <view class="addr-empty-ghost" hover-class="addr-press-sm" bindtap="importFromWeChat">从微信同步</view>
+      </view>
+    </view>
+
+    <view wx:else class="addr-list-stack">
+      <view
+        wx:for="{{addresses}}"
+        wx:key="id"
+        class="addr-lux-card {{selectedId === item.id ? 'addr-card-selected' : ''}}"
+        hover-class="addr-card-press"
+        hover-stay-time="90"
+        data-id="{{item.id}}"
+        bindtap="selectAddress"
+      >
+        <view class="addr-card-main">
+          <!-- 左侧高奢勾选环 -->
+          <view class="addr-check-ring {{selectedId === item.id ? 'addr-check-on' : ''}}">
+            <image wx:if="{{selectedId === item.id}}" class="addr-check-svg" src="{{icons.checkGold}}" mode="aspectFit" />
+          </view>
+
+          <!-- 中间收件人 + 地址详情 -->
+          <view class="addr-info-col">
+            <view class="addr-person-row">
+              <text class="addr-name">{{item.recipient}}</text>
+              <text class="addr-phone">{{item.phoneMasked}}</text>
+              <text wx:if="{{item.isDefault}}" class="addr-default-pill">默认收件</text>
+            </view>
+            <text class="addr-region">{{item.regionText}}</text>
+            <text class="addr-street">{{item.street || item.fullAddress}}</text>
+          </view>
+        </view>
+
+        <!-- 底部操作栏 -->
+        <view class="addr-card-foot" catchtap="noop">
+          <view
+            wx:if="{{!item.isDefault}}"
+            class="addr-foot-link"
+            hover-class="addr-press-sm"
+            data-id="{{item.id}}"
+            catchtap="setAsDefault"
+          >
+            <text class="addr-link-gold">设为默认</text>
+          </view>
+          <text wx:else class="addr-default-note">已设为默认礼盒收件地</text>
+
+          <view class="addr-foot-actions">
+            <view class="addr-act-btn" hover-class="addr-press-sm" data-id="{{item.id}}" catchtap="openEditEditor">
+              <image class="addr-act-ico" src="{{icons.edit}}" mode="aspectFit" />
+              <text class="addr-act-txt">编辑</text>
+            </view>
+            <view class="addr-act-btn" hover-class="addr-press-sm" data-id="{{item.id}}" catchtap="confirmDelete">
+              <image class="addr-act-ico" src="{{icons.trash}}" mode="aspectFit" />
+              <text class="addr-act-txt">删除</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 3. 底部固定磨砂新增按钮坞 -->
+  <view class="addr-bottom-dock">
+    <view class="addr-add-btn" hover-class="addr-press-btn" aria-role="button" bindtap="openAddEditor">
+      <text class="addr-add-txt">+ 新增高定收件地址</text>
+    </view>
+  </view>
+
+  <!-- 4. 新建 / 编辑地址玻璃抽屉 -->
+  <view wx:if="{{editorVisible}}" class="addr-modal-mask" bindtap="closeEditor">
+    <view class="addr-sheet" catchtap="noop">
+      <view class="addr-sheet-handle"></view>
+      <view class="addr-sheet-head">
+        <view>
+          <text class="addr-sheet-eyebrow">BESPOKE DELIVERY</text>
+          <text class="addr-sheet-title">{{editingId ? '编辑收件档案' : '新增收件档案'}}</text>
+        </view>
+        <view class="addr-sheet-close" hover-class="addr-press-sm" bindtap="closeEditor">
+          <image class="addr-close-ico" src="{{icons.close}}" mode="aspectFit" />
+        </view>
+      </view>
+
+      <view class="addr-form-body">
+        <view class="addr-field-row">
+          <text class="addr-field-lbl">收件人</text>
+          <input
+            class="addr-field-inp"
+            placeholder="请输入收件人姓名"
+            placeholder-class="addr-ph"
+            value="{{formRecipient}}"
+            maxlength="40"
+            bindinput="onRecipientInput"
+          />
+        </view>
+
+        <view class="addr-field-row">
+          <text class="addr-field-lbl">联系电话</text>
+          <input
+            class="addr-field-inp"
+            type="number"
+            placeholder="请输入 11 位手机号"
+            placeholder-class="addr-ph"
+            value="{{formPhone}}"
+            maxlength="11"
+            bindinput="onPhoneInput"
+          />
+        </view>
+
+        <view class="addr-field-row">
+          <text class="addr-field-lbl">所在地区</text>
+          <picker mode="region" value="{{formRegion}}" bindchange="onRegionChange" class="addr-region-picker">
+            <view class="addr-picker-val">
+              <text class="addr-picker-txt">{{formRegionText}}</text>
+              <text class="addr-picker-arrow">›</text>
+            </view>
+          </picker>
+        </view>
+
+        <view class="addr-field-row addr-field-top">
+          <text class="addr-field-lbl">详细地址</text>
+          <textarea
+            class="addr-field-area"
+            placeholder="街道、小区、楼栋及门牌号"
+            placeholder-class="addr-ph"
+            value="{{formStreet}}"
+            maxlength="200"
+            bindinput="onStreetInput"
+          />
+        </view>
+
+        <view class="addr-default-switch-row" bindtap="toggleFormDefault">
+          <view>
+            <text class="addr-sw-title">设为默认收件地址</text>
+            <text class="addr-sw-sub">每次下单自动优先使用该地址</text>
+          </view>
+          <view class="addr-switch-track {{formIsDefault ? 'addr-switch-on' : ''}}">
+            <view class="addr-switch-thumb {{formIsDefault ? 'addr-thumb-on' : ''}}"></view>
+          </view>
+        </view>
+
+        <view class="addr-save-btn" hover-class="addr-press-btn" bindtap="saveAddress">
+          <text class="addr-save-txt">{{saving ? '正在加密保存...' : '保存高定收件档案'}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
