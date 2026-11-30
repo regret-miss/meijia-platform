@@ -29,7 +29,9 @@ runtime-logs/
 .minio-data/
 nail-gen-output/
 docx-render-qc/
-.trae/
+.trae/*
+!.trae/skills/
+!.trae/skills/**
 .claude/
 .impeccable/
 .vscode/
