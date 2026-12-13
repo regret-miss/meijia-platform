@@ -12,14 +12,14 @@
 
 ## 系统组成
 
-| 端 | 代码位置 | 技术形态 | 使用者 |
-| --- | --- | --- | --- |
-| 消费者小程序 / H5 | `ruoyi-consumer-uniapp` | uni-app 3 + Vue 3 + Vite + TypeScript + Pinia | 终端消费者 |
-| 管理后台 | `ruoyi-admin-web/apps/web-antd` | Vben Admin 5 + Vue 3 + Ant Design Vue | 门店运营、美甲师、审核员、平台管理员 |
-| 3D/AR 试戴 H5 | `ruoyi-viewer-web` | Vue 3 + Vite + Three.js + MediaPipe / ONNX Runtime Web | 小程序 web-view 与 H5 |
-| 业务后端 | `ruoyi-ai-main/ruoyi-modules/ruoyi-nail` | Spring Boot 3.5.8 + MyBatis-Plus + LangChain4j | 全部端 |
-| 3D 甲片资产管线 | `ruoyi-ai-main/tools/nail-experience-worker` | Node ESM + glTF-Transform | 后端异步任务 |
-| 甲型参数化几何（14 种） | `packages/nail-viewer` | TypeScript | 3D 展示与 AR 共用 |
+| 端                      | 代码位置                                     | 技术形态                                               | 使用者                               |
+| ----------------------- | -------------------------------------------- | ------------------------------------------------------ | ------------------------------------ |
+| 消费者小程序 / H5       | `ruoyi-consumer-uniapp`                      | uni-app 3 + Vue 3 + Vite + TypeScript + Pinia          | 终端消费者                           |
+| 管理后台                | `ruoyi-admin-web/apps/web-antd`              | Vben Admin 5 + Vue 3 + Ant Design Vue                  | 门店运营、美甲师、审核员、平台管理员 |
+| 3D/AR 试戴 H5           | `ruoyi-viewer-web`                           | Vue 3 + Vite + Three.js + MediaPipe / ONNX Runtime Web | 小程序 web-view 与 H5                |
+| 业务后端                | `ruoyi-ai-main/ruoyi-modules/ruoyi-nail`     | Spring Boot 3.5.8 + MyBatis-Plus + LangChain4j         | 全部端                               |
+| 3D 甲片资产管线         | `ruoyi-ai-main/tools/nail-experience-worker` | Node ESM + glTF-Transform                              | 后端异步任务                         |
+| 甲型参数化几何（14 种） | `packages/nail-viewer`                       | TypeScript                                             | 3D 展示与 AR 共用                    |
 
 ## 核心能力
 
@@ -87,18 +87,18 @@
    外部服务：火山方舟 Seedream、微信支付、企业微信、公众号、物流回调
 ```
 
-| 层级 | 技术选型 |
-| --- | --- |
-| 后端 | RuoYi-AI 3.1.0、Java 17（推荐 JDK 21 运行）、Spring Boot 3.5.8、MyBatis-Plus、LangChain4j 1.17.2 |
-| 认证 | 管理端 sa-token；消费者端自研会话 `X-Nail-Token` |
-| 数据 | MySQL（`ruoyi-ai`，`nail_*` 业务表）、Redis、Redis Stack、MinIO 私有桶 |
-| 管理端 | Vben Admin 5 + Vue 3 + Ant Design Vue + Pinia + ECharts |
-| 小程序 | uni-app 3 + Vue 3 + Vite + Pinia + TypeScript |
-| 3D/AR | Three.js、MediaPipe / micro-handpose、ONNX Runtime Web、RF-DETR-Seg、U-Net |
-| AI 生图 | 火山方舟 Doubao Seedream 5.5 / 5.0 Pro，Mock Provider 用于开发测试 |
-| 支付 | 微信支付 API v3（`wechatpay-java`），开发默认 Mock |
-| 异步与补偿 | 任务表 + Worker + SnailJob，Outbox 事件 |
-| 测试 | JUnit 5 + Testcontainers、Vitest、Playwright |
+| 层级       | 技术选型                                                                                         |
+| ---------- | ------------------------------------------------------------------------------------------------ |
+| 后端       | RuoYi-AI 3.1.0、Java 17（推荐 JDK 21 运行）、Spring Boot 3.5.8、MyBatis-Plus、LangChain4j 1.17.2 |
+| 认证       | 管理端 sa-token；消费者端自研会话 `X-Nail-Token`                                                 |
+| 数据       | MySQL（`ruoyi-ai`，`nail_*` 业务表）、Redis、Redis Stack、MinIO 私有桶                           |
+| 管理端     | Vben Admin 5 + Vue 3 + Ant Design Vue + Pinia + ECharts                                          |
+| 小程序     | uni-app 3 + Vue 3 + Vite + Pinia + TypeScript                                                    |
+| 3D/AR      | Three.js、MediaPipe / micro-handpose、ONNX Runtime Web、RF-DETR-Seg、U-Net                       |
+| AI 生图    | 火山方舟 Doubao Seedream 5.5 / 5.0 Pro，Mock Provider 用于开发测试                               |
+| 支付       | 微信支付 API v3（`wechatpay-java`），开发默认 Mock                                               |
+| 异步与补偿 | 任务表 + Worker + SnailJob，Outbox 事件                                                          |
+| 测试       | JUnit 5 + Testcontainers、Vitest、Playwright                                                     |
 
 ## 仓库结构
 
@@ -121,7 +121,6 @@
 ├─ ruoyi-consumer-uniapp/            # 消费者小程序 / H5
 ├─ ruoyi-viewer-web/                 # 3D/AR 试戴 H5
 ├─ packages/nail-viewer/             # 甲型参数化几何（14 种）
-├─ nail-art-mp/                      # 美术资源
 └─ *.md / *.docx                     # 产品、技术、排期与风险文档
 ```
 
@@ -129,17 +128,17 @@
 
 ### 环境要求
 
-| 组件 | 要求 |
-| --- | --- |
-| JDK | 17+（推荐 21） |
-| Maven | 3.9+ |
-| Node.js | ≥ 20.10 |
-| pnpm | 10.14+（前端 monorepo 必须使用 pnpm） |
-| MySQL | 8.0+ |
-| Redis | 6379 |
-| Redis Stack | 6380（RAG 向量检索，需带 RediSearch） |
-| MinIO | 9000 / 9001 |
-| Docker Desktop | 推荐，用于 Redis Stack 与 MinIO |
+| 组件           | 要求                                  |
+| -------------- | ------------------------------------- |
+| JDK            | 17+（推荐 21）                        |
+| Maven          | 3.9+                                  |
+| Node.js        | ≥ 20.10                               |
+| pnpm           | 10.14+（前端 monorepo 必须使用 pnpm） |
+| MySQL          | 8.0+                                  |
+| Redis          | 6379                                  |
+| Redis Stack    | 6380（RAG 向量检索，需带 RediSearch） |
+| MinIO          | 9000 / 9001                           |
+| Docker Desktop | 推荐，用于 Redis Stack 与 MinIO       |
 
 ### 1. 启动后端（端口 6039）
 
@@ -187,28 +186,28 @@ pnpm dev
 
 ### 默认端口
 
-| 服务 | 端口 |
-| --- | --- |
-| 后端 | 6039 |
-| 管理后台 | 5666 |
-| 3D/AR H5 | 5677 |
-| MySQL | 3306 |
-| Redis | 6379 |
-| Redis Stack（RAG） | 6380 |
+| 服务                | 端口        |
+| ------------------- | ----------- |
+| 后端                | 6039        |
+| 管理后台            | 5666        |
+| 3D/AR H5            | 5677        |
+| MySQL               | 3306        |
+| Redis               | 6379        |
+| Redis Stack（RAG）  | 6380        |
 | MinIO API / Console | 9000 / 9001 |
 
 ## 关键配置
 
-| 配置 | 作用 |
-| --- | --- |
-| `NAIL_RECEPTION_MODEL_NAME` | 接待模型，当前默认 `deepseek-flash`，可切 `glm-4-flash-250414` |
-| `NAIL_EMBEDDING_MODEL` | RAG 向量模型，默认 `embedding-3`（2048 维） |
-| `NAIL_RAG_REDIS_URL` | RAG Redis Stack 地址，默认 `redis://127.0.0.1:6380` |
-| `NAIL_RAG_INDEX_NAME` | 向量索引名，默认 `nail_kb_idx` |
-| `VOLC_ARK_API_KEY` | 火山方舟 Seedream 生图密钥 |
-| `VOLC_ARK_MODEL` / `VOLC_ARK_PRO_MODEL` | Seedream 5.5 / 5.0 Pro 模型 ID |
-| `NAIL_PAYMENT_ACTIVE_PROVIDER` | 支付通道，开发默认 `MOCK` |
-| `NAIL_CONSUMER_WECHAT_DEV_MOCK` | 小程序微信登录本地 Mock 开关 |
+| 配置                                    | 作用                                                           |
+| --------------------------------------- | -------------------------------------------------------------- |
+| `NAIL_RECEPTION_MODEL_NAME`             | 接待模型，当前默认 `deepseek-flash`，可切 `glm-4-flash-250414` |
+| `NAIL_EMBEDDING_MODEL`                  | RAG 向量模型，默认 `embedding-3`（2048 维）                    |
+| `NAIL_RAG_REDIS_URL`                    | RAG Redis Stack 地址，默认 `redis://127.0.0.1:6380`            |
+| `NAIL_RAG_INDEX_NAME`                   | 向量索引名，默认 `nail_kb_idx`                                 |
+| `VOLC_ARK_API_KEY`                      | 火山方舟 Seedream 生图密钥                                     |
+| `VOLC_ARK_MODEL` / `VOLC_ARK_PRO_MODEL` | Seedream 5.5 / 5.0 Pro 模型 ID                                 |
+| `NAIL_PAYMENT_ACTIVE_PROVIDER`          | 支付通道，开发默认 `MOCK`                                      |
+| `NAIL_CONSUMER_WECHAT_DEV_MOCK`         | 小程序微信登录本地 Mock 开关                                   |
 
 模型 API Key 存在 `chat_model` 表中，不写入仓库。修改模型后需要重新打包后端或通过 `--nail.reception.model-name=...` 覆盖启动参数。
 
@@ -232,24 +231,24 @@ pnpm dev
 
 ## 文档索引
 
-| 文档 | 内容摘要 |
-| --- | --- |
-| [产品功能介绍](<./湖湘非遗AI定制穿戴甲平台-产品功能介绍.md>) | 产品定位、四层业务架构、消费者/门店/平台功能、比赛演示路线 |
-| [功能文档](<./湖湘非遗AI定制穿戴甲平台-功能文档.md>) | 当前代码已实现的功能清单：小程序页面、管理后台菜单、业务闭环与关键规则 |
-| [开发文档](<./湖湘非遗AI定制穿戴甲平台-开发文档.md>) | 技术栈、仓库结构、本地启动、架构约定、常见坑 |
-| [完整技术方案汇总](<./湖湘非遗AI定制穿戴甲平台-完整技术方案汇总.md>) | Three.js + micro-handpose + RF-DETR-Seg 的总体架构、选型与测量口径 |
-| [最终完整技术方案](<./湖湘非遗AI定制穿戴甲平台-最终完整技术方案.md>) | V3.0 融合版：3D 展示、AR 试戴、尺寸测量、小程序适配与排期 |
-| [3D 与 AR 代码开发设计](<./湖湘非遗AI定制穿戴甲平台-3D与AR代码开发设计.md>) | NailSurface 几何、材质、光照、追踪、分割与性能降级设计 |
-| [指甲尺寸精准测量方案评估](<./湖湘非遗AI定制穿戴甲平台-指甲尺寸精准测量方案评估.md>) | RF-DETR-Seg 选型、许可、精度上限、三端三模式与 M0 闸门 |
-| [AI 虚拟试戴可行性评估与实施计划](<./湖湘非遗AI定制穿戴甲平台-AI虚拟试戴可行性评估与实施计划.md>) | 手部追踪、分割、渲染、性能预算与分阶段实施计划 |
-| [双 YOLO 差分尺寸测量方案评估](<./湖湘非遗AI定制穿戴甲平台-双YOLO差分尺寸测量方案评估.md>) | 早期测量路线评估与取舍记录 |
-| [90 天开发实施规划](<./湖湘非遗AI定制穿戴甲平台-90天开发实施规划.md>) | 已核验工程基线、P0 功能设计、里程碑与资源计划 |
-| [技术风险与管控](<./湖湘非遗AI定制穿戴甲平台-技术风险与管控.md>) | 技术、合规、供应链与数据风险清单及应对措施 |
-| [双方案实施依赖与难度评估](<./湖湘非遗AI定制穿戴甲平台-双方案实施依赖与难度评估（排期颗粒度版）.md>) | 双方案依赖关系、难度与排期颗粒度评估 |
-| [产业生态平台开发执行总方案](<./湖湘非遗AI定制穿戴甲产业生态平台开发执行总方案.md>) | 产业生态、商业模式、组织与阶段执行计划（另有同名 docx） |
-| [企微微信客服联调架构与清单](<./企微微信客服联调架构与清单.md>) | 企业微信「微信客服」链路、开通步骤、应用配置与联调清单 |
-| [后端执行文档目录](<./ruoyi-ai-main/docs/nail-execution/README.md>) | 后端方案、数据模型、接口契约、验收与运维文档入口 |
-| [RAG 导入验证记录](<./rag-ingestion-e2e-test.md>) | RAG 知识导入/删除链路的临时验证说明 |
+| 文档                                                                                               | 内容摘要                                                               |
+| -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| [产品功能介绍](./湖湘非遗AI定制穿戴甲平台-产品功能介绍.md)                                         | 产品定位、四层业务架构、消费者/门店/平台功能、比赛演示路线             |
+| [功能文档](./湖湘非遗AI定制穿戴甲平台-功能文档.md)                                                 | 当前代码已实现的功能清单：小程序页面、管理后台菜单、业务闭环与关键规则 |
+| [开发文档](./湖湘非遗AI定制穿戴甲平台-开发文档.md)                                                 | 技术栈、仓库结构、本地启动、架构约定、常见坑                           |
+| [完整技术方案汇总](./湖湘非遗AI定制穿戴甲平台-完整技术方案汇总.md)                                 | Three.js + micro-handpose + RF-DETR-Seg 的总体架构、选型与测量口径     |
+| [最终完整技术方案](./湖湘非遗AI定制穿戴甲平台-最终完整技术方案.md)                                 | V3.0 融合版：3D 展示、AR 试戴、尺寸测量、小程序适配与排期              |
+| [3D 与 AR 代码开发设计](./湖湘非遗AI定制穿戴甲平台-3D与AR代码开发设计.md)                          | NailSurface 几何、材质、光照、追踪、分割与性能降级设计                 |
+| [指甲尺寸精准测量方案评估](./湖湘非遗AI定制穿戴甲平台-指甲尺寸精准测量方案评估.md)                 | RF-DETR-Seg 选型、许可、精度上限、三端三模式与 M0 闸门                 |
+| [AI 虚拟试戴可行性评估与实施计划](./湖湘非遗AI定制穿戴甲平台-AI虚拟试戴可行性评估与实施计划.md)    | 手部追踪、分割、渲染、性能预算与分阶段实施计划                         |
+| [双 YOLO 差分尺寸测量方案评估](./湖湘非遗AI定制穿戴甲平台-双YOLO差分尺寸测量方案评估.md)           | 早期测量路线评估与取舍记录                                             |
+| [90 天开发实施规划](./湖湘非遗AI定制穿戴甲平台-90天开发实施规划.md)                                | 已核验工程基线、P0 功能设计、里程碑与资源计划                          |
+| [技术风险与管控](./湖湘非遗AI定制穿戴甲平台-技术风险与管控.md)                                     | 技术、合规、供应链与数据风险清单及应对措施                             |
+| [双方案实施依赖与难度评估](./湖湘非遗AI定制穿戴甲平台-双方案实施依赖与难度评估（排期颗粒度版）.md) | 双方案依赖关系、难度与排期颗粒度评估                                   |
+| [产业生态平台开发执行总方案](./湖湘非遗AI定制穿戴甲产业生态平台开发执行总方案.md)                  | 产业生态、商业模式、组织与阶段执行计划（另有同名 docx）                |
+| [企微微信客服联调架构与清单](./企微微信客服联调架构与清单.md)                                      | 企业微信「微信客服」链路、开通步骤、应用配置与联调清单                 |
+| [后端执行文档目录](./ruoyi-ai-main/docs/nail-execution/README.md)                                  | 后端方案、数据模型、接口契约、验收与运维文档入口                       |
+| [RAG 导入验证记录](./rag-ingestion-e2e-test.md)                                                    | RAG 知识导入/删除链路的临时验证说明                                    |
 
 ## 已知边界
 

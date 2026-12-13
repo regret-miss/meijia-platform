@@ -1,6 +1,0 @@
-{
-  "navigationStyle": "custom",
-  "usingComponents": {
-    "lumi-loader": "/components/lumi-loader/index"
-  }
-}

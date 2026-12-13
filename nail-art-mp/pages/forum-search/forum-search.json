@@ -1,6 +1,0 @@
-{
-  "navigationStyle": "custom",
-  "enablePullDownRefresh": true,
-  "onReachBottomDistance": 80,
-  "backgroundTextStyle": "dark"
-}

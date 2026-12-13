@@ -20,7 +20,7 @@ mcp:
 --- # 上传文件地址
 sys:
   upload:
-    path: D:\\DownLoad
+    path: ./data/upload
 
 --- # snail-job 配置
 snail-job:
@@ -89,7 +89,7 @@ spring:
 --- # 上传文件地址
 sys:
   upload:
-    path: D:\\DownLoad
+    path: ./data/upload
 
 --- # redis 单机配置(单机与集群只能开启一个另一个需要注释掉)
 spring.data:
