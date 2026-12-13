@@ -1,5 +1,6 @@
 # 由 scripts/copy-*.mjs 在 dev/build 前拷贝，不入库（含 ORT Web 运行时与训练产物模型）
 public/models/handpose/
+public/models/mediapipe/
 public/models/mediapipe-wasm/
 public/models/ort/
 public/models/unet/

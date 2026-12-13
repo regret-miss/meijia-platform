@@ -1,51 +1,45 @@
-# dependencies
-node_modules/
-.pnpm-store/
+node_modules
+dist
+dist-ssr
+*.local
 
-# builds
-dist/
-dist-ssr/
-build/
-out/
-target/
-unpackage/
-.turbo/
-.vite/
-coverage/
-
-# logs
-logs/
-runtime-logs/
-*.log
-
-# local env and secrets
-.env
-.env.*
-!.env.example
-
-# local tools / data / generated assets
-.tools/
-.audit/
-.minio-data/
-nail-gen-output/
-docx-render-qc/
-.trae/*
-!.trae/skills/
-!.trae/skills/**
-.claude/
-.impeccable/
-.vscode/
-.idea/
-.husky/_/
-
-# model weights and large binaries
-*.onnx
-*.pt
-*.pth
-*.safetensors
-*.gguf
-*.bin
-
-# OS
+# 编辑器
+.vscode/*
+!.vscode/extensions.json
+.idea
 .DS_Store
 Thumbs.db
+
+# 日志
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# 本地环境变量
+.env.local
+.env.*.local
+
+# 本地工具链与运行时数据（体积大，不入库）
+.tools/
+.minio-data/
+.audit/
+.impeccable/
+logs/
+runtime-logs/
+docx-render-qc/
+nail-gen-output/
+dump.rdb
+hs_err_pid*.log
+replay_pid*.log
+
+# 运行时上传文件
+/data/
+
+# AR 调试录制产物
+ruoyi-viewer-web/__ar_tracking_*.html
+ruoyi-viewer-web/public/__ar_tracking_*
+
+# 工具截图
+.trae/screenshots/

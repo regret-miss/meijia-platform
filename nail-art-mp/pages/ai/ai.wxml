@@ -44,13 +44,13 @@
       <view class="section-block">
         <view class="section-head">
           <text class="section-title">灵感描述</text>
-          <text class="section-meta">{{prompt.length}} / 240</text>
+          <text class="section-meta">{{prompt.length}} 字</text>
         </view>
         <textarea
           value="{{prompt}}"
           bindinput="onPromptInput"
           class="desc-canvas"
-          maxlength="240"
+          maxlength="-1"
           placeholder="描绘色调、光感与佩戴场景，如：玉釉底色配细金缠枝纹，清透显手白..."
           placeholder-class="desc-placeholder"
         />
